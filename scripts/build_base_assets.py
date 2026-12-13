@@ -1,4 +1,4 @@
-"""Script Blender headless pour generer assets/base/base_humanoid.blend a partir de MPFB2.
+"""Script Blender headless pour generer assets/base/base_humanoid.blend avec de vrais assets CC0 MPFB2.
 
 Usage :
     blender --background --python scripts/build_base_assets.py
@@ -15,19 +15,20 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import bpy  # type: ignore
-import bmesh  # type: ignore
 from mathutils import Vector  # type: ignore
 
 from bl_ext.user_default.mpfb.services.humanservice import HumanService  # type: ignore
-from bl_ext.user_default.mpfb.services.targetservice import TargetService  # type: ignore
 from bl_ext.user_default.mpfb.services.locationservice import LocationService  # type: ignore
+from bl_ext.user_default.mpfb.services.targetservice import TargetService  # type: ignore
 from scripts.assets_builder import (
+    _create_boubou_material,
     _create_hair_material,
+    _create_wax_pagne_material,
     _simple_material,
     create_skin_material,
 )
-from scripts.outfits_builder import create_tailored_outfits
 
+MPFB_DATA = Path.home() / ".config/blender/4.2/extensions/.user/user_default/mpfb/data"
 
 TARGET_MAP = {
     "body_weight": "macrodetails/universal-female-young-averagemuscle-maxweight.target.gz",
@@ -51,15 +52,38 @@ def _load_morph_targets(basemesh: bpy.types.Object) -> None:
             TargetService.load_target(basemesh, str(full_path), weight=0.0, name=sk_name)
 
 
-def _head_center(armature: bpy.types.Object) -> Vector:
-    head_bone = armature.data.bones.get("mixamorig:Head")
-    if head_bone is not None:
-        return (head_bone.head_local + head_bone.tail_local) * 0.5
-    return Vector((0.0, 0.0, 1.62))
+def _load_mhclo(
+    basemesh: bpy.types.Object,
+    rel_path: str,
+    name: str,
+    asset_type: str = "Clothes",
+    material_fn=None,
+    hidden: bool = True,
+) -> bpy.types.Object | None:
+    full_path = MPFB_DATA / rel_path
+    if not full_path.exists():
+        print(f"[WARN] Asset introuvable : {full_path}")
+        return None
+    obj = HumanService.add_mhclo_asset(
+        str(full_path),
+        basemesh,
+        asset_type=asset_type,
+        subdiv_levels=1,
+        material_type="MAKESKIN",
+    )
+    if obj is None:
+        return None
+    obj.name = name
+    if material_fn is not None:
+        mat = material_fn()
+        obj.data.materials.clear()
+        obj.data.materials.append(mat)
+    obj.hide_viewport = hidden
+    obj.hide_render = hidden
+    return obj
 
 
 def _bind_to_head_bone(obj: bpy.types.Object, armature: bpy.types.Object) -> None:
-    """Lie un objet (oeil ou coiffure) a l'os mixamorig:Head via Armature."""
     vg = obj.vertex_groups.new(name="mixamorig:Head")
     vg.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
     mod = obj.modifiers.new(name="Armature", type="ARMATURE")
@@ -67,67 +91,26 @@ def _bind_to_head_bone(obj: bpy.types.Object, armature: bpy.types.Object) -> Non
     obj.parent = armature
 
 
-def _add_realistic_eyes(basemesh: bpy.types.Object, armature: bpy.types.Object) -> None:
-    """Place des yeux realistes (sclere + iris brun fonce) dans les orbites MakeHuman."""
-    sclera_mat = _simple_material("Mboa_Eye_Sclera", (0.94, 0.92, 0.90, 1.0), roughness=0.12)
-    iris_mat = _simple_material("Mboa_Eye_Iris", (0.04, 0.022, 0.015, 1.0), roughness=0.05)
-
-    for side_tag, vg_name, fallback_x in (
-        ("L", "joint-eye-l", 0.032),
-        ("R", "joint-eye-r", -0.032),
-    ):
-        vg = basemesh.vertex_groups.get(vg_name)
-        center = Vector((fallback_x, -0.092, 1.605))
-        if vg is not None:
-            pts = [
-                v.co for v in basemesh.data.vertices
-                if any(g.group == vg.index for g in v.groups)
-            ]
-            if pts:
-                center = sum(pts, Vector((0.0, 0.0, 0.0))) / len(pts)
-
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=0.013, location=center)
-        sclera = bpy.context.active_object
-        sclera.name = f"Mboa_Eye_{side_tag}"
-        sclera.data.materials.append(sclera_mat)
-        for p in sclera.data.polygons:
-            p.use_smooth = True
-        _bind_to_head_bone(sclera, armature)
-
-        iris_loc = center + Vector((0.0, -0.0085, 0.0))
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.0075, location=iris_loc)
-        iris = bpy.context.active_object
-        iris.name = f"Mboa_Iris_{side_tag}"
-        iris.data.materials.append(iris_mat)
-        for p in iris.data.polygons:
-            p.use_smooth = True
-        _bind_to_head_bone(iris, armature)
-
-
-def _create_fitted_hairstyles(armature: bpy.types.Object) -> None:
-    hc = _head_center(armature)
+def _create_extra_hairstyles(armature: bpy.types.Object) -> None:
+    """Complete la bibliotheque de coiffures africaines."""
+    head_bone = armature.data.bones.get("mixamorig:Head")
+    hc = (head_bone.head_local + head_bone.tail_local) * 0.5 if head_bone else Vector((0.0, 0.0, 1.62))
     hair_mat = _create_hair_material()
 
-    # Coiffures en volume (Afro et Degrade)
-    cap_specs = [
-        ("Hair_Short_Fade", 0.095, Vector((0.0, 0.020, 0.055)), (1.00, 1.10, 0.75)),
-        ("Hair_Afro_Short", 0.125, Vector((0.0, 0.022, 0.078)), (1.14, 1.16, 0.90)),
-        ("Hair_Afro_Long", 0.172, Vector((0.0, 0.024, 0.088)), (1.20, 1.20, 1.02)),
-    ]
-    for name, radius, offset, scale in cap_specs:
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=radius, location=hc + offset)
-        obj = bpy.context.active_object
-        obj.name = name
-        obj.scale = scale
-        bpy.ops.object.transform_apply(scale=True)
-        obj.data.materials.append(hair_mat)
-        for poly in obj.data.polygons:
-            poly.use_smooth = True
-        _bind_to_head_bone(obj, armature)
-        obj.hide_viewport = True
-        obj.hide_render = True
+    # Afro long
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=0.168, location=hc + Vector((0.0, 0.024, 0.088)))
+    afro_long = bpy.context.active_object
+    afro_long.name = "Hair_Afro_Long"
+    afro_long.scale = (1.18, 1.18, 1.00)
+    bpy.ops.object.transform_apply(scale=True)
+    afro_long.data.materials.append(hair_mat)
+    for p in afro_long.data.polygons:
+        p.use_smooth = True
+    _bind_to_head_bone(afro_long, armature)
+    afro_long.hide_viewport = True
+    afro_long.hide_render = True
 
-    # Coiffures en tresses / locks
+    # Tresses et locks
     braid_specs = [
         ("Hair_Braids_Short", 0.14, 0.010, 26),
         ("Hair_Braids_Long", 0.34, 0.011, 28),
@@ -165,72 +148,6 @@ def _create_fitted_hairstyles(armature: bpy.types.Object) -> None:
         obj.hide_render = True
 
 
-def _create_shrinkwrapped_outfit(
-    name: str,
-    basemesh: bpy.types.Object,
-    z_min: float,
-    z_max: float,
-    offset_m: float,
-    mat: bpy.types.Material,
-) -> bpy.types.Object:
-    """Cree une tenue en dupliquant les faces du corps humain dans la plage Z souhaitee."""
-    bpy.ops.object.select_all(action="DESELECT")
-    basemesh.select_set(True)
-    bpy.context.view_layer.objects.active = basemesh
-    bpy.ops.object.duplicate()
-    outfit = bpy.context.active_object
-    outfit.name = name
-
-    # Retirer les shape keys pour pouvoir editer librement la geometrie
-    if outfit.data.shape_keys:
-        outfit.shape_key_clear()
-
-    # Supprimer les modificateurs herites sauf Armature
-    for m in list(outfit.modifiers):
-        if m.type != "ARMATURE":
-            outfit.modifiers.remove(m)
-
-    body_vg = outfit.vertex_groups.get("body")
-    body_vg_idx = body_vg.index if body_vg is not None else -1
-
-    bm = bmesh.new()
-    bm.from_mesh(outfit.data)
-    bm.verts.ensure_lookup_table()
-    dvert_lay = bm.verts.layers.deform.active
-
-    to_delete = []
-    for v in bm.verts:
-        in_body = True
-        if body_vg_idx >= 0 and dvert_lay is not None:
-            in_body = body_vg_idx in v[dvert_lay]
-        if not in_body or not (z_min <= v.co.z <= z_max) or abs(v.co.x) > 0.24:
-            to_delete.append(v)
-
-    bmesh.ops.delete(bm, geom=to_delete, context="VERTS")
-    bm.to_mesh(outfit.data)
-    bm.free()
-
-    outfit.data.materials.clear()
-    outfit.data.materials.append(mat)
-
-    shrink = outfit.modifiers.new(name="Outfit_Fit", type="SHRINKWRAP")
-    shrink.target = basemesh
-    shrink.wrap_method = "NEAREST_SURFACEPOINT"
-    shrink.wrap_mode = "OUTSIDE_SURFACE"
-    shrink.offset = offset_m
-
-    solid = outfit.modifiers.new(name="Outfit_Thickness", type="SOLIDIFY")
-    solid.thickness = 0.010
-    solid.offset = 1.0
-
-    for poly in outfit.data.polygons:
-        poly.use_smooth = True
-
-    outfit.hide_viewport = True
-    outfit.hide_render = True
-    return outfit
-
-
 def main() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -258,14 +175,42 @@ def main() -> None:
     armature = HumanService.add_builtin_rig(basemesh, "mixamo", import_weights=True)
     armature.name = "Mboa_Armature_Mixamo"
 
-    _add_realistic_eyes(basemesh, armature)
-    _create_fitted_hairstyles(armature)
-    create_tailored_outfits(basemesh, armature)
+    # Yeux, sourcils et chaussures officiels MakeHuman CC0
+    _load_mhclo(basemesh, "eyes/high-poly/high-poly.mhclo", "Mboa_Eyes", asset_type="Eyes", hidden=False)
+    _load_mhclo(basemesh, "eyebrows/eyebrow001/eyebrow001.mhclo", "Mboa_Eyebrows", asset_type="Eyebrows", hidden=False)
+    _load_mhclo(basemesh, "clothes/shoes01/shoes01.mhclo", "Mboa_Sneakers", asset_type="Clothes", hidden=False)
+
+    # Coiffures officielles + coiffures africaines
+    _load_mhclo(basemesh, "hair/afro01/afro01.mhclo", "Hair_Afro_Short", asset_type="Hair", material_fn=_create_hair_material)
+    _load_mhclo(basemesh, "hair/short01/short01.mhclo", "Hair_Short_Fade", asset_type="Hair", material_fn=_create_hair_material)
+    _create_extra_hairstyles(armature)
+
+    # Vrais vetements 3D CC0 (zero clipping, rigges automatiquement sur Mixamo)
+    _load_mhclo(basemesh, "clothes/female_casualsuit01/female_casualsuit01.mhclo", "Outfit_Contemporary_Casual")
+    _load_mhclo(basemesh, "clothes/male_casualsuit01/male_casualsuit01.mhclo", "Outfit_Contemporary_Urban")
+    _load_mhclo(basemesh, "clothes/female_sportsuit01/female_sportsuit01.mhclo", "Outfit_Contemporary_Sport")
+    _load_mhclo(
+        basemesh,
+        "clothes/mindfront_kimono/mindfront_kimono.mhclo",
+        "Outfit_Traditional_Boubou",
+        material_fn=_create_boubou_material,
+    )
+    _load_mhclo(
+        basemesh,
+        "clothes/toigo_shift_dress/toigo_shift_dress.mhclo",
+        "Outfit_Traditional_Pagne",
+        material_fn=_create_wax_pagne_material,
+    )
+
+    # Conserver uniquement le masque des helpers internes (ne pas masquer les bras/torse)
+    for mod in list(basemesh.modifiers):
+        if mod.type == "MASK" and mod.name != "Hide helpers":
+            basemesh.modifiers.remove(mod)
 
     out_path = ROOT / "assets" / "base" / "base_humanoid.blend"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(out_path))
-    print(f"Base asset MPFB2 enregistre : {out_path}")
+    print(f"Base asset CC0 complet enregistre : {out_path}")
 
 
 if __name__ == "__main__":
