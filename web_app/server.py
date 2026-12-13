@@ -74,11 +74,14 @@ def _run_blender_generate(cfg: AvatarConfig) -> Path:
 class StudioHandler(SimpleHTTPRequestHandler):
     def _send_json(self, payload: dict, status: int = HTTPStatus.OK) -> None:
         raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(raw)))
-        self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
@@ -136,6 +139,8 @@ class StudioHandler(SimpleHTTPRequestHandler):
                     "glb_url": rel_url,
                     "elapsed_s": round(time.perf_counter() - t0, 2),
                 })
+            except (BrokenPipeError, ConnectionResetError):
+                pass
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
             return
