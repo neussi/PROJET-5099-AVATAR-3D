@@ -1,11 +1,18 @@
 """Tests de couverture des presets de diversite, variantes, exports et packaging."""
 
+from copy import deepcopy
 from pathlib import Path
 import zipfile
 
 from core.cli import package_blender_addon
 from core.exporter import build_export_path
-from core.presets_manager import create_variant, list_presets, load_preset, save_preset
+from core.presets_manager import (
+    apply_ui_overrides,
+    create_variant,
+    list_presets,
+    load_preset,
+    save_preset,
+)
 from core.schema import ExportConfig, HairStyleId, OutfitStyleId
 
 
@@ -79,3 +86,27 @@ def test_package_blender_addon_inclut_les_presets(tmp_path: Path):
     assert presets
     for preset in presets:
         assert f"mboa_avatar_3d/presets/{preset.name}" in names
+
+
+def test_apply_ui_overrides_conserve_les_champs_absents_de_l_interface():
+    base = load_preset("preset_04_mama_marche")
+    cfg = apply_ui_overrides(base.to_dict(), {"skin.melanin": 0.5, "hair.style": "afro_long"})
+    assert cfg.skin.melanin == 0.5
+    assert cfg.hair.style == HairStyleId.AFRO_LONG
+    assert cfg.gender_presentation == base.gender_presentation
+    assert cfg.morphology.hip_width == base.morphology.hip_width
+    assert cfg.facial_traits.jaw_width == base.facial_traits.jaw_width
+    assert cfg.outfit.primary_color_hex == base.outfit.primary_color_hex
+
+
+def test_apply_ui_overrides_arrondit_les_flottants_32_bits_de_blender():
+    base = load_preset("preset_04_mama_marche")
+    cfg = apply_ui_overrides(base.to_dict(), {"skin.melanin": 0.800000011920929})
+    assert cfg.skin.melanin == 0.8
+
+
+def test_apply_ui_overrides_ne_modifie_pas_la_base():
+    base_dict = load_preset("personnage_a").to_dict()
+    copie = deepcopy(base_dict)
+    apply_ui_overrides(base_dict, {"age": 60, "skin.melanin": 0.9})
+    assert base_dict == copie
