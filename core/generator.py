@@ -127,6 +127,10 @@ def _toggle_modular_assets(
         is_selected = obj_name == target_name
         obj.hide_viewport = not is_selected
         obj.hide_render = not is_selected
+        mask_mod = body_obj.modifiers.get(f"Mask_{obj_name}") if body_obj else None
+        if mask_mod is not None:
+            mask_mod.show_viewport = is_selected
+            mask_mod.show_render = is_selected
         if is_selected and armature_obj is not None and "Armature" not in obj.modifiers:
             transfer_weights_to_outfit(body_obj, obj, armature_obj)
 

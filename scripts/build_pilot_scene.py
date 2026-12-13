@@ -74,6 +74,12 @@ def main() -> None:
                 show = target_outfit is not None and obj.name.startswith(target_outfit)
                 obj.hide_viewport = not show
                 obj.hide_render = not show
+                if body is not None:
+                    base_outfit_name = obj.name.split(".")[0]
+                    mask_mod = body.modifiers.get(f"Mask_{base_outfit_name}")
+                    if mask_mod is not None:
+                        mask_mod.show_viewport = show
+                        mask_mod.show_render = show
 
         if arm is not None:
             arm.location = (x_offset, y_offset, 0.0)

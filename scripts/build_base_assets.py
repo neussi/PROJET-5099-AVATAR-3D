@@ -78,6 +78,15 @@ def _load_mhclo(
         mat = material_fn()
         obj.data.materials.clear()
         obj.data.materials.append(mat)
+
+    # Renommer le dernier modificateur MASK ajoute sur basemesh pour cet asset
+    for mod in reversed(list(basemesh.modifiers)):
+        if mod.type == "MASK" and not mod.name.startswith("Mask_") and mod.name != "Hide helpers":
+            mod.name = f"Mask_{name}"
+            mod.show_viewport = not hidden
+            mod.show_render = not hidden
+            break
+
     obj.hide_viewport = hidden
     obj.hide_render = hidden
     return obj
@@ -201,11 +210,6 @@ def main() -> None:
         "Outfit_Traditional_Pagne",
         material_fn=_create_wax_pagne_material,
     )
-
-    # Conserver uniquement le masque des helpers internes (ne pas masquer les bras/torse)
-    for mod in list(basemesh.modifiers):
-        if mod.type == "MASK" and mod.name != "Hide helpers":
-            basemesh.modifiers.remove(mod)
 
     out_path = ROOT / "assets" / "base" / "base_humanoid.blend"
     out_path.parent.mkdir(parents=True, exist_ok=True)
