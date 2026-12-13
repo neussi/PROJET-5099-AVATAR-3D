@@ -231,14 +231,14 @@ def _select_mpfb_assets(config: AvatarConfig) -> tuple[str | None, list[tuple[st
     hair_map = {
         HairStyleId.SHAVED: None,
         HairStyleId.AFRO_SHORT: "hair/afro01/afro01.mhclo",
-        HairStyleId.AFRO_LONG: "hair/long01/long01.mhclo" if is_fem else "hair/afro01/afro01.mhclo",
+        HairStyleId.AFRO_LONG: "hair/afro01/afro01.mhclo",
         HairStyleId.BRAIDS_SHORT: "hair/braid01/braid01.mhclo",
         HairStyleId.BRAIDS_LONG: "hair/braid01/braid01.mhclo",
-        HairStyleId.LOCKS_SHORT: "hair/ponytail01/ponytail01.mhclo" if is_fem else "hair/short02/short02.mhclo",
-        HairStyleId.LOCKS_LONG: "hair/long01/long01.mhclo",
-        HairStyleId.SHORT_FADE: "hair/bob01/bob01.mhclo" if is_fem else "hair/short01/short01.mhclo",
+        HairStyleId.LOCKS_SHORT: "hair/braid01/braid01.mhclo",
+        HairStyleId.LOCKS_LONG: "hair/braid01/braid01.mhclo",
+        HairStyleId.SHORT_FADE: "hair/short03/short03.mhclo",
     }
-    hair_rel = hair_map.get(config.hair.style, "hair/short01/short01.mhclo")
+    hair_rel = hair_map.get(config.hair.style, None)
 
     clothes: list[tuple[str, str, str]] = []
     style = config.outfit.style
@@ -371,7 +371,74 @@ def _build_dynamic_mpfb_avatar(blender: Any, config: AvatarConfig) -> Any:
     for obj_name, rel_path, asset_type in clothes:
         _load_asset(obj_name, rel_path, asset_type, is_outfit=obj_name.startswith("Outfit_"))
 
+    if armature is not None:
+        _add_4d_animations(blender, armature)
+
     return basemesh
+
+
+def _add_4d_animations(blender: Any, armature: Any) -> None:
+    """Ajoute deux animations squelettiques 4D (Respiration et Marche) exportables en glTF."""
+    import math
+
+    def _bone(names: tuple[str, ...]) -> Any:
+        for n in names:
+            b = armature.pose.bones.get(n)
+            if b is not None:
+                return b
+        return None
+
+    def _set_euler(bone: Any, frame: int, xyz: tuple[float, float, float]) -> None:
+        if bone is None:
+            return
+        bone.rotation_mode = "XYZ"
+        bone.rotation_euler = xyz
+        bone.keyframe_insert(data_path="rotation_euler", frame=frame)
+
+    armature.animation_data_create()
+
+    l_arm = _bone(("mixamorig:LeftArm", "LeftArm"))
+    r_arm = _bone(("mixamorig:RightArm", "RightArm"))
+    spine = _bone(("mixamorig:Spine1", "Spine1", "mixamorig:Spine", "Spine"))
+    head = _bone(("mixamorig:Head", "Head"))
+    l_leg = _bone(("mixamorig:LeftUpLeg", "LeftUpLeg"))
+    r_leg = _bone(("mixamorig:RightUpLeg", "RightUpLeg"))
+    l_knee = _bone(("mixamorig:LeftLeg", "LeftLeg"))
+    r_knee = _bone(("mixamorig:RightLeg", "RightLeg"))
+
+    # Action 1: Respiration_Studio (posture naturelle detendue + respiration 4D)
+    act_idle = blender.data.actions.new(name="Respiration_Studio")
+    armature.animation_data.action = act_idle
+    for frame, breath in ((1, 0.0), (24, 1.0), (48, 0.0)):
+        _set_euler(l_arm, frame, (0.0, 0.0, math.radians(-22 - 2 * breath)))
+        _set_euler(r_arm, frame, (0.0, 0.0, math.radians(22 + 2 * breath)))
+        _set_euler(spine, frame, (math.radians(2.5 * breath), 0.0, 0.0))
+        _set_euler(head, frame, (math.radians(-1.5 * breath), math.radians(3.0 * (breath - 0.5)), 0.0))
+
+    track_idle = armature.animation_data.nla_tracks.new()
+    track_idle.name = "Respiration_Studio"
+    track_idle.strips.new("Respiration_Studio", 1, act_idle)
+
+    # Action 2: Marche_4D (cycle de marche fluide)
+    act_walk = blender.data.actions.new(name="Marche_4D")
+    armature.animation_data.action = act_walk
+    for frame, phase in ((1, 0.0), (10, 1.0), (19, 0.0), (28, -1.0), (37, 0.0)):
+        swing = math.radians(22 * phase)
+        _set_euler(l_leg, frame, (swing, 0.0, 0.0))
+        _set_euler(r_leg, frame, (-swing, 0.0, 0.0))
+        _set_euler(l_knee, frame, (math.radians(max(0.0, -24 * phase)), 0.0, 0.0))
+        _set_euler(r_knee, frame, (math.radians(max(0.0, 24 * phase)), 0.0, 0.0))
+        _set_euler(l_arm, frame, (-swing * 0.7, 0.0, math.radians(-22)))
+        _set_euler(r_arm, frame, (swing * 0.7, 0.0, math.radians(22)))
+        _set_euler(spine, frame, (0.0, math.radians(4 * phase), 0.0))
+
+    track_walk = armature.animation_data.nla_tracks.new()
+    track_walk.name = "Marche_4D"
+    track_walk.strips.new("Marche_4D", 1, act_walk)
+
+    armature.animation_data.action = act_idle
+    blender.context.scene.frame_start = 1
+    blender.context.scene.frame_end = 48
 
 
 def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None) -> Any:

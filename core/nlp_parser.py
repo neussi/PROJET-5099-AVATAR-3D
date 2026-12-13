@@ -104,19 +104,19 @@ def _extract_skin(norm_text: str) -> SkinConfig:
 
 def _extract_hair(norm_text: str, gender: GenderPresentation) -> HairConfig:
     is_long = bool(re.search(r"\b(long|longs|longue|longues|volumineux|volumineuse)\b", norm_text))
-    if re.search(r"\b(rase|rasee|chauve|crane rase|boule a zero|sans cheveux)\b", norm_text):
+    if re.search(r"\b(rase|rasee|chauve|crane rase|boule a zero|sans cheveux|ras)\b", norm_text):
         return HairConfig(style=HairStyleId.SHAVED)
+    if re.search(r"\b(locks|dreadlocks|dreads|locs|rasta)\b", norm_text):
+        return HairConfig(style=HairStyleId.LOCKS_LONG if is_long else HairStyleId.LOCKS_SHORT)
+    if re.search(r"\b(tresse|tresses|natte|nattes|braids|vanilles)\b", norm_text):
+        return HairConfig(style=HairStyleId.BRAIDS_LONG if is_long else HairStyleId.BRAIDS_SHORT)
     if re.search(r"\b(afro|crepu|crepue|boucle|bouclee|boucles)\b", norm_text):
         return HairConfig(style=HairStyleId.AFRO_LONG if is_long else HairStyleId.AFRO_SHORT)
-    if re.search(r"\b(tresse|tresses|natte|nattes|braids|rasta|vanilles)\b", norm_text):
-        return HairConfig(style=HairStyleId.BRAIDS_LONG if is_long else HairStyleId.BRAIDS_SHORT)
-    if re.search(r"\b(locks|dreadlocks|dreads|locs)\b", norm_text):
-        return HairConfig(style=HairStyleId.LOCKS_LONG if is_long else HairStyleId.LOCKS_SHORT)
     if re.search(r"\b(degrade|coupe courte|cheveux courts|brosse|court|courts)\b", norm_text):
         return HairConfig(style=HairStyleId.SHORT_FADE)
     if gender == GenderPresentation.FEMININE:
-        return HairConfig(style=HairStyleId.BRAIDS_LONG if is_long else HairStyleId.AFRO_SHORT)
-    return HairConfig(style=HairStyleId.SHORT_FADE)
+        return HairConfig(style=HairStyleId.BRAIDS_LONG if is_long else HairStyleId.BRAIDS_SHORT)
+    return HairConfig(style=HairStyleId.SHAVED)
 
 
 def _extract_morphology(norm_text: str, gender: GenderPresentation, age: int) -> MorphologyConfig:
