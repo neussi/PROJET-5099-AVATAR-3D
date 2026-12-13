@@ -112,12 +112,21 @@ class MBOA_OT_CreateVariant(bpy.types.Operator):
 class MBOA_OT_ExportAvatar(bpy.types.Operator):
     bl_idname = "mboa.export_avatar"
     bl_label = "Exporter l'avatar"
-    bl_description = "Exporte l'avatar selectionne vers le dossier exports/"
+    bl_description = "Exporte l'avatar vers le dossier exports/ situe a cote du fichier .blend"
 
     def execute(self, context):
+        if not bpy.data.filepath:
+            self.report({"ERROR"}, "Enregistrez d'abord le fichier .blend : l'export se fait a cote.")
+            return {"CANCELLED"}
+
         props = context.scene.mboa_avatar
         cfg = _props_to_config(props)
-        exp_cfg = ExportConfig(formats=[props.export_format])
-        files = export_avatar(cfg, exp_cfg)
+        # "//" designe le dossier du fichier .blend ouvert.
+        exp_cfg = ExportConfig(formats=[props.export_format], output_dir=bpy.path.abspath("//exports"))
+        try:
+            files = export_avatar(cfg, exp_cfg)
+        except RuntimeError as exc:
+            self.report({"ERROR"}, str(exc))
+            return {"CANCELLED"}
         self.report({"INFO"}, f"Export termine : {files[0]}")
         return {"FINISHED"}
