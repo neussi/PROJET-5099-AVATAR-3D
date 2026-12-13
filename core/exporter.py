@@ -28,11 +28,28 @@ def build_export_path(config: AvatarConfig, export_cfg: ExportConfig, fmt: str) 
     return base_dir / build_export_filename(config, fmt)
 
 
+def select_avatar_objects() -> int:
+    """Selectionne automatiquement les objets visibles de l'avatar avant export."""
+    if bpy is None:
+        return 0
+    bpy.ops.object.select_all(action="DESELECT")
+    allowed = {"Mboa_Base_Body", "Mboa_Armature_Mixamo", "Mboa_Eyes", "Mboa_Eyebrows", "Mboa_Sneakers"}
+    count = 0
+    for obj in bpy.data.objects:
+        if obj.hide_render:
+            continue
+        if obj.name in allowed or obj.name.startswith(("Hair_", "Outfit_", "Acc_")):
+            obj.select_set(True)
+            count += 1
+    return count
+
+
 def export_avatar(config: AvatarConfig, export_cfg: ExportConfig) -> list[Path]:
-    """Exporte la selection active vers les formats demandes."""
+    """Exporte l'avatar courant vers les formats demandes."""
     if bpy is None:
         raise RuntimeError("Execution requise dans Blender 4.x.")
 
+    select_avatar_objects()
     generated_files: list[Path] = []
 
     for fmt in export_cfg.formats:

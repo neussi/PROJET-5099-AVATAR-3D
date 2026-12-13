@@ -57,3 +57,14 @@ Pour decliner rapidement une foule ou un meme personnage a un autre age :
    - **OBJ (.obj)** : maillage statique sans squelette.
 2. Cliquer sur **Exporter l'avatar**.
 3. Le fichier est automatiquement range et nomme dans `exports/<Nom_Personnage>/`.
+
+---
+
+## 7. Apercu des rendus obtenus
+
+### Diversite des morphologies, carnations et tenues
+![Showcase des personnages](../renders/showcase_3_personnages.png)
+
+### Generation dynamique 3D/4D (adolescent et femme avec nattes)
+![Garcon 15 ans](../renders/verify_4d_boy15.png)
+![Femme avec nattes](../renders/verify_4d_woman.png)

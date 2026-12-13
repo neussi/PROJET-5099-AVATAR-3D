@@ -42,12 +42,12 @@ Curseurs Blender UI  -----------------------------------------+
 
 ## 3. Conception du maillage et des materiaux
 
-### Base Mesh (`assets/base/base_humanoid.blend`)
-- **Topologie** : maillage continu a dominante de quads (`quads >= 95%`), boucles d'aretes propres autour des yeux, de la bouche, des epaules et des genoux pour supporter la deformation.
-- **Shape Keys** :
-  - Morphologie globale : `body_weight`, `muscularity`, `height_scale`, `shoulder_width`, `hip_width`.
-  - Traits faciaux : `face_roundness`, `jaw_width`, `cheekbone_height`, `nose_width`, `nose_bridge`, `lip_fullness`, `eye_size`, `eye_tilt`.
-  - Age apparent : `age_youth`, `age_mature`, `age_elder` (modulation des traits et du micro-relief).
+### Base Mesh (`assets/base/base_humanoid.blend`) et generation dynamique MPFB2
+- **Topologie** : maillage continu a dominante de quads (`quads >= 85%`), boucles d'aretes propres autour des yeux, de la bouche, des epaules et des genoux pour supporter la deformation.
+- **Parametres morphologiques (MPFB2 + Shape Keys)** :
+  - Morphologie globale : `body_weight`, `muscularity`, `height_scale` (applique sur l'armature `Mboa_Armature_Mixamo`), `shoulder_width`, `hip_width`, `gender_presentation`.
+  - Traits faciaux : `face_roundness`, `jaw_width`, `cheekbone_height`, `nose_width`, `nose_bridge`, `lip_fullness`, `eye_size`.
+  - Age apparent : `age_elder` (Shape Key) et courbe macro MPFB2 continue de 10 a 90 ans.
 
 ### Shader de carnation continue
 - Au lieu d'utiliser des textures figees par categorie, le materiau de peau combine :
@@ -64,5 +64,4 @@ Curseurs Blender UI  -----------------------------------------+
 ## 4. Module d'analyse de descriptions (`core/nlp_parser.py`)
 
 Le module convertit une phrase en francais (exemples de l'Annexe 7.2) en `AvatarConfig` :
-- **Couche deterministe locale (active par defaut)** : extraction par expressions regulieres et dictionnaires de traits africains pour le genre, l'age, la carnation, la coiffure, la morphologie et la tenue. Temps d'execution inferieur a 50 ms, sans dependance externe dans Blender.
-- **Couche LLM locale optionnelle** : possibilite d'activer un modele local via Ollama (ex. `qwen2.5:3b`) pour des descriptions complexes, avec validation stricte du JSON produit et repli automatique sur l'analyseur deterministe en cas d'indisponibilite.
+- **Analyseur deterministe local** : extraction par expressions regulieres sur mots entiers et dictionnaires de traits africains pour le genre, l'age, la carnation, la coiffure, la morphologie, la couleur et la tenue. Temps d'execution inferieur a 50 ms, sans dependance externe ni appel reseau.

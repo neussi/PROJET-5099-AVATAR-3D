@@ -10,6 +10,24 @@ def _preset_items(self, context):
     return items or [("personnage_a", "Personnage A", "")]
 
 
+def _realtime_preview_update(self, context):
+    """Met a jour en temps reel la carnation et la morphologie dans le viewport Blender."""
+    body_obj = bpy.data.objects.get("Mboa_Base_Body")
+    if body_obj is None:
+        return
+    try:
+        from core.generator import apply_morphology, apply_skin_shader
+        from core.presets_manager import apply_ui_overrides
+        from core.schema import AvatarConfig
+
+        base_cfg = AvatarConfig.from_json(self.config_json) if self.config_json else None
+        cfg = apply_ui_overrides(self, base_cfg)
+        apply_skin_shader(body_obj, cfg)
+        apply_morphology(body_obj, cfg)
+    except Exception:
+        pass
+
+
 class MboaAvatarProperties(bpy.types.PropertyGroup):
     description_text: bpy.props.StringProperty(
         name="Description",
@@ -31,15 +49,15 @@ class MboaAvatarProperties(bpy.types.PropertyGroup):
         description="Selectionner un preset de diversite",
         items=_preset_items,
     )
-    age: bpy.props.IntProperty(name="Age apparent", default=28, min=10, max=90)
-    melanin: bpy.props.FloatProperty(name="Carnation (melanine)", default=0.65, min=0.0, max=1.0)
-    undertone: bpy.props.FloatProperty(name="Sous-ton", default=0.15, min=-1.0, max=1.0)
-    body_weight: bpy.props.FloatProperty(name="Corpulence", default=0.35, min=0.0, max=1.0)
-    muscularity: bpy.props.FloatProperty(name="Musculature", default=0.35, min=0.0, max=1.0)
-    height_scale: bpy.props.FloatProperty(name="Taille", default=1.0, min=0.80, max=1.20)
-    face_roundness: bpy.props.FloatProperty(name="Rondeur visage", default=0.50, min=0.0, max=1.0)
-    nose_width: bpy.props.FloatProperty(name="Largeur du nez", default=0.55, min=0.0, max=1.0)
-    lip_fullness: bpy.props.FloatProperty(name="Volume des levres", default=0.60, min=0.0, max=1.0)
+    age: bpy.props.IntProperty(name="Age apparent", default=28, min=10, max=90, update=_realtime_preview_update)
+    melanin: bpy.props.FloatProperty(name="Carnation (melanine)", default=0.65, min=0.0, max=1.0, update=_realtime_preview_update)
+    undertone: bpy.props.FloatProperty(name="Sous-ton", default=0.15, min=-1.0, max=1.0, update=_realtime_preview_update)
+    body_weight: bpy.props.FloatProperty(name="Corpulence", default=0.35, min=0.0, max=1.0, update=_realtime_preview_update)
+    muscularity: bpy.props.FloatProperty(name="Musculature", default=0.35, min=0.0, max=1.0, update=_realtime_preview_update)
+    height_scale: bpy.props.FloatProperty(name="Taille", default=1.0, min=0.80, max=1.20, update=_realtime_preview_update)
+    face_roundness: bpy.props.FloatProperty(name="Rondeur visage", default=0.50, min=0.0, max=1.0, update=_realtime_preview_update)
+    nose_width: bpy.props.FloatProperty(name="Largeur du nez", default=0.55, min=0.0, max=1.0, update=_realtime_preview_update)
+    lip_fullness: bpy.props.FloatProperty(name="Volume des levres", default=0.60, min=0.0, max=1.0, update=_realtime_preview_update)
     hair_style: bpy.props.EnumProperty(
         name="Coiffure",
         items=[
