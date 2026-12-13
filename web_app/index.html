@@ -284,11 +284,12 @@
       background: radial-gradient(circle at 50% 42%, #182235 0%, #070a11 72%, #030408 100%);
       transition: background 0.35s ease;
     }
-    model-viewer { width: 100%; height: 100%; }
+    model-viewer { width: 100%; height: 100%; position: relative; z-index: 1; }
 
     .overlay-top {
       position: absolute; top: 18px; left: 22px; right: 22px;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      pointer-events: none; z-index: 20;
     }
     .summary-pill {
       background: rgba(11, 15, 23, 0.84);
@@ -333,6 +334,7 @@
       padding: 10px 16px;
       display: flex; justify-content: space-between; align-items: center;
       font-size: 12px; color: var(--muted); font-weight: 600;
+      z-index: 20;
     }
     .download-group { display: flex; gap: 8px; }
   </style>
