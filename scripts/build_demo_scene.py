@@ -161,7 +161,7 @@ def main() -> None:
     configure_viewport()
 
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if bpy.app.version < (5, 0, 0) else "BLENDER_EEVEE"
 
     out_scene = ROOT / "scenes" / "demo_mboa.blend"
     out_scene.parent.mkdir(parents=True, exist_ok=True)

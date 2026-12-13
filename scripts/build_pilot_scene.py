@@ -99,7 +99,7 @@ def main() -> None:
     scene.render.filepath = str(ROOT / "renders" / "showcase_3_personnages.png")
     bpy.ops.render.render(write_still=True)
 
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if bpy.app.version < (5, 0, 0) else "BLENDER_EEVEE"
     out_scene = ROOT / "scenes" / "court_metrage_pilote.blend"
     bpy.ops.wm.save_as_mainfile(filepath=str(out_scene))
     print(f"Scene multi-personnages enregistree : {out_scene}")
