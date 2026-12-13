@@ -183,7 +183,6 @@ def _extract_morphology(norm_text: str, gender: GenderPresentation, age: int) ->
         weight = 0.28
         muscularity = 0.28
     elif age >= 65:
-        height = 0.96
         muscularity = 0.22
 
     # Ne garder que ce qui decrit le corps (voir FACE_PART_PHRASE et NON_HEIGHT_GRAND).
