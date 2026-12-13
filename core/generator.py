@@ -129,4 +129,11 @@ def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None
     apply_skin_shader(body_obj, config)
     _toggle_modular_assets(blender, HAIR_OBJECT_MAP, config.hair.style, body_obj, armature_obj)
     _toggle_modular_assets(blender, OUTFIT_OBJECT_MAP, config.outfit.style, body_obj, armature_obj)
+
+    glasses = blender.data.objects.get("Acc_Glasses")
+    if glasses is not None:
+        show_glasses = "lunettes" in config.outfit.accessories
+        glasses.hide_viewport = not show_glasses
+        glasses.hide_render = not show_glasses
+
     return body_obj

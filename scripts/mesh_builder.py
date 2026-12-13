@@ -178,6 +178,28 @@ def add_eye_spheres(body_obj: bpy.types.Object) -> None:
         iris.data.materials.append(iris_mat)
         iris.parent = body_obj
 
+        # Sourcils stylises
+        bpy.ops.mesh.primitive_cube_add(size=0.028, location=(x_pos, -0.112, 1.682))
+        brow = bpy.context.active_object
+        brow.name = f"Mboa_Brow_{side_name}"
+        brow.scale = (1.15, 0.28, 0.22)
+        bpy.ops.object.transform_apply(scale=True)
+        brow.data.materials.append(iris_mat)
+        brow.parent = body_obj
+
+        # Oreilles stylisees
+        ear_x = 0.094 if x_pos > 0 else -0.094
+        bpy.ops.mesh.primitive_uv_sphere_add(
+            segments=12, ring_count=8, radius=0.018, location=(ear_x, 0.005, 1.645)
+        )
+        ear = bpy.context.active_object
+        ear.name = f"Mboa_Ear_{side_name}"
+        ear.scale = (0.45, 0.75, 1.25)
+        bpy.ops.object.transform_apply(scale=True)
+        if body_obj.data.materials:
+            ear.data.materials.append(body_obj.data.materials[0])
+        ear.parent = body_obj
+
 
 def add_shape_keys(body_obj: bpy.types.Object) -> None:
     """Cree les Shape Keys morphologiques et faciaux sur Mboa_Base_Body."""

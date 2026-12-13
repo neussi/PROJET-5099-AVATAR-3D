@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mboa Avatar 3D - Studio Previz</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --bg: #11141a;
+      --panel: #1a1f28;
+      --border: #2a3140;
+      --text: #eef2f7;
+      --muted: #98a2b3;
+      --accent: #e09f3e;
+      --accent-hover: #f0b354;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: grid; grid-template-columns: 400px 1fr; height: 100vh; }
+    aside { background: var(--panel); border-right: 1px solid var(--border); padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    h1 { font-size: 18px; margin: 0; color: var(--accent); letter-spacing: 0.4px; }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    textarea, select, input[type="text"] {
+      width: 100%; background: #10141b; color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 10px; font-size: 13px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .slider-group { display: flex; flex-direction: column; gap: 8px; background: #131720; padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+    .slider-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+    .slider-item input[type="range"] { flex: 1; accent-color: var(--accent); }
+    button {
+      background: var(--accent); color: #111; border: none; border-radius: 6px; padding: 10px 14px;
+      font-weight: 600; font-size: 13px; cursor: pointer; transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #262e3d; color: var(--text); }
+    button.secondary:hover { background: #323c4f; }
+    main { position: relative; display: flex; flex-direction: column; }
+    model-viewer { width: 100%; height: 100%; background: radial-gradient(circle at center, #252b38 0%, #11141a 75%); }
+    .status-bar {
+      position: absolute; bottom: 16px; left: 16px; right: 16px; background: rgba(20, 24, 33, 0.9);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted);
+    }
+    .exports-links a { color: var(--accent); margin-left: 12px; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div>
+      <h1>MBOA AVATAR 3D</h1>
+      <div class="subtitle">Previsualisation Studio Mboa Motion (100% local)</div>
+    </div>
+
+    <div>
+      <label for="presetSelect">Presets de diversite (12)</label>
+      <div class="row">
+        <select id="presetSelect"></select>
+        <button class="secondary" id="loadPresetBtn">Charger</button>
+      </div>
+    </div>
+
+    <div>
+      <label for="descInput">Description physique en francais</label>
+      <textarea id="descInput">Femme de 28 ans, carnation ambree, cheveux courts en afro naturel, morphologie athletique, tenue contemporaine</textarea>
+      <div style="margin-top: 8px;">
+        <button id="parseBtn" class="secondary" style="width: 100%;">Analyser la description</button>
+      </div>
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-item"><span>Age</span><input id="age" type="range" min="10" max="90" value="28" /><span id="ageVal">28</span></div>
+      <div class="slider-item"><span>Melanine</span><input id="melanin" type="range" min="0" max="1" step="0.01" value="0.55" /><span id="melaninVal">0.55</span></div>
+      <div class="slider-item"><span>Corpulence</span><input id="weight" type="range" min="0" max="1" step="0.01" value="0.30" /><span id="weightVal">0.30</span></div>
+      <div class="slider-item"><span>Musculature</span><input id="muscle" type="range" min="0" max="1" step="0.01" value="0.78" /><span id="muscleVal">0.78</span></div>
+      <div class="slider-item"><span>Taille</span><input id="height" type="range" min="0.80" max="1.20" step="0.01" value="1.00" /><span id="heightVal">1.00</span></div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="hairSelect">Coiffure</label>
+        <select id="hairSelect">
+          <option value="shaved">Crane rase</option>
+          <option value="afro_short" selected>Afro court</option>
+          <option value="afro_long">Afro long</option>
+          <option value="braids_short">Tresses courtes</option>
+          <option value="braids_long">Tresses longues</option>
+          <option value="locks_short">Locks courtes</option>
+          <option value="locks_long">Locks longues</option>
+          <option value="short_fade">Degrade court</option>
+        </select>
+      </div>
+      <div>
+        <label for="outfitSelect">Tenue</label>
+        <select id="outfitSelect">
+          <option value="contemporary_casual">Casual</option>
+          <option value="contemporary_urban">Urbaine</option>
+          <option value="contemporary_sport">Sport</option>
+          <option value="traditional_boubou">Boubou brode</option>
+          <option value="traditional_pagne">Pagne</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="render3dBtn">Generer Avatar 3D (Blender + GLB)</button>
+  </aside>
+
+  <main>
+    <model-viewer id="viewer" src="" alt="Apercu Avatar 3D" camera-controls auto-rotate shadow-intensity="1"></model-viewer>
+    <div class="status-bar">
+      <span id="statusText">Pret. Selectionnez un preset ou decrivez un personnage.</span>
+      <span class="exports-links" id="exportLinks"></span>
+    </div>
+  </main>
+
+  <script>
+    const els = {
+      presetSelect: document.getElementById("presetSelect"),
+      descInput: document.getElementById("descInput"),
+      age: document.getElementById("age"),
+      melanin: document.getElementById("melanin"),
+      weight: document.getElementById("weight"),
+      muscle: document.getElementById("muscle"),
+      height: document.getElementById("height"),
+      hairSelect: document.getElementById("hairSelect"),
+      outfitSelect: document.getElementById("outfitSelect"),
+      viewer: document.getElementById("viewer"),
+      statusText: document.getElementById("statusText"),
+      exportLinks: document.getElementById("exportLinks"),
+    };
+
+    function syncLabels() {
+      document.getElementById("ageVal").textContent = els.age.value;
+      document.getElementById("melaninVal").textContent = Number(els.melanin.value).toFixed(2);
+      document.getElementById("weightVal").textContent = Number(els.weight.value).toFixed(2);
+      document.getElementById("muscleVal").textContent = Number(els.muscle.value).toFixed(2);
+      document.getElementById("heightVal").textContent = Number(els.height.value).toFixed(2);
+    }
+    ["age", "melanin", "weight", "muscle", "height"].forEach(id => {
+      els[id].addEventListener("input", syncLabels);
+    });
+
+    function applyConfig(cfg) {
+      els.descInput.value = cfg.description || "";
+      els.age.value = cfg.age;
+      els.melanin.value = cfg.skin.melanin;
+      els.weight.value = cfg.morphology.body_weight;
+      els.muscle.value = cfg.morphology.muscularity;
+      els.height.value = cfg.morphology.height_scale;
+      els.hairSelect.value = cfg.hair.style;
+      els.outfitSelect.value = cfg.outfit.style;
+      syncLabels();
+    }
+
+    async function loadPresetsList() {
+      const res = await fetch("/api/presets");
+      const data = await res.json();
+      els.presetSelect.innerHTML = data.presets
+        .map(name => `<option value="${name}">${name}</option>`)
+        .join("");
+    }
+
+    document.getElementById("loadPresetBtn").addEventListener("click", async () => {
+      const name = els.presetSelect.value;
+      const res = await fetch(`/api/preset?name=${encodeURIComponent(name)}`);
+      const cfg = await res.json();
+      applyConfig(cfg);
+      els.statusText.textContent = `Preset charge : ${cfg.name}`;
+    });
+
+    document.getElementById("parseBtn").addEventListener("click", async () => {
+      const res = await fetch("/api/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description: els.descInput.value }),
+      });
+      const cfg = await res.json();
+      applyConfig(cfg);
+      els.statusText.textContent = "Description analysee et curseurs mis a jour.";
+    });
+
+    document.getElementById("render3dBtn").addEventListener("click", async () => {
+      els.statusText.textContent = "Generation Blender 4.x en cours...";
+      const payload = {
+        name: "Studio_Web_Avatar",
+        description: els.descInput.value,
+        age: Number(els.age.value),
+        skin: { melanin: Number(els.melanin.value), undertone: 0.15, roughness: 0.45 },
+        morphology: {
+          height_scale: Number(els.height.value),
+          body_weight: Number(els.weight.value),
+          muscularity: Number(els.muscle.value),
+          shoulder_width: 0.5,
+          hip_width: 0.5,
+        },
+        hair: { style: els.hairSelect.value, color_hex: "#1A1412" },
+        outfit: { style: els.outfitSelect.value, primary_color_hex: "#2B4C7E", secondary_color_hex: "#D9A441", accessories: [] },
+      };
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await res.json();
+      if (result.error) {
+        els.statusText.textContent = `Erreur : ${result.error}`;
+        return;
+      }
+      els.viewer.src = `${result.glb_url}?t=${Date.now()}`;
+      els.statusText.textContent = `Avatar genere en ${result.elapsed_s}s`;
+      els.exportLinks.innerHTML = `<a href="${result.glb_url}" download>Telecharger .GLB</a>`;
+    });
+
+    loadPresetsList();
+    syncLabels();
+  </script>
+</body>
+</html>

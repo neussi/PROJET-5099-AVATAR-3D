@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
 import bpy  # type: ignore
 
 from scripts.assets_builder import (
+    create_accessories,
     create_all_hairstyles,
     create_all_outfits,
     create_skin_material,
@@ -46,6 +47,7 @@ def main() -> None:
 
     create_all_hairstyles()
     create_all_outfits()
+    create_accessories()
 
     out_path = ROOT / "assets" / "base" / "base_humanoid.blend"
     out_path.parent.mkdir(parents=True, exist_ok=True)
