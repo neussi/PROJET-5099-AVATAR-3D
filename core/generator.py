@@ -72,21 +72,41 @@ def apply_morphology(body_obj: Any, config: AvatarConfig) -> None:
     body_obj.scale = (scale, scale, scale)
 
 
+def _melanin_to_rgba(melanin: float, undertone: float) -> tuple[float, float, float, float]:
+    """Calcule une couleur de peau PBR lineaire compatible glTF et Eevee/Cycles."""
+    t = max(0.0, min(1.0, melanin))
+    light = (0.76, 0.56, 0.42)
+    dark = (0.06, 0.03, 0.02)
+    r = light[0] + (dark[0] - light[0]) * t + undertone * 0.05
+    g = light[1] + (dark[1] - light[1]) * t + undertone * 0.02
+    b = light[2] + (dark[2] - light[2]) * t - undertone * 0.03
+    return (
+        max(0.01, min(1.0, r)),
+        max(0.01, min(1.0, g)),
+        max(0.01, min(1.0, b)),
+        1.0,
+    )
+
+
 def apply_skin_shader(body_obj: Any, config: AvatarConfig) -> None:
-    """Met a jour les parametres continus du shader de carnation."""
+    """Met a jour les parametres continus du shader de carnation (Blender + glTF)."""
     if not body_obj or not getattr(body_obj, "active_material", None):
         return
     mat = body_obj.active_material
     if not mat.use_nodes or not mat.node_tree:
         return
 
+    skin_rgba = _melanin_to_rgba(config.skin.melanin, config.skin.undertone)
     for node in mat.node_tree.nodes:
         if node.name == "Mboa_Melanin" and "Value" in node.outputs:
             node.outputs["Value"].default_value = config.skin.melanin
         elif node.name == "Mboa_Undertone" and "Value" in node.outputs:
             node.outputs["Value"].default_value = config.skin.undertone
-        elif node.type == "BSDF_PRINCIPLED" and "Roughness" in node.inputs:
-            node.inputs["Roughness"].default_value = config.skin.roughness
+        elif node.type == "BSDF_PRINCIPLED":
+            if "Base Color" in node.inputs:
+                node.inputs["Base Color"].default_value = skin_rgba
+            if "Roughness" in node.inputs:
+                node.inputs["Roughness"].default_value = config.skin.roughness
 
 
 def _toggle_modular_assets(

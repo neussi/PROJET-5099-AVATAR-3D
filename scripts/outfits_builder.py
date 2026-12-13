@@ -107,7 +107,7 @@ def _build_trousers(
     loft_rings(bm, pelvis_rings, segments=24, cap_start=True, cap_end=True)
 
     for side in (1.0, -1.0):
-        fn = (lambda x, s=side: x > 0.01) if side > 0 else (lambda x, s=side: x < -0.01)
+        fn = (lambda x: 0.01 < x <= 0.23) if side > 0 else (lambda x: -0.23 <= x < -0.01)
         leg_rings = [
             (*_slice_bounds(verts, z_ankle, margin, x_filter=fn), None),
             (*_slice_bounds(verts, (z_ankle + 0.92) * 0.5, margin, x_filter=fn), None),
@@ -123,7 +123,7 @@ def _finalize_outfit(
     basemesh: bpy.types.Object,
     armature: bpy.types.Object,
     shrinkwrap_offset: float = 0.014,
-    upper_only_z: float | None = None,
+    upper_only_z: float | None = 1.15,
 ) -> bpy.types.Object:
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(f"{name}_Mesh")

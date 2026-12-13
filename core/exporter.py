@@ -52,6 +52,7 @@ def export_avatar(config: AvatarConfig, export_cfg: ExportConfig) -> list[Path]:
                 filepath=str(target),
                 use_selection=True,
                 export_format="GLB",
+                export_apply=True,
             )
         generated_files.append(target)
 

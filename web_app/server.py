@@ -51,8 +51,9 @@ def _run_blender_generate(cfg: AvatarConfig) -> Path:
         f"cfg = AvatarConfig.from_json_file({str(cfg_path)!r}); "
         f"build_avatar(cfg, base_blend_path={str(ROOT_DIR / 'assets' / 'base' / 'base_humanoid.blend')!r}); "
         "bpy.ops.object.select_all(action='DESELECT'); "
-        "[o.select_set(True) for o in bpy.data.objects if not o.hide_render]; "
-        f"bpy.ops.export_scene.gltf(filepath={str(out_glb)!r}, use_selection=True, export_format='GLB')"
+        "allowed = {'Mboa_Base_Body', 'Mboa_Armature_Mixamo', 'Mboa_Eye_L', 'Mboa_Eye_R', 'Mboa_Iris_L', 'Mboa_Iris_R'}; "
+        "[o.select_set(True) for o in bpy.data.objects if not o.hide_render and (o.name in allowed or o.name.startswith('Hair_') or o.name.startswith('Outfit_'))]; "
+        f"bpy.ops.export_scene.gltf(filepath={str(out_glb)!r}, use_selection=True, export_format='GLB', export_apply=True)"
     )
 
     try:

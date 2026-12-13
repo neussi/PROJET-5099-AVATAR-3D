@@ -49,10 +49,10 @@ def create_skin_material() -> bpy.types.Material:
 
     links.new(melanin.outputs["Value"], ramp.inputs["Fac"])
     links.new(ramp.outputs["Color"], mix_tone.inputs["A"])
-    links.new(mix_tone.outputs["Result"], bsdf.inputs["Base Color"])
     links.new(noise.outputs["Fac"], bump.inputs["Height"])
     links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
+    bsdf.inputs["Base Color"].default_value = (0.30, 0.17, 0.11, 1.0)
     if "Subsurface Weight" in bsdf.inputs:
         bsdf.inputs["Subsurface Weight"].default_value = 0.22
     bsdf.inputs["Roughness"].default_value = 0.45
