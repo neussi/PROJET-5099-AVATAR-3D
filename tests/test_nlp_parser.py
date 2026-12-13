@@ -55,3 +55,41 @@ def test_parse_color_and_pagne():
     assert cfg.hair.style == HairStyleId.BRAIDS_LONG
     assert cfg.outfit.style == OutfitStyleId.TRADITIONAL_PAGNE
     assert cfg.outfit.primary_color_hex == "#B83227"
+
+
+# --- Pieges : un mot qui decrit le visage ou une tenue ne doit pas changer le corps ---
+
+
+def _corpulence_par_defaut() -> float:
+    return parse_description("Femme de 30 ans").morphology.body_weight
+
+
+def test_visage_rond_ne_rend_pas_le_corps_fort():
+    cfg = parse_description("Femme de 30 ans au visage rond")
+    assert cfg.morphology.body_weight == _corpulence_par_defaut()
+    assert cfg.facial_traits.face_roundness >= 0.7
+
+
+def test_visage_rond_et_corps_mince():
+    cfg = parse_description("Homme de 30 ans au visage rond, mince")
+    assert cfg.morphology.body_weight <= 0.25
+
+
+def test_levres_fines_ne_rendent_pas_le_corps_mince():
+    cfg = parse_description("Femme de 40 ans aux lèvres fines")
+    assert cfg.morphology.body_weight == _corpulence_par_defaut()
+
+
+def test_grand_mere_petite_reste_petite():
+    cfg = parse_description("Grand-mère de 70 ans, petite")
+    assert cfg.morphology.height_scale < 1.0
+
+
+def test_grand_pere_et_grand_boubou_ne_grandissent_pas():
+    for desc in ("Grand-père de 75 ans", "Homme de 50 ans en grand boubou brodé"):
+        assert parse_description(desc).morphology.height_scale == 1.0, desc
+
+
+def test_homme_aux_cheveux_longs_n_est_pas_rase():
+    cfg = parse_description("Homme de 30 ans aux cheveux longs")
+    assert cfg.hair.style == HairStyleId.AFRO_LONG
