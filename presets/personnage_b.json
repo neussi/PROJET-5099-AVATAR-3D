@@ -1,0 +1,37 @@
+{
+  "name": "Personnage_B_Patriarche",
+  "description": "Homme de 55 ans, carnation foncee, crane rase, corpulence forte, tenue traditionnelle (boubou brode).",
+  "gender_presentation": "masculine",
+  "age": 55,
+  "skin": {
+    "melanin": 0.78,
+    "undertone": 0.1,
+    "roughness": 0.48
+  },
+  "morphology": {
+    "height_scale": 1.02,
+    "body_weight": 0.8,
+    "muscularity": 0.45,
+    "shoulder_width": 0.6,
+    "hip_width": 0.42
+  },
+  "facial_traits": {
+    "face_roundness": 0.72,
+    "jaw_width": 0.6,
+    "cheekbone_height": 0.5,
+    "nose_width": 0.62,
+    "nose_bridge": 0.5,
+    "lip_fullness": 0.6,
+    "eye_size": 0.48
+  },
+  "hair": {
+    "style": "shaved",
+    "color_hex": "#1A1412"
+  },
+  "outfit": {
+    "style": "traditional_boubou",
+    "primary_color_hex": "#1F3A5F",
+    "secondary_color_hex": "#E0B04B",
+    "accessories": []
+  }
+}

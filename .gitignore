@@ -1,0 +1,32 @@
+# Environnements Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Blender temporaires et sauvegardes
+*.blend1
+*.blend2
+*.blend@
+
+# Exports et rendus generes localement
+exports/
+renders/
+*.fbx
+*.obj
+*.mtl
+*.glb
+*.gltf
+
+# Logs et IDE
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

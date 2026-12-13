@@ -1,0 +1,130 @@
+# AVATAR 3D - Studio Mboa Motion
+
+Outil de generation d'avatars 3D humanoides stylises a partir de descriptions physiques et de parametres morphologiques, concu pour s'integrer directement dans le pipeline Blender 4.x de Studio Mboa Motion.
+
+Projet realise dans le cadre de l'UE **ANI IA 5099 - Projets d'IA et d'Art Technologique Tutore** (ENSPY, Departement de Genie Informatique, Filiere Arts Numeriques, Option Arts et Intelligence Artificielle).
+
+- **Encadrant academique** : Dr. TCHAGNA KOUANOU AURELLE
+- **Maitre d'ouvrage** : Studio Mboa Motion (Yaounde)
+- **Annee academique** : 2026-2027
+
+---
+
+## Equipe projet (Groupe 1)
+
+| N° | Nom et Prenoms | Matricule | Role principal |
+| :--- | :--- | :--- | :--- |
+| 1 | **NEUSSI NJIETCHEU PATRICE EUGENE** | `24P820` | Architecture logicielle, moteur Python et integration NLP locale |
+| 2 | **BILOA ABADJECK VALERY PAOLO STELANE** | `22P009` | Modelisation Base Mesh, topologie quads et Shape Keys |
+| 3 | **DIFFO KENNE GARNEL** | `24P816` | Rigging standard Mixamo, transfert de poids et tests d'export |
+| 4 | **KANMO NGAMINI BELLA RINDA** | `22P008` | Direction artistique, carnation continue, coiffures et presets |
+| 5 | **TABOUTSA NOUADJE FREDY TRESOR** | `22P074` | Add-on Blender 4.x (UI N-Panel) et outils d'organisation |
+| 6 | **TSAYO ZANGUE DINEL** | `22P077` | Bibliotheque de vetements, textures PBR et documentation |
+
+---
+
+## Objectifs du projet
+
+1. **Rapidite** : passer de plusieurs semaines de modelisation manuelle a moins de 15 minutes pour obtenir un personnage pret pour l'animation.
+2. **Diversite et authenticite** : representer sans stereotype la variete des morphologies, carnations (palette continue), coiffures (afro naturel, tresses, locks, crane rase, cheveux courts ou longs), traits du visage et ages africains.
+3. **Double mode de creation** : generation directe depuis une description textuelle en francais et ajustement fin par curseurs en temps reel.
+4. **Compatibilite pipeline** : maillage majoritairement en quads, squelette standard compatible Mixamo, rendu temps reel sous Eevee et rendu final sous Cycles, export en **FBX**, **OBJ** et **glTF**.
+5. **Autonomie et souverainete** : interface utilisable sans savoir programmer, execution entierement locale sans envoi de donnees vers un service tiers, outils et formats ouverts.
+
+---
+
+## Architecture du depot
+
+```text
+AVATAR-3D/
+├── assets/
+│   ├── base/                  # Base mesh (.blend) en quads, UV et armature Mixamo
+│   ├── hair/                  # Coiffures modulaires (afro, tresses, locks, rase...)
+│   ├── outfits/               # Tenues traditionnelles (boubou, pagne) et contemporaines
+│   └── textures/              # Cartes de pores, normales et motifs textiles
+├── blender_addon/             # Add-on Blender 4.x installable (panneau N-Panel)
+│   ├── __init__.py
+│   ├── operators.py           # Actions : generer depuis texte, variante, export
+│   ├── panels.py              # Interface utilisateur Blender
+│   └── properties.py          # Curseurs et proprietes de l'avatar
+├── core/                      # Moteur Python decouple de l'interface
+│   ├── __init__.py
+│   ├── exporter.py            # Export FBX, OBJ, glTF et nommage automatique
+│   ├── generator.py           # Application des shape keys, shader peau et assemblage
+│   ├── nlp_parser.py          # Analyse de description physique FR -> AvatarConfig
+│   ├── rigging.py             # Transfert de poids et validation squelette Mixamo
+│   └── schema.py              # Modele de donnees Pydantic (AvatarConfig)
+├── docs/
+│   ├── ARCHITECTURE.md        # Choix techniques et flux de donnees
+│   ├── GUIDE_CONTRIBUTION.md  # Conventions Git, branches et qualite
+│   └── ORGANISATION.md        # Repartition detaillee et jalons sur 6 semaines
+├── presets/                   # Presets JSON de reference (exemples Annexe 7.2 et suite)
+├── tests/                     # Tests automatises (pytest)
+├── pyproject.toml
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## Stack technique
+
+- **3D et Rendu** : Blender 4.x, Eevee (previsualisation temps reel), Cycles (rendu final).
+- **Developpement** : Python 3.11+, API Blender (`bpy`, `bmesh`, `mathutils`).
+- **Validation et donnees** : `dataclasses` (bibliotheque standard Python, zero dependance externe dans Blender), JSON pour les presets.
+- **Analyse de description (NLP local)** : analyseur lexical/semantique deterministe en Python pur, extensible par modele local (Ollama) sans connexion externe requise.
+- **Exports** : FBX, OBJ, glTF 2.0 (`.glb` / `.gltf`), armature compatible Mixamo.
+- **Qualite et versioning** : Git, Git LFS (pour `.blend` et textures), `pytest`, `ruff`.
+
+---
+
+## Installation et demarrage rapide
+
+### 1. Cloner le depot
+
+```bash
+git clone <url-du-depot>
+cd AVATAR-3D
+git lfs install
+```
+
+### 2. Environnement Python (tests et outils hors Blender)
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 3. Lancer les tests unitaires
+
+```bash
+pytest
+```
+
+### 4. Installer l'add-on dans Blender 4.x
+
+1. Compresser le dossier `blender_addon/` (ou creer un lien symbolique dans le dossier `scripts/addons/` de Blender).
+2. Copier ou rendre accessible le package `core/` dans l'environnement Python de Blender.
+3. Dans Blender : `Edit > Preferences > Add-ons > Install...` puis activer **Mboa Avatar 3D Generator**.
+4. Ouvrir le panneau lateral du Viewport 3D (touche `N`) sous l'onglet **Mboa Avatar**.
+
+---
+
+## Feuille de route (6 semaines)
+
+| Phase | Periode | Travaux principaux | Livrable |
+| :--- | :--- | :--- | :--- |
+| **Cadrage** | Semaine 1 | Cahier des charges, moodboard, schema de donnees, depot Git | Cahier des charges + moodboard + squelette |
+| **Conception** | Semaine 2 | Base mesh quads, rig Mixamo, shape keys, shader peau, maquettes UI | Specifications techniques + base 3D |
+| **Developpement** | Semaines 3-4 | Moteur parametrique, parseur de descriptions, add-on Blender, exports | Prototype fonctionnel |
+| **Diversite et finition** | Semaine 5 | >= 10 presets valides, bibliotheque coiffures/tenues, tests QA | Version quasi finale |
+| **Recette** | Semaine 6 | Scene de demo, guides utilisateur/integration, rapport, recette client | Version finale + documentation |
+
+---
+
+## Documentation complementaire
+
+- [Organisation de l'equipe et jalons](docs/ORGANISATION.md)
+- [Architecture technique](docs/ARCHITECTURE.md)
+- [Guide de contribution Git et code](docs/GUIDE_CONTRIBUTION.md)

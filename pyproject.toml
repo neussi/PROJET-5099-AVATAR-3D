@@ -1,0 +1,14 @@
+[project]
+name = "avatar-3d-mboa"
+version = "0.1.0"
+description = "Outil de generation parametrique et textuelle d'avatars 3D humanoides pour Studio Mboa Motion"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

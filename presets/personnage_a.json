@@ -1,0 +1,37 @@
+{
+  "name": "Personnage_A_Boissons",
+  "description": "Femme de 28 ans, carnation ambree, cheveux courts en afro naturel, morphologie athletique, tenue contemporaine (veste legere, sneakers).",
+  "gender_presentation": "feminine",
+  "age": 28,
+  "skin": {
+    "melanin": 0.55,
+    "undertone": 0.25,
+    "roughness": 0.45
+  },
+  "morphology": {
+    "height_scale": 1.0,
+    "body_weight": 0.3,
+    "muscularity": 0.78,
+    "shoulder_width": 0.42,
+    "hip_width": 0.62
+  },
+  "facial_traits": {
+    "face_roundness": 0.5,
+    "jaw_width": 0.5,
+    "cheekbone_height": 0.5,
+    "nose_width": 0.55,
+    "nose_bridge": 0.5,
+    "lip_fullness": 0.6,
+    "eye_size": 0.5
+  },
+  "hair": {
+    "style": "afro_short",
+    "color_hex": "#1A1412"
+  },
+  "outfit": {
+    "style": "contemporary_casual",
+    "primary_color_hex": "#2B4C7E",
+    "secondary_color_hex": "#D9A441",
+    "accessories": ["sneakers", "veste_legere"]
+  }
+}
