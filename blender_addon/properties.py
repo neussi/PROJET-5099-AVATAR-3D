@@ -2,7 +2,8 @@
 
 import bpy  # type: ignore
 
-from core.presets_manager import list_presets
+from core.generator import apply_morphology, apply_skin_shader
+from core.presets_manager import config_from_ui, list_presets
 
 
 def _preset_items(self, context):
@@ -15,17 +16,10 @@ def _realtime_preview_update(self, context):
     body_obj = bpy.data.objects.get("Mboa_Base_Body")
     if body_obj is None:
         return
-    try:
-        from core.generator import apply_morphology, apply_skin_shader
-        from core.presets_manager import apply_ui_overrides
-        from core.schema import AvatarConfig
-
-        base_cfg = AvatarConfig.from_json(self.config_json) if self.config_json else None
-        cfg = apply_ui_overrides(self, base_cfg)
-        apply_skin_shader(body_obj, cfg)
-        apply_morphology(body_obj, cfg)
-    except Exception:
-        pass
+    # Pas de try/except : en cas d'erreur, Blender l'affiche dans la console sans bloquer l'interface.
+    cfg = config_from_ui(self)
+    apply_skin_shader(body_obj, cfg)
+    apply_morphology(body_obj, cfg)
 
 
 class MboaAvatarProperties(bpy.types.PropertyGroup):
