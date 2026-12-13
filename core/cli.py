@@ -18,7 +18,28 @@ def package_blender_addon(output_zip: str | Path | None = None) -> Path:
     target = Path(output_zip) if output_zip else ROOT_DIR / "dist" / "mboa_avatar_3d_addon.zip"
     target.parent.mkdir(parents=True, exist_ok=True)
 
+    root_init = (
+        '"""Point d\'entree de l\'add-on Blender Mboa Avatar 3D."""\n\n'
+        "bl_info = {\n"
+        '    "name": "Mboa Avatar 3D Generator",\n'
+        '    "author": "Groupe 1 - ENSPY (UE ANI IA 5099)",\n'
+        '    "version": (0, 2, 0),\n'
+        '    "blender": (4, 0, 0),\n'
+        '    "location": "View3D > Sidebar > Mboa Avatar",\n'
+        '    "description": "Generation parametrique et textuelle d\'avatars 3D",\n'
+        '    "category": "Object",\n'
+        "}\n\n"
+        "from pathlib import Path\n"
+        "import sys\n\n"
+        "_PKG_DIR = str(Path(__file__).resolve().parent)\n"
+        "if _PKG_DIR not in sys.path:\n"
+        "    sys.path.insert(0, _PKG_DIR)\n\n"
+        "from blender_addon import register, unregister\n\n"
+        '__all__ = ["bl_info", "register", "unregister"]\n'
+    )
+
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("mboa_avatar_3d/__init__.py", root_init)
         for folder_name in ("blender_addon", "core"):
             folder = ROOT_DIR / folder_name
             for file_path in folder.rglob("*.py"):

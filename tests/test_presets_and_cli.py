@@ -64,6 +64,7 @@ def test_package_blender_addon(tmp_path: Path):
     assert zip_file.exists()
     with zipfile.ZipFile(zip_file, "r") as zf:
         names = zf.namelist()
+        assert "mboa_avatar_3d/__init__.py" in names
         assert "mboa_avatar_3d/blender_addon/__init__.py" in names
         assert "mboa_avatar_3d/core/schema.py" in names
         assert "mboa_avatar_3d/core/nlp_parser.py" in names
