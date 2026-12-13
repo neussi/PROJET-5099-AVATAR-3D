@@ -109,12 +109,36 @@ def apply_skin_shader(body_obj: Any, config: AvatarConfig) -> None:
                 node.inputs["Roughness"].default_value = config.skin.roughness
 
 
+def _hex_to_rgba(hex_str: str) -> tuple[float, float, float, float]:
+    h = hex_str.lstrip("#")
+    if len(h) != 6:
+        return (0.15, 0.30, 0.50, 1.0)
+    r, g, b = (int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+    return (r ** 2.2, g ** 2.2, b ** 2.2, 1.0)
+
+
+def _apply_outfit_color(outfit_obj: Any, config: AvatarConfig) -> None:
+    if not outfit_obj or not getattr(outfit_obj, "active_material", None):
+        return
+    mat = outfit_obj.active_material
+    if not mat.use_nodes or not mat.node_tree:
+        return
+    if config.outfit.primary_color_hex != "#2B4C7E":
+        rgba = _hex_to_rgba(config.outfit.primary_color_hex)
+        for node in mat.node_tree.nodes:
+            if node.type == "BSDF_PRINCIPLED" and "Base Color" in node.inputs:
+                node.inputs["Base Color"].default_value = rgba
+            elif node.type == "VALTORGB" and len(node.color_ramp.elements) > 0:
+                node.color_ramp.elements[0].color = rgba
+
+
 def _toggle_modular_assets(
     blender: Any,
     asset_map: dict,
     selected_key: object,
     body_obj: Any,
     armature_obj: Any,
+    config: AvatarConfig | None = None,
 ) -> None:
     """Affiche uniquement l'asset modulaire choisi et transfere les poids si besoin."""
     target_name = asset_map.get(selected_key)
@@ -133,6 +157,8 @@ def _toggle_modular_assets(
             mask_mod.show_render = is_selected
         if is_selected and armature_obj is not None and "Armature" not in obj.modifiers:
             transfer_weights_to_outfit(body_obj, obj, armature_obj)
+        if is_selected and obj_name.startswith("Outfit_"):
+            _apply_outfit_color(obj, config)
 
 
 def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None) -> Any:
@@ -151,8 +177,8 @@ def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None
 
     apply_morphology(body_obj, config)
     apply_skin_shader(body_obj, config)
-    _toggle_modular_assets(blender, HAIR_OBJECT_MAP, config.hair.style, body_obj, armature_obj)
-    _toggle_modular_assets(blender, OUTFIT_OBJECT_MAP, config.outfit.style, body_obj, armature_obj)
+    _toggle_modular_assets(blender, HAIR_OBJECT_MAP, config.hair.style, body_obj, armature_obj, config)
+    _toggle_modular_assets(blender, OUTFIT_OBJECT_MAP, config.outfit.style, body_obj, armature_obj, config)
 
     glasses = blender.data.objects.get("Acc_Glasses")
     if glasses is not None:

@@ -3,185 +3,446 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mboa Avatar 3D - Studio Previz</title>
+  <title>Mboa Avatar 3D - Studio IA</title>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --bg: #0f131a;
-      --panel: #171c26;
-      --card: #1d2330;
-      --border: #2c3547;
-      --text: #f2f5f9;
-      --muted: #9aa5b8;
-      --accent: #e5a93c;
-      --accent-hover: #f2bc57;
+      --bg: #0b1116;
+      --panel: #101820;
+      --card: #16212b;
+      --border: #253545;
+      --text: #f3f7fa;
+      --muted: #8fa3b8;
+      --gold: #f59e0b;
+      --gold-hover: #fbbf24;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
     }
     * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); display: grid; grid-template-columns: 390px 1fr; height: 100vh; }
-    aside { background: var(--panel); border-right: 1px solid var(--border); padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-    .header { border-bottom: 1px solid var(--border); padding-bottom: 12px; }
-    h1 { font-size: 18px; margin: 0; color: var(--accent); letter-spacing: 0.5px; font-weight: 700; }
-    .subtitle { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 600; display: block; }
-    textarea, select {
-      width: 100%; background: #10141c; color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 8px 10px; font-size: 13px; outline: none;
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      display: grid; grid-template-columns: 440px 1fr; height: 100vh; overflow: hidden;
     }
-    textarea:focus, select:focus { border-color: var(--accent); }
-    textarea { min-height: 70px; resize: vertical; line-height: 1.4; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    aside {
+      background: var(--panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    .brand {
+      padding: 18px 22px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand h1 { margin: 0; font-size: 17px; color: var(--gold); letter-spacing: 0.6px; }
+    .brand span { font-size: 11px; color: var(--muted); }
+    .badge-local {
+      background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+
+    /* Stepper Navigation */
+    .stepper {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 12px 18px; border-bottom: 1px solid var(--border); background: #0e151c;
+    }
+    .step-tab {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; padding: 8px 6px; font-size: 11px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: all 0.15s;
+    }
+    .step-tab.active { border-color: var(--gold); color: var(--gold); background: rgba(245, 158, 11, 0.08); }
+    .step-tab.done { border-color: rgba(16, 185, 129, 0.5); color: var(--emerald); }
+
+    .panel-body { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .step-page { display: none; flex-direction: column; gap: 14px; }
+    .step-page.active { display: flex; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--muted); font-weight: 700; display: block;
+    }
+    textarea, select, input[type="text"], input[type="color"] {
+      width: 100%; background: #0b1116; color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 9px 11px; font-size: 13px; outline: none;
+    }
+    input[type="color"] { height: 36px; padding: 2px 4px; cursor: pointer; }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.45; }
+    textarea:focus, select:focus, input[type="text"]:focus { border-color: var(--gold); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      background: #1b2836; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--gold); color: var(--text); }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-preset { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    .slider-item { display: grid; grid-template-columns: 95px 1fr 42px; align-items: center; gap: 8px; font-size: 12px; }
-    .slider-item span:last-child { text-align: right; color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
-    .slider-item input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-    button {
-      background: var(--accent); color: #111; border: none; border-radius: 6px; padding: 10px 14px;
-      font-weight: 700; font-size: 13px; cursor: pointer; transition: background 0.15s;
+
+    .btn {
+      background: var(--gold); color: #0b1116; border: none; border-radius: 8px;
+      padding: 11px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
+      transition: background 0.15s;
     }
-    button:hover { background: var(--accent-hover); }
-    button:disabled { opacity: 0.6; cursor: wait; }
-    button.secondary { background: #262f40; color: var(--text); font-weight: 600; }
-    button.secondary:hover { background: #313d54; }
-    main { position: relative; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 45%, #283040 0%, #0f131a 78%); }
+    .btn:hover { background: var(--gold-hover); }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .btn-secondary { background: #1e2c3a; color: var(--text); font-weight: 600; }
+    .btn-secondary:hover { background: #293b4d; }
+    .btn-emerald { background: var(--emerald); color: #052e1e; }
+
+    /* Extracted Analysis Grid */
+    .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .analysis-item { background: #0e151c; border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; }
+    .analysis-item .k { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .analysis-item .v { font-size: 13px; font-weight: 600; color: var(--text); margin-top: 2px; }
+
+    /* Sliders */
+    .slider-item { display: grid; grid-template-columns: 100px 1fr 44px; align-items: center; gap: 8px; font-size: 12px; }
+    .slider-item span:last-child { text-align: right; color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .slider-item input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+    .skin-swatch { width: 100%; height: 14px; border-radius: 999px; border: 1px solid var(--border); }
+
+    /* Progress & Checklist */
+    .progress-wrap { background: #0b1116; border: 1px solid var(--border); border-radius: 999px; height: 14px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--emerald)); transition: width 0.25s ease; }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+    .progress-pct { color: var(--emerald); font-size: 16px; }
+    .checklist { display: flex; flex-direction: column; gap: 8px; }
+    .check-row {
+      display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+      border-radius: 8px; background: #0e151c; border: 1px solid var(--border); font-size: 12px;
+    }
+    .check-row.done { border-color: rgba(16, 185, 129, 0.45); background: var(--emerald-bg); color: #d1fae5; }
+    .check-row.in_progress { border-color: var(--gold); color: var(--gold); }
+    .check-icon {
+      width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 11px; font-weight: 800; background: #1e2a36; color: var(--muted); flex-shrink: 0;
+    }
+    .check-row.done .check-icon { background: var(--emerald); color: #052e1e; }
+    .check-row.in_progress .check-icon { background: var(--gold); color: #0b1116; }
+
+    /* Viewport */
+    main {
+      position: relative; display: flex; flex-direction: column;
+      background: radial-gradient(circle at 50% 42%, #1d2b38 0%, #0b1116 78%);
+    }
     model-viewer { width: 100%; height: 100%; }
+    .overlay-top {
+      position: absolute; top: 18px; left: 22px; right: 22px;
+      display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
+    }
+    .summary-pill {
+      background: rgba(16, 24, 32, 0.88); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
+      pointer-events: auto; max-width: 540px;
+    }
+    .summary-pill .title { font-size: 13px; font-weight: 700; color: var(--gold); }
+    .summary-pill .meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
     .status-bar {
-      position: absolute; bottom: 16px; left: 20px; right: 20px; background: rgba(18, 22, 31, 0.92);
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px;
+      position: absolute; bottom: 18px; left: 22px; right: 22px;
+      background: rgba(16, 24, 32, 0.92); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 16px;
       display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted);
     }
-    .exports-links a {
-      background: var(--accent); color: #111; padding: 5px 10px; border-radius: 5px;
+    .download-group { display: flex; gap: 8px; }
+    .download-group a {
+      background: var(--gold); color: #0b1116; padding: 6px 12px; border-radius: 6px;
       text-decoration: none; font-weight: 700; font-size: 12px;
     }
+    .download-group a.fbx { background: #1e2c3a; color: var(--text); border: 1px solid var(--border); }
   </style>
 </head>
 <body>
   <aside>
-    <div class="header">
-      <h1>MBOA AVATAR 3D</h1>
-      <div class="subtitle">Studio Mboa Motion - Previsualisation locale</div>
-    </div>
-
-    <div class="card">
-      <label for="presetSelect">Presets de diversite (12)</label>
-      <div class="row-preset">
-        <select id="presetSelect"></select>
-        <button class="secondary" id="loadPresetBtn">Charger</button>
+    <div class="brand">
+      <div>
+        <h1>MBOA AVATAR 3D</h1>
+        <span>Studio Mboa Motion - Pipeline IA</span>
       </div>
+      <span class="badge-local">100% Local</span>
     </div>
 
-    <div class="card">
-      <label for="descInput">Description physique en francais</label>
-      <textarea id="descInput">Femme de 28 ans, carnation ambree, cheveux courts en afro naturel, morphologie athletique, tenue contemporaine</textarea>
-      <button id="parseBtn" class="secondary">Analyser la description</button>
+    <div class="stepper">
+      <button class="step-tab active" data-step="1">1. Description</button>
+      <button class="step-tab" data-step="2">2. Reglages</button>
+      <button class="step-tab" data-step="3">3. Generation</button>
     </div>
 
-    <div class="card">
-      <label>Morphologie et Carnation</label>
-      <div class="slider-item"><span>Age</span><input id="age" type="range" min="10" max="90" value="28" /><span id="ageVal">28</span></div>
-      <div class="slider-item"><span>Melanine</span><input id="melanin" type="range" min="0" max="1" step="0.01" value="0.55" /><span id="melaninVal">0.55</span></div>
-      <div class="slider-item"><span>Corpulence</span><input id="weight" type="range" min="0" max="1" step="0.01" value="0.30" /><span id="weightVal">0.30</span></div>
-      <div class="slider-item"><span>Musculature</span><input id="muscle" type="range" min="0" max="1" step="0.01" value="0.78" /><span id="muscleVal">0.78</span></div>
-      <div class="slider-item"><span>Taille</span><input id="height" type="range" min="0.80" max="1.20" step="0.01" value="1.00" /><span id="heightVal">1.00</span></div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <div>
-          <label for="hairSelect">Coiffure</label>
-          <select id="hairSelect">
-            <option value="shaved">Crane rase</option>
-            <option value="afro_short" selected>Afro court</option>
-            <option value="afro_long">Afro long</option>
-            <option value="braids_short">Tresses courtes</option>
-            <option value="braids_long">Tresses longues</option>
-            <option value="locks_short">Locks courtes</option>
-            <option value="locks_long">Locks longues</option>
-            <option value="short_fade">Degrade court</option>
-          </select>
+    <div class="panel-body">
+      <!-- ETAPE 1 : DESCRIPTION ET ANALYSE -->
+      <section class="step-page active" id="page1">
+        <div class="card">
+          <label for="descInput">Decrivez le personnage en francais</label>
+          <textarea id="descInput">Femme de 28 ans, carnation ambree, cheveux courts en afro naturel, morphologie athletique, tenue contemporaine</textarea>
+          <div class="chips">
+            <span class="chip" data-text="Femme de 28 ans, carnation ambree, cheveux courts en afro naturel, morphologie athletique, tenue contemporaine">Perso A (Afro Casual)</span>
+            <span class="chip" data-text="Homme de 55 ans, carnation foncee, crane rase, corpulence forte, tenue traditionnelle boubou brode">Perso B (Boubou)</span>
+            <span class="chip" data-text="Jeune homme de 19 ans, carnation claire, tresses courtes, morphologie fine, tenue urbaine">Perso C (Urbain)</span>
+            <span class="chip" data-text="Femme de 42 ans, carnation foncee, tresses longues, tenue pagne rouge">Pagne Rouge</span>
+          </div>
+          <div class="row">
+            <button id="analyzeBtn" class="btn btn-secondary">1. Analyser le texte</button>
+            <button id="quickGenBtn" class="btn">Analyser et Generer</button>
+          </div>
         </div>
-        <div>
-          <label for="outfitSelect">Tenue</label>
-          <select id="outfitSelect">
-            <option value="contemporary_casual">Casual</option>
-            <option value="contemporary_urban">Urbaine</option>
-            <option value="contemporary_sport">Sport</option>
-            <option value="traditional_boubou">Boubou brode</option>
-            <option value="traditional_pagne">Pagne</option>
-          </select>
-        </div>
-      </div>
-    </div>
 
-    <button id="render3dBtn">Generer Avatar 3D (Blender + GLB)</button>
+        <div class="card">
+          <label>Resultat de l'analyse semantique</label>
+          <div class="analysis-grid" id="analysisGrid">
+            <div class="analysis-item"><div class="k">Presentation</div><div class="v" id="anGender">-</div></div>
+            <div class="analysis-item"><div class="k">Age</div><div class="v" id="anAge">-</div></div>
+            <div class="analysis-item"><div class="k">Carnation</div><div class="v" id="anSkin">-</div></div>
+            <div class="analysis-item"><div class="k">Morphologie</div><div class="v" id="anMorph">-</div></div>
+            <div class="analysis-item"><div class="k">Coiffure</div><div class="v" id="anHair">-</div></div>
+            <div class="analysis-item"><div class="k">Tenue</div><div class="v" id="anOutfit">-</div></div>
+          </div>
+          <button class="btn btn-secondary" id="toStep2Btn">Affiner les curseurs (Etape 2)</button>
+        </div>
+
+        <div class="card">
+          <label for="presetSelect">Ou charger un preset valide (12)</label>
+          <div class="row-preset">
+            <select id="presetSelect"></select>
+            <button class="btn btn-secondary" id="loadPresetBtn">Charger</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ETAPE 2 : REGLAGES FIN -->
+      <section class="step-page" id="page2">
+        <div class="card">
+          <label for="avatarName">Nom du personnage</label>
+          <input id="avatarName" type="text" value="Studio_Web_Avatar" />
+        </div>
+
+        <div class="card">
+          <label>Morphologie et Carnation continue</label>
+          <div class="skin-swatch" id="skinSwatch"></div>
+          <div class="slider-item"><span>Age</span><input id="age" type="range" min="10" max="90" value="28" /><span id="ageVal">28</span></div>
+          <div class="slider-item"><span>Melanine</span><input id="melanin" type="range" min="0" max="1" step="0.01" value="0.55" /><span id="melaninVal">0.55</span></div>
+          <div class="slider-item"><span>Sous-ton</span><input id="undertone" type="range" min="-1" max="1" step="0.05" value="0.15" /><span id="undertoneVal">0.15</span></div>
+          <div class="slider-item"><span>Corpulence</span><input id="weight" type="range" min="0" max="1" step="0.01" value="0.30" /><span id="weightVal">0.30</span></div>
+          <div class="slider-item"><span>Musculature</span><input id="muscle" type="range" min="0" max="1" step="0.01" value="0.78" /><span id="muscleVal">0.78</span></div>
+          <div class="slider-item"><span>Taille</span><input id="height" type="range" min="0.80" max="1.20" step="0.01" value="1.00" /><span id="heightVal">1.00</span></div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <label for="hairSelect">Coiffure</label>
+              <select id="hairSelect">
+                <option value="shaved">Crane rase</option>
+                <option value="afro_short" selected>Afro court</option>
+                <option value="afro_long">Afro long</option>
+                <option value="braids_short">Tresses courtes</option>
+                <option value="braids_long">Tresses longues</option>
+                <option value="locks_short">Locks courtes</option>
+                <option value="locks_long">Locks longues</option>
+                <option value="short_fade">Degrade court</option>
+              </select>
+            </div>
+            <div>
+              <label for="outfitSelect">Tenue</label>
+              <select id="outfitSelect">
+                <option value="contemporary_casual">Casual</option>
+                <option value="contemporary_urban">Urbaine</option>
+                <option value="contemporary_sport">Sport</option>
+                <option value="traditional_boubou">Boubou brode</option>
+                <option value="traditional_pagne">Pagne</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="outfitColor">Couleur principale de la tenue</label>
+            <input id="outfitColor" type="color" value="#2B4C7E" />
+          </div>
+        </div>
+
+        <button id="generateStepBtn" class="btn">Lancer la generation 3D (Etape 3)</button>
+      </section>
+
+      <!-- ETAPE 3 : PIPELINE ET PROGRESSION -->
+      <section class="step-page" id="page3">
+        <div class="card">
+          <div class="progress-header">
+            <span id="jobTitle">Pipeline pret</span>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <div class="checklist" id="checklist"></div>
+        </div>
+
+        <div class="card">
+          <label>Actions apres generation</label>
+          <div class="row">
+            <button class="btn btn-secondary" id="backToStep1Btn">Nouvelle description</button>
+            <button class="btn btn-emerald" id="rerunBtn">Regenerer</button>
+          </div>
+        </div>
+      </section>
+    </div>
   </aside>
 
   <main>
+    <div class="overlay-top">
+      <div class="summary-pill">
+        <div class="title" id="pillTitle">Studio_Web_Avatar</div>
+        <div class="meta" id="pillMeta">Pret pour la generation</div>
+      </div>
+    </div>
+
     <model-viewer
       id="viewer"
       src=""
       alt="Apercu Avatar 3D"
       camera-controls
       auto-rotate
-      shadow-intensity="0.8"
+      shadow-intensity="0.9"
       exposure="1.05"
       camera-orbit="0deg 82deg 2.8m"
     ></model-viewer>
+
     <div class="status-bar">
-      <span id="statusText">Initialisation...</span>
-      <span class="exports-links" id="exportLinks"></span>
+      <span id="statusText">Saisissez une description ou chargez un preset pour commencer.</span>
+      <div class="download-group" id="downloadGroup"></div>
     </div>
   </main>
 
   <script>
     const els = {
+      tabs: document.querySelectorAll(".step-tab"),
+      pages: document.querySelectorAll(".step-page"),
       presetSelect: document.getElementById("presetSelect"),
       descInput: document.getElementById("descInput"),
+      avatarName: document.getElementById("avatarName"),
       age: document.getElementById("age"),
       melanin: document.getElementById("melanin"),
+      undertone: document.getElementById("undertone"),
       weight: document.getElementById("weight"),
       muscle: document.getElementById("muscle"),
       height: document.getElementById("height"),
       hairSelect: document.getElementById("hairSelect"),
       outfitSelect: document.getElementById("outfitSelect"),
+      outfitColor: document.getElementById("outfitColor"),
+      skinSwatch: document.getElementById("skinSwatch"),
       viewer: document.getElementById("viewer"),
       statusText: document.getElementById("statusText"),
-      exportLinks: document.getElementById("exportLinks"),
-      renderBtn: document.getElementById("render3dBtn"),
+      downloadGroup: document.getElementById("downloadGroup"),
+      progressBar: document.getElementById("progressBar"),
+      progressPct: document.getElementById("progressPct"),
+      jobTitle: document.getElementById("jobTitle"),
+      checklist: document.getElementById("checklist"),
+      pillTitle: document.getElementById("pillTitle"),
+      pillMeta: document.getElementById("pillMeta"),
     };
+
+    const LABELS_HAIR = {
+      shaved: "Crane rase", afro_short: "Afro court", afro_long: "Afro long",
+      braids_short: "Tresses courtes", braids_long: "Tresses longues",
+      locks_short: "Locks courtes", locks_long: "Locks longues", short_fade: "Degrade court",
+    };
+    const LABELS_OUTFIT = {
+      contemporary_casual: "Casual", contemporary_urban: "Urbaine", contemporary_sport: "Sport",
+      traditional_boubou: "Boubou brode", traditional_pagne: "Pagne wax",
+    };
+
+    function goStep(stepNum) {
+      els.tabs.forEach(t => t.classList.toggle("active", t.dataset.step === String(stepNum)));
+      els.pages.forEach((p, idx) => p.classList.toggle("active", idx + 1 === stepNum));
+    }
+    els.tabs.forEach(t => t.addEventListener("click", () => goStep(Number(t.dataset.step))));
+    document.getElementById("toStep2Btn").addEventListener("click", () => goStep(2));
+    document.getElementById("backToStep1Btn").addEventListener("click", () => goStep(1));
+
+    function updateSkinSwatch() {
+      const m = Number(els.melanin.value);
+      const r = Math.round(215 - m * 170);
+      const g = Math.round(160 - m * 135);
+      const b = Math.round(125 - m * 105);
+      els.skinSwatch.style.background = `rgb(${r}, ${g}, ${b})`;
+    }
 
     function syncLabels() {
       document.getElementById("ageVal").textContent = els.age.value;
       document.getElementById("melaninVal").textContent = Number(els.melanin.value).toFixed(2);
+      document.getElementById("undertoneVal").textContent = Number(els.undertone.value).toFixed(2);
       document.getElementById("weightVal").textContent = Number(els.weight.value).toFixed(2);
       document.getElementById("muscleVal").textContent = Number(els.muscle.value).toFixed(2);
       document.getElementById("heightVal").textContent = Number(els.height.value).toFixed(2);
+      updateSkinSwatch();
     }
-    ["age", "melanin", "weight", "muscle", "height"].forEach(id => {
+    ["age", "melanin", "undertone", "weight", "muscle", "height"].forEach(id => {
       els[id].addEventListener("input", syncLabels);
     });
 
+    function renderAnalysis(cfg) {
+      const gMap = { feminine: "Feminin", masculine: "Masculin", neutral: "Neutre" };
+      document.getElementById("anGender").textContent = gMap[cfg.gender_presentation] || cfg.gender_presentation;
+      document.getElementById("anAge").textContent = `${cfg.age} ans`;
+      const mel = cfg.skin.melanin;
+      document.getElementById("anSkin").textContent = mel >= 0.72 ? "Foncee" : mel >= 0.48 ? "Ambree" : "Claire";
+      const w = cfg.morphology.body_weight;
+      const m = cfg.morphology.muscularity;
+      document.getElementById("anMorph").textContent = m >= 0.7 ? "Athletique" : w >= 0.7 ? "Forte" : w <= 0.25 ? "Fine" : "Moyenne";
+      document.getElementById("anHair").textContent = LABELS_HAIR[cfg.hair.style] || cfg.hair.style;
+      document.getElementById("anOutfit").textContent = LABELS_OUTFIT[cfg.outfit.style] || cfg.outfit.style;
+      els.pillTitle.textContent = cfg.name;
+      els.pillMeta.textContent = `${cfg.age} ans | ${LABELS_HAIR[cfg.hair.style]} | ${LABELS_OUTFIT[cfg.outfit.style]}`;
+    }
+
     function applyConfig(cfg) {
+      els.avatarName.value = cfg.name || "Studio_Web_Avatar";
       els.descInput.value = cfg.description || "";
       els.age.value = cfg.age;
       els.melanin.value = cfg.skin.melanin;
+      els.undertone.value = cfg.skin.undertone;
       els.weight.value = cfg.morphology.body_weight;
       els.muscle.value = cfg.morphology.muscularity;
       els.height.value = cfg.morphology.height_scale;
       els.hairSelect.value = cfg.hair.style;
       els.outfitSelect.value = cfg.outfit.style;
+      els.outfitColor.value = cfg.outfit.primary_color_hex || "#2B4C7E";
       syncLabels();
+      renderAnalysis(cfg);
     }
 
-    async function generate3D() {
-      els.renderBtn.disabled = true;
-      els.statusText.textContent = "Generation Blender 4.2 en cours...";
+    function renderSteps(steps, pct, status) {
+      els.progressBar.style.width = `${pct}%`;
+      els.progressPct.textContent = `${pct}%`;
+      els.jobTitle.textContent = status === "done" ? "Generation terminee" : status === "error" ? "Erreur" : "Generation en cours...";
+      els.checklist.innerHTML = steps.map(s => {
+        const icon = s.state === "done" ? "OK" : s.state === "in_progress" ? "..." : "-";
+        return `<div class="check-row ${s.state}"><span class="check-icon">${icon}</span><span>${s.label}</span></div>`;
+      }).join("");
+    }
+
+    async function analyzeText() {
+      const res = await fetch("/api/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description: els.descInput.value, name: els.avatarName.value }),
+      });
+      const cfg = await res.json();
+      applyConfig(cfg);
+      els.statusText.textContent = "Analyse semantique terminee. Vous pouvez affiner ou generer.";
+      return cfg;
+    }
+
+    async function startGenerationJob(autoParse = false) {
+      goStep(3);
+      els.statusText.textContent = "Pipeline Blender 4.2 demarre...";
+      els.downloadGroup.innerHTML = "";
       const payload = {
-        name: "Studio_Web_Avatar",
+        auto_parse: autoParse,
+        name: els.avatarName.value || "Studio_Web_Avatar",
         description: els.descInput.value,
         age: Number(els.age.value),
-        skin: { melanin: Number(els.melanin.value), undertone: 0.15, roughness: 0.45 },
+        skin: { melanin: Number(els.melanin.value), undertone: Number(els.undertone.value), roughness: 0.45 },
         morphology: {
           height_scale: Number(els.height.value),
           body_weight: Number(els.weight.value),
@@ -190,60 +451,78 @@
           hip_width: 0.5,
         },
         hair: { style: els.hairSelect.value, color_hex: "#1A1412" },
-        outfit: { style: els.outfitSelect.value, primary_color_hex: "#2B4C7E", secondary_color_hex: "#D9A441", accessories: [] },
+        outfit: {
+          style: els.outfitSelect.value,
+          primary_color_hex: els.outfitColor.value,
+          secondary_color_hex: "#D9A441",
+          accessories: [],
+        },
       };
-      try {
-        const res = await fetch("/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const result = await res.json();
-        if (result.error) {
-          els.statusText.textContent = `Erreur : ${result.error}`;
+
+      const startRes = await fetch("/api/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const { job_id } = await startRes.json();
+
+      const poll = async () => {
+        const r = await fetch(`/api/job?id=${encodeURIComponent(job_id)}`);
+        const job = await r.json();
+        renderSteps(job.steps || [], job.progress || 0, job.status);
+        if (job.config) {
+          applyConfig(job.config);
+        }
+        if (job.status === "done") {
+          els.viewer.src = `${job.glb_url}?t=${Date.now()}`;
+          els.statusText.textContent = `Avatar genere en ${job.elapsed_s}s`;
+          els.downloadGroup.innerHTML =
+            `<a href="${job.glb_url}" download>Telecharger .GLB</a>` +
+            `<a class="fbx" href="${job.fbx_url}" download>Telecharger .FBX</a>`;
+          document.querySelector('[data-step="3"]').classList.add("done");
           return;
         }
-        els.viewer.src = `${result.glb_url}?t=${Date.now()}`;
-        els.statusText.textContent = `Avatar genere en ${result.elapsed_s}s`;
-        els.exportLinks.innerHTML = `<a href="${result.glb_url}" download>Telecharger .GLB</a>`;
-      } finally {
-        els.renderBtn.disabled = false;
-      }
+        if (job.status === "error") {
+          els.statusText.textContent = `Erreur : ${job.error}`;
+          return;
+        }
+        setTimeout(poll, 350);
+      };
+      poll();
     }
 
-    async function loadPresetsList() {
-      const res = await fetch("/api/presets");
-      const data = await res.json();
-      els.presetSelect.innerHTML = data.presets
-        .map(name => `<option value="${name}">${name}</option>`)
-        .join("");
-    }
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", async () => {
+        els.descInput.value = chip.dataset.text;
+        await analyzeText();
+      });
+    });
+
+    document.getElementById("analyzeBtn").addEventListener("click", analyzeText);
+    document.getElementById("quickGenBtn").addEventListener("click", async () => {
+      await analyzeText();
+      await startGenerationJob(false);
+    });
+    document.getElementById("generateStepBtn").addEventListener("click", () => startGenerationJob(false));
+    document.getElementById("rerunBtn").addEventListener("click", () => startGenerationJob(false));
 
     document.getElementById("loadPresetBtn").addEventListener("click", async () => {
       const name = els.presetSelect.value;
       const res = await fetch(`/api/preset?name=${encodeURIComponent(name)}`);
       const cfg = await res.json();
       applyConfig(cfg);
-      await generate3D();
+      await startGenerationJob(false);
     });
 
-    document.getElementById("parseBtn").addEventListener("click", async () => {
-      const res = await fetch("/api/parse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ description: els.descInput.value }),
-      });
-      const cfg = await res.json();
-      applyConfig(cfg);
-      els.statusText.textContent = "Description analysee. Cliquez sur Generer Avatar 3D.";
-    });
-
-    els.renderBtn.addEventListener("click", generate3D);
-
-    loadPresetsList().then(() => {
+    async function init() {
+      const res = await fetch("/api/presets");
+      const data = await res.json();
+      els.presetSelect.innerHTML = data.presets.map(n => `<option value="${n}">${n}</option>`).join("");
       syncLabels();
-      generate3D();
-    });
+      await analyzeText();
+      await startGenerationJob(false);
+    }
+    init();
   </script>
 </body>
 </html>
