@@ -41,6 +41,15 @@ COLOR_KEYWORDS = {
     "indigo": "#1F3A68",
 }
 
+# Une partie du visage suivie de son adjectif ("visage rond", "levres fines") decrit
+# le visage : ces mots ne doivent pas etre lus comme une corpulence.
+FACE_PART_PHRASE = re.compile(
+    r"\b(?:visage|tete|figure|joues?|yeux|nez|levres?|bouche|traits|machoire|menton)\s+\w+"
+)
+
+# Expressions ou "grand" ne decrit pas la taille du personnage.
+NON_HEIGHT_GRAND = re.compile(r"\bgrands?[- ](?:mere|pere|parents?|boubou)\b")
+
 
 def _normalize(text: str) -> str:
     """Normalise le texte (minuscules, suppression des accents)."""
@@ -116,6 +125,8 @@ def _extract_hair(norm_text: str, gender: GenderPresentation) -> HairConfig:
         return HairConfig(style=HairStyleId.SHORT_FADE)
     if gender == GenderPresentation.FEMININE:
         return HairConfig(style=HairStyleId.BRAIDS_LONG if is_long else HairStyleId.BRAIDS_SHORT)
+    if is_long:
+        return HairConfig(style=HairStyleId.AFRO_LONG)
     return HairConfig(style=HairStyleId.SHAVED)
 
 
@@ -135,19 +146,22 @@ def _extract_morphology(norm_text: str, gender: GenderPresentation, age: int) ->
         weight = 0.28
         muscularity = 0.28
 
-    if re.search(r"\b(athletique|sportif|sportive|muscle|musclee|costaud|boxeur|footballeur)\b", norm_text):
+    # Ne garder que ce qui decrit le corps (voir FACE_PART_PHRASE et NON_HEIGHT_GRAND).
+    body_text = FACE_PART_PHRASE.sub(" ", NON_HEIGHT_GRAND.sub(" ", norm_text))
+
+    if re.search(r"\b(athletique|sportif|sportive|muscle|musclee|costaud|boxeur|footballeur)\b", body_text):
         weight = 0.30
         muscularity = 0.82
-    elif re.search(r"\b(forte|fort|corpulence forte|robuste|enveloppe|enveloppee|gros|grosse|rond|ronde)\b", norm_text):
+    elif re.search(r"\b(forte|fort|corpulence forte|robuste|enveloppe|enveloppee|gros|grosse|rond|ronde)\b", body_text):
         weight = 0.80
         muscularity = 0.45
-    elif re.search(r"\b(fine|fin|mince|elance|elancee|maigre|svelte)\b", norm_text):
+    elif re.search(r"\b(fine|fin|mince|elance|elancee|maigre|svelte)\b", body_text):
         weight = 0.18
         muscularity = 0.25
 
-    if re.search(r"\b(grand|grande|elance|elancee|geant|geante)\b", norm_text):
+    if re.search(r"\b(grand|grande|elance|elancee|geant|geante)\b", body_text):
         height = max(height, 1.07)
-    elif re.search(r"\b(petit|petite|courte taille)\b", norm_text) and age > 17:
+    elif re.search(r"\b(petit|petite|courte taille)\b", body_text) and age > 17:
         height = 0.92
 
     return MorphologyConfig(
@@ -228,6 +242,12 @@ def parse_description(description: str, name: str = "Avatar_Mboa") -> AvatarConf
         facial_traits.face_roundness = 0.72
     elif morphology.body_weight <= 0.25:
         facial_traits.face_roundness = 0.35
+
+    # Une forme de visage citee explicitement l'emporte sur celle deduite de la corpulence.
+    if re.search(r"\b(visage|figure|tete)\s+(rond|ronde|joufflu|joufflue)\b", norm_text):
+        facial_traits.face_roundness = 0.78
+    elif re.search(r"\b(visage|figure)\s+(fin|allonge|ovale)\b", norm_text):
+        facial_traits.face_roundness = 0.30
 
     if re.search(r"\b(nez large|nez epate)\b", norm_text):
         facial_traits.nose_width = 0.80
