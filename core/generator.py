@@ -180,14 +180,18 @@ def _toggle_modular_assets(
 
 
 def _mpfb_age_value(age: int) -> float:
-    """Convertit un age humain (10-90 ans) en parametre macro MakeHuman (0.0-1.0)."""
+    """Convertit un age humain (0-95 ans) en parametre macro MakeHuman (0.0-1.0)."""
+    if age <= 1:
+        return 0.0
+    if age <= 5:
+        return 0.02 + (age - 1) * 0.025
     if age <= 12:
-        return max(0.16, 0.16 + (age - 10) * 0.025)
+        return 0.12 + (age - 5) * 0.015
     if age <= 18:
-        return 0.21 + (age - 12) * 0.026
+        return 0.225 + (age - 12) * 0.024
     if age <= 45:
         return 0.37 + (age - 18) * 0.008
-    return min(0.98, 0.59 + ((age - 45) / 45.0) * 0.39)
+    return min(1.0, 0.586 + ((age - 45) / 45.0) * 0.414)
 
 
 def _build_macro_details(config: AvatarConfig) -> dict[str, Any]:
@@ -209,7 +213,22 @@ def _build_macro_details(config: AvatarConfig) -> dict[str, Any]:
     else:
         race = {"african": 0.85, "caucasian": 0.10, "asian": 0.05}
 
-    height_norm = max(0.0, min(1.0, (config.morphology.height_scale - 0.85) / 0.30))
+    if config.age <= 2:
+        height_norm = 0.10
+        firmness = 0.70
+    elif config.age <= 5:
+        height_norm = 0.22
+        firmness = 0.68
+    elif config.age >= 70:
+        height_norm = max(0.0, min(1.0, (config.morphology.height_scale - 0.80) / 0.35))
+        firmness = 0.06
+    elif config.age >= 50:
+        height_norm = max(0.0, min(1.0, (config.morphology.height_scale - 0.80) / 0.35))
+        firmness = 0.18
+    else:
+        height_norm = max(0.0, min(1.0, (config.morphology.height_scale - 0.80) / 0.35))
+        firmness = 0.60 if config.age < 35 else 0.42
+
     return {
         "gender": gender_val,
         "age": _mpfb_age_value(config.age),
@@ -218,7 +237,7 @@ def _build_macro_details(config: AvatarConfig) -> dict[str, Any]:
         "proportions": 0.50,
         "height": height_norm,
         "cupsize": 0.50,
-        "firmness": 0.55 if config.age < 40 else 0.35,
+        "firmness": firmness,
         "race": race,
     }
 

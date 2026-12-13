@@ -49,7 +49,7 @@ class MboaAvatarProperties(bpy.types.PropertyGroup):
         description="Selectionner un preset de diversite",
         items=_preset_items,
     )
-    age: bpy.props.IntProperty(name="Age apparent", default=28, min=10, max=90, update=_realtime_preview_update)
+    age: bpy.props.IntProperty(name="Age apparent", default=28, min=0, max=95, update=_realtime_preview_update)
     melanin: bpy.props.FloatProperty(name="Carnation (melanine)", default=0.65, min=0.0, max=1.0, update=_realtime_preview_update)
     undertone: bpy.props.FloatProperty(name="Sous-ton", default=0.15, min=-1.0, max=1.0, update=_realtime_preview_update)
     body_weight: bpy.props.FloatProperty(name="Corpulence", default=0.35, min=0.0, max=1.0, update=_realtime_preview_update)

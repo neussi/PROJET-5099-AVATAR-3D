@@ -71,16 +71,29 @@ def _normalize(text: str) -> str:
 
 
 def _extract_age(norm_text: str) -> int:
+    if re.search(r"\b(\d{1,2})\s*mois\b", norm_text):
+        return 1
     match = re.search(r"\b(\d{1,2})\s*ans?\b", norm_text)
     if match:
-        return max(10, min(90, int(match.group(1))))
+        return max(0, min(95, int(match.group(1))))
+    if re.search(r"\b(bebe|nourrisson|nouveau-ne)\b", norm_text):
+        return 1
+    if re.search(r"\b(bambin|tout-petit|tout petite|maternelle)\b", norm_text):
+        return 3
+    if re.search(r"\b(octogenaire|tres vieux|tres vieille|arriere grand-mere|arriere grand-pere)\b", norm_text):
+        return 82
     if re.search(
-        r"\b(age|agee|vieux|vieille|patriarche|matriarche|ancien|ancienne|senior|grand-mere|mamie|meme|grand-pere|papi|pepe|doyen|doyenne|sage|notable)\b",
+        r"\b(grand-mere|mamie|meme|grand-pere|papi|pepe|patriarche|matriarche|doyen|doyenne)\b",
         norm_text,
     ):
-        return 64
+        return 74
+    if re.search(
+        r"\b(age|agee|vieux|vieille|ancien|ancienne|senior|sage|notable|septuagenaire)\b",
+        norm_text,
+    ):
+        return 66
     if re.search(r"\b(cinquantenaire|soixantenaire)\b", norm_text):
-        return 55
+        return 56
     if re.search(r"\b(quarantenaire|mere|maman|pere|papa|tante|tata|oncle|tonton)\b", norm_text):
         return 42
     if re.search(r"\b(trentenaire|adulte|professeur|docteur|medecin|ingenieur|entrepreneur|commercant|commercante)\b", norm_text):
@@ -96,7 +109,7 @@ def _extract_age(norm_text: str) -> int:
 
 def _extract_gender(norm_text: str) -> GenderPresentation:
     if re.search(
-        r"\b(femme|fille|fillette|dame|madame|mademoiselle|elle|feminine|mere|maman|mama|tata|tante|grand-mere|mamie|meme|soeur|cousine|epouse|mariee|etudiante|danseuse|cheffe|ecoliere|lyceenne|collegienne|reine|princesse|actrice|chanteuse|infirmiere|matriarche|doyenne|vendeuse|commercante|enseignante|musicienne|sportive|benjamine|cadette)\b",
+        r"\b(femme|fille|fillette|dame|madame|mademoiselle|elle|feminine|mere|maman|mama|tata|tante|grand-mere|mamie|meme|soeur|cousine|epouse|mariee|etudiante|danseuse|cheffe|ecoliere|lyceenne|collegienne|reine|princesse|actrice|chanteuse|infirmiere|matriarche|doyenne|vendeuse|commercante|enseignante|musicienne|sportive|benjamine|cadette|bebe fille)\b",
         norm_text,
     ):
         return GenderPresentation.FEMININE
@@ -153,7 +166,15 @@ def _extract_morphology(norm_text: str, gender: GenderPresentation, age: int) ->
     shoulders = 0.60 if gender == GenderPresentation.MASCULINE else 0.42
     hips = 0.42 if gender == GenderPresentation.MASCULINE else 0.62
 
-    if age <= 13:
+    if age <= 2:
+        height = 0.80
+        weight = 0.55
+        muscularity = 0.10
+    elif age <= 5:
+        height = 0.83
+        weight = 0.42
+        muscularity = 0.15
+    elif age <= 13:
         height = 0.88
         weight = 0.25
         muscularity = 0.20
@@ -161,6 +182,9 @@ def _extract_morphology(norm_text: str, gender: GenderPresentation, age: int) ->
         height = 0.94
         weight = 0.28
         muscularity = 0.28
+    elif age >= 65:
+        height = 0.96
+        muscularity = 0.22
 
     # Ne garder que ce qui decrit le corps (voir FACE_PART_PHRASE et NON_HEIGHT_GRAND).
     body_text = FACE_PART_PHRASE.sub(" ", NON_HEIGHT_GRAND.sub(" ", norm_text))
@@ -250,6 +274,10 @@ def parse_description(description: str, name: str = "Avatar_Mboa") -> AvatarConf
     age = _extract_age(norm_text)
     skin = _extract_skin(norm_text)
     hair = _extract_hair(norm_text, gender)
+    if age >= 65 and hair.style != HairStyleId.SHAVED and not re.search(r"\bcheveux\s+noirs?\b", norm_text):
+        hair.color_hex = "#C8CDD6"
+    elif age <= 2 and not re.search(r"\b(afro|tresse|tresses|natte|nattes|locks|cheveux)\b", norm_text):
+        hair.style = HairStyleId.SHAVED
     morphology = _extract_morphology(norm_text, gender, age)
     outfit = _extract_outfit(norm_text)
 

@@ -370,10 +370,10 @@
           <label for="desc-input">Decrivez le personnage en francais</label>
           <textarea id="desc-input">Petit garcon de 15 ans, peau foncee, crane rase, tenue casual et baskets</textarea>
           <div class="chips">
+            <button class="chip" onclick="useSample('Bebe de 2 ans, peau foncee, tenue casual')">Bebe 2 ans</button>
             <button class="chip" onclick="useSample('Petit garcon de 15 ans, peau foncee, crane rase, tenue casual et baskets')">Garcon 15 ans</button>
             <button class="chip" onclick="useSample('Jeune femme camerounaise de 24 ans athletique en robe rouge avec nattes')">Femme nattes</button>
-            <button class="chip" onclick="useSample('Homme de 30 ans avec locks rasta et veste noire')">Homme locks</button>
-            <button class="chip" onclick="useSample('Patriarche de 60 ans crane rase grand boubou bleu')">Patriarche boubou</button>
+            <button class="chip" onclick="useSample('Vieille grand-mere de 78 ans avec nattes blanches en pagne bleu')">Grand-mere 78 ans</button>
           </div>
           <div class="row">
             <button class="btn btn-ghost" id="btn-analyze" onclick="analyzeText(true)">Analyser</button>
@@ -429,8 +429,8 @@
 
         <div class="card">
           <label>Morphologie et Carnation MPFB2</label>
-          <div class="slider-item"><span>Age (ans)</span><input type="range" id="age-range" min="10" max="85" step="1" value="15" /><span id="age-val">15</span></div>
-          <div class="slider-item"><span>Taille</span><input type="range" id="height-range" min="0.85" max="1.15" step="0.01" value="0.94" /><span id="height-val">0.94</span></div>
+          <div class="slider-item"><span>Age (ans)</span><input type="range" id="age-range" min="0" max="95" step="1" value="15" /><span id="age-val">15</span></div>
+          <div class="slider-item"><span>Taille</span><input type="range" id="height-range" min="0.80" max="1.15" step="0.01" value="0.94" /><span id="height-val">0.94</span></div>
           <div class="slider-item"><span>Corpulence</span><input type="range" id="weight-range" min="0.1" max="0.95" step="0.05" value="0.28" /><span id="weight-val">0.28</span></div>
           <div class="slider-item"><span>Muscularite</span><input type="range" id="muscle-range" min="0.1" max="0.95" step="0.05" value="0.28" /><span id="muscle-val">0.28</span></div>
           <div class="slider-item"><span>Melanine</span><input type="range" id="melanin-range" min="0.15" max="0.95" step="0.05" value="0.78" /><span id="melanin-val">0.78</span></div>
