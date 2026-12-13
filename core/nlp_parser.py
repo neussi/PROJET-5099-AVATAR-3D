@@ -19,10 +19,17 @@ from core.schema import (
 
 COLOR_KEYWORDS = {
     "rouge": "#B83227",
+    "bordeaux": "#6D1A26",
+    "carmin": "#9E1B32",
     "bleu": "#1E4E8C",
     "bleue": "#1E4E8C",
+    "marine": "#162A4C",
+    "turquoise": "#1A8C96",
+    "cyan": "#0EA5E9",
     "vert": "#1D6F42",
     "verte": "#1D6F42",
+    "kaki": "#5E6B3C",
+    "olive": "#556B2F",
     "jaune": "#D9A426",
     "or": "#D4A024",
     "dore": "#D4A024",
@@ -31,12 +38,18 @@ COLOR_KEYWORDS = {
     "noire": "#1C1E24",
     "blanc": "#EAECEF",
     "blanche": "#EAECEF",
+    "ivoire": "#F3EFE2",
+    "beige": "#D5C4A1",
+    "creme": "#EFE5CC",
     "violet": "#5E2B7A",
     "violette": "#5E2B7A",
+    "pourpre": "#6A1E55",
     "orange": "#D46524",
+    "terracotta": "#B8532E",
     "rose": "#C44D78",
     "gris": "#5A6270",
     "grise": "#5A6270",
+    "argente": "#A1A8B3",
     "marron": "#6E4228",
     "indigo": "#1F3A68",
 }
@@ -61,31 +74,34 @@ def _extract_age(norm_text: str) -> int:
     match = re.search(r"\b(\d{1,2})\s*ans?\b", norm_text)
     if match:
         return max(10, min(90, int(match.group(1))))
-    if re.search(r"\b(age|agee|vieux|vieille|patriarche|ancien|ancienne|senior|grand-mere|grand-pere|doyen|doyenne)\b", norm_text):
+    if re.search(
+        r"\b(age|agee|vieux|vieille|patriarche|matriarche|ancien|ancienne|senior|grand-mere|mamie|meme|grand-pere|papi|pepe|doyen|doyenne|sage|notable)\b",
+        norm_text,
+    ):
         return 64
-    if re.search(r"\b(cinquantenaire)\b", norm_text):
-        return 54
-    if re.search(r"\b(quarantenaire)\b", norm_text):
-        return 44
-    if re.search(r"\b(trentenaire)\b", norm_text):
+    if re.search(r"\b(cinquantenaire|soixantenaire)\b", norm_text):
+        return 55
+    if re.search(r"\b(quarantenaire|mere|maman|pere|papa|tante|tata|oncle|tonton)\b", norm_text):
+        return 42
+    if re.search(r"\b(trentenaire|adulte|professeur|docteur|medecin|ingenieur|entrepreneur|commercant|commercante)\b", norm_text):
         return 34
-    if re.search(r"\b(enfant|gamin|gamine|ecolier|ecoliere|petit garcon|petite fille)\b", norm_text):
+    if re.search(r"\b(enfant|gamin|gamine|ecolier|ecoliere|fillette|garconnet|bambin|petit garcon|petite fille|petit frere|petite soeur|benjamin|benjamine)\b", norm_text):
         return 12
-    if re.search(r"\b(adolescent|adolescente|ado|lyceen|lyceenne|collegien|collegienne)\b", norm_text):
+    if re.search(r"\b(adolescent|adolescente|ado|lyceen|lyceenne|collegien|collegienne|cadet|cadette)\b", norm_text):
         return 16
-    if re.search(r"\b(jeune|etudiant|etudiante)\b", norm_text):
+    if re.search(r"\b(jeune|etudiant|etudiante|universitaire|fiance|fiancee)\b", norm_text):
         return 22
     return 28
 
 
 def _extract_gender(norm_text: str) -> GenderPresentation:
     if re.search(
-        r"\b(femme|fille|dame|elle|feminine|mama|grand-mere|etudiante|danseuse|cheffe|ecoliere|lyceenne|collegienne|reine|princesse|actrice|chanteuse|infirmiere)\b",
+        r"\b(femme|fille|fillette|dame|madame|mademoiselle|elle|feminine|mere|maman|mama|tata|tante|grand-mere|mamie|meme|soeur|cousine|epouse|mariee|etudiante|danseuse|cheffe|ecoliere|lyceenne|collegienne|reine|princesse|actrice|chanteuse|infirmiere|matriarche|doyenne|vendeuse|commercante|enseignante|musicienne|sportive|benjamine|cadette)\b",
         norm_text,
     ):
         return GenderPresentation.FEMININE
     if re.search(
-        r"\b(homme|garcon|monsieur|patriarche|il|masculin|etudiant|lyceen|ecolier|collegien|grand-pere|roi|prince|acteur|chanteur|footballeur|ouvrier)\b",
+        r"\b(homme|garcon|garconnet|monsieur|patriarche|il|masculin|pere|papa|tonton|oncle|grand-pere|papi|pepe|frere|cousin|epoux|marie|etudiant|lyceen|ecolier|collegien|roi|prince|acteur|chanteur|danseur|musicien|footballeur|boxeur|ouvrier|vendeur|commercant|enseignant|doyen|notable|sportif|benjamin|cadet)\b",
         norm_text,
     ):
         return GenderPresentation.MASCULINE
@@ -93,15 +109,15 @@ def _extract_gender(norm_text: str) -> GenderPresentation:
 
 
 def _extract_skin(norm_text: str) -> SkinConfig:
-    if re.search(r"\b(tres foncee?|ebene|noir profond|peau noire|teint noir)\b", norm_text):
+    if re.search(r"\b(tres foncee?|ebene|noir profond|peau noire|teint noir|charbon)\b", norm_text):
         return SkinConfig(melanin=0.90, undertone=0.05)
-    if re.search(r"\b(foncee?|sombre|chocolat|cafe|peau foncee|africain|africaine|camerounais|camerounaise)\b", norm_text):
+    if re.search(r"\b(foncee?|sombre|chocolat|cafe|cacao|peau foncee|africain|africaine|camerounais|camerounaise|bantou)\b", norm_text):
         return SkinConfig(melanin=0.78, undertone=0.10)
-    if re.search(r"\b(ambree?|caramel|marron|cuivree?|bronze|bronzee)\b", norm_text):
+    if re.search(r"\b(ambree?|caramel|marron|cuivree?|bronze|bronzee|cannelle|miel|halee?)\b", norm_text):
         return SkinConfig(melanin=0.55, undertone=0.25)
     if re.search(r"\b(europeen|europeenne|caucasien|caucasienne|peau blanche|teint pale|pale)\b", norm_text):
         return SkinConfig(melanin=0.20, undertone=0.12)
-    if re.search(r"\b(claire?|metisse|metissee|doree?)\b", norm_text):
+    if re.search(r"\b(claire?|metisse|metissee|doree?|beige)\b", norm_text):
         return SkinConfig(melanin=0.35, undertone=0.20)
     if re.search(r"\b(noir|noire)\b", norm_text) and not re.search(
         r"\b(veste|chemise|pantalon|robe|costume|tenue|boubou|pagne|cheveux)\s+noire?s?\b",
@@ -113,15 +129,15 @@ def _extract_skin(norm_text: str) -> SkinConfig:
 
 def _extract_hair(norm_text: str, gender: GenderPresentation) -> HairConfig:
     is_long = bool(re.search(r"\b(long|longs|longue|longues|volumineux|volumineuse)\b", norm_text))
-    if re.search(r"\b(rase|rasee|chauve|crane rase|boule a zero|sans cheveux|ras)\b", norm_text):
+    if re.search(r"\b(rase|rasee|chauve|crane rase|boule a zero|sans cheveux|ras|tondu|tondue|degarni)\b", norm_text):
         return HairConfig(style=HairStyleId.SHAVED)
-    if re.search(r"\b(locks|dreadlocks|dreads|locs|rasta)\b", norm_text):
+    if re.search(r"\b(locks|dreadlocks|dreads|locs|rasta|rastafari)\b", norm_text):
         return HairConfig(style=HairStyleId.LOCKS_LONG if is_long else HairStyleId.LOCKS_SHORT)
-    if re.search(r"\b(tresse|tresses|natte|nattes|braids|vanilles)\b", norm_text):
+    if re.search(r"\b(tresse|tresses|natte|nattes|braids|vanilles|meches|tissage)\b", norm_text):
         return HairConfig(style=HairStyleId.BRAIDS_LONG if is_long else HairStyleId.BRAIDS_SHORT)
-    if re.search(r"\b(afro|crepu|crepue|boucle|bouclee|boucles)\b", norm_text):
+    if re.search(r"\b(afro|crepu|crepue|boucle|bouclee|boucles|touffe)\b", norm_text):
         return HairConfig(style=HairStyleId.AFRO_LONG if is_long else HairStyleId.AFRO_SHORT)
-    if re.search(r"\b(degrade|coupe courte|cheveux courts|brosse|court|courts)\b", norm_text):
+    if re.search(r"\b(degrade|coupe courte|cheveux courts|brosse|court|courts|taille basse)\b", norm_text):
         return HairConfig(style=HairStyleId.SHORT_FADE)
     if gender == GenderPresentation.FEMININE:
         return HairConfig(style=HairStyleId.BRAIDS_LONG if is_long else HairStyleId.BRAIDS_SHORT)
@@ -196,25 +212,25 @@ def _extract_outfit(norm_text: str) -> OutfitConfig:
             primary_color = hex_val
             break
 
-    if re.search(r"\b(boubou|brode|grand boubou|agbada)\b", norm_text):
+    if re.search(r"\b(boubou|brode|brodee|grand boubou|agbada|gandoura|tunique|chefferie|toghu)\b", norm_text):
         return OutfitConfig(
             style=OutfitStyleId.TRADITIONAL_BOUBOU,
             primary_color_hex=primary_color,
             accessories=accessories,
         )
-    if re.search(r"\b(pagne|wax|robe|kaba|jupe|traditionnel|traditionnelle)\b", norm_text):
+    if re.search(r"\b(pagne|wax|robe|kaba|jupe|ndop|traditionnel|traditionnelle)\b", norm_text):
         return OutfitConfig(
             style=OutfitStyleId.TRADITIONAL_PAGNE,
             primary_color_hex=primary_color,
             accessories=accessories,
         )
-    if re.search(r"\b(urbain|urbaine|chemise|costume|blazer|elegant|elegante|chic|bureau|streetwear|ville)\b", norm_text):
+    if re.search(r"\b(urbain|urbaine|chemise|costume|cravate|blazer|tailleur|smoking|elegant|elegante|chic|bureau|streetwear|ville)\b", norm_text):
         return OutfitConfig(
             style=OutfitStyleId.CONTEMPORARY_URBAN,
             primary_color_hex=primary_color,
             accessories=accessories,
         )
-    if re.search(r"\b(sport|sportif|sportive|maillot|jogging|gym|entrainement)\b", norm_text):
+    if re.search(r"\b(sport|sportif|sportive|maillot|jogging|gym|entrainement|survetement|fitness)\b", norm_text):
         return OutfitConfig(
             style=OutfitStyleId.CONTEMPORARY_SPORT,
             primary_color_hex=primary_color,

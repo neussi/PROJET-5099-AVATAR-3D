@@ -517,10 +517,10 @@
       <div class="stage-toolbar">
         <div class="toolbar-row">
           <span class="toolbar-label">Environnement</span>
-          <button class="stage-btn active" id="env-btn-studio_sombre" onclick="setEnvironment('studio_sombre')">Studio Sombre</button>
+          <button class="stage-btn active" id="env-btn-studio_clair" onclick="setEnvironment('studio_clair')">Scene Blanche</button>
+          <button class="stage-btn" id="env-btn-studio_sombre" onclick="setEnvironment('studio_sombre')">Studio Sombre</button>
           <button class="stage-btn" id="env-btn-cyber_neon" onclick="setEnvironment('cyber_neon')">Cyber Studio</button>
           <button class="stage-btn" id="env-btn-savane" onclick="setEnvironment('savane')">Coucher Soleil</button>
-          <button class="stage-btn" id="env-btn-studio_clair" onclick="setEnvironment('studio_clair')">Studio Clair</button>
         </div>
         <div class="toolbar-row">
           <span class="toolbar-label">4D / Camera</span>
@@ -634,9 +634,9 @@
         sun: "rgba(251,191,36,0.98)", grid: "rgba(251,191,36,0.12)"
       },
       studio_clair: {
-        label: "Studio Clair", exp: "1.05",
-        top: "#f8fafc", mid: "#cbd5e1", bot: "#94a3b8",
-        sun: "rgba(255,255,255,0.98)", grid: "rgba(15,23,42,0.10)"
+        label: "Scene Blanche", exp: "1.12",
+        top: "#ffffff", mid: "#f1f5f9", bot: "#cbd5e1",
+        sun: "rgba(255,255,255,0.98)", grid: "rgba(15,23,42,0.08)"
       },
     };
 
@@ -953,7 +953,7 @@
     }
 
     (async () => {
-      setEnvironment("studio_sombre");
+      setEnvironment("studio_clair");
       await loadPresets();
       await analyzeText(false);
     })();
