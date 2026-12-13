@@ -47,6 +47,10 @@ def package_blender_addon(output_zip: str | Path | None = None) -> Path:
                     continue
                 arcname = Path("mboa_avatar_3d") / file_path.relative_to(ROOT_DIR)
                 zf.write(file_path, arcname=str(arcname))
+        # Les presets JSON sont lus par core/presets_manager.py dans mboa_avatar_3d/presets/.
+        for preset_path in list_presets():
+            arcname = Path("mboa_avatar_3d") / "presets" / preset_path.name
+            zf.write(preset_path, arcname=str(arcname))
     return target
 
 

@@ -68,3 +68,14 @@ def test_package_blender_addon(tmp_path: Path):
         assert "mboa_avatar_3d/blender_addon/__init__.py" in names
         assert "mboa_avatar_3d/core/schema.py" in names
         assert "mboa_avatar_3d/core/nlp_parser.py" in names
+
+
+def test_package_blender_addon_inclut_les_presets(tmp_path: Path):
+    """Une fois installe, l'add-on cherche ses presets dans mboa_avatar_3d/presets/."""
+    zip_file = package_blender_addon(tmp_path / "mboa_addon.zip")
+    with zipfile.ZipFile(zip_file, "r") as zf:
+        names = set(zf.namelist())
+    presets = list_presets()
+    assert presets
+    for preset in presets:
+        assert f"mboa_avatar_3d/presets/{preset.name}" in names
