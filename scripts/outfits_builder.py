@@ -100,8 +100,8 @@ def _build_trousers(
     margin: float,
 ) -> None:
     pelvis_rings = [
-        (*_slice_bounds(verts, 0.84, margin, x_filter=lambda x: abs(x) <= 0.22), None),
-        (*_slice_bounds(verts, 0.94, margin, x_filter=lambda x: abs(x) <= 0.22), None),
+        (*_slice_bounds(verts, 0.78, margin, x_filter=lambda x: abs(x) <= 0.23), None),
+        (*_slice_bounds(verts, 0.90, margin, x_filter=lambda x: abs(x) <= 0.23), None),
         (*_slice_bounds(verts, z_waist, margin, x_filter=lambda x: abs(x) <= 0.22), None),
     ]
     loft_rings(bm, pelvis_rings, segments=24, cap_start=True, cap_end=True)
@@ -110,8 +110,8 @@ def _build_trousers(
         fn = (lambda x, s=side: x > 0.01) if side > 0 else (lambda x, s=side: x < -0.01)
         leg_rings = [
             (*_slice_bounds(verts, z_ankle, margin, x_filter=fn), None),
-            (*_slice_bounds(verts, (z_ankle + 0.85) * 0.5, margin, x_filter=fn), None),
-            (*_slice_bounds(verts, 0.85, margin, x_filter=fn), None),
+            (*_slice_bounds(verts, (z_ankle + 0.92) * 0.5, margin, x_filter=fn), None),
+            (*_slice_bounds(verts, 0.92, margin, x_filter=fn), None),
         ]
         loft_rings(bm, leg_rings, segments=18, cap_start=False, cap_end=True)
 
@@ -122,6 +122,8 @@ def _finalize_outfit(
     mat: bpy.types.Material,
     basemesh: bpy.types.Object,
     armature: bpy.types.Object,
+    shrinkwrap_offset: float = 0.014,
+    upper_only_z: float | None = None,
 ) -> bpy.types.Object:
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(f"{name}_Mesh")
@@ -134,11 +136,29 @@ def _finalize_outfit(
     bpy.context.collection.objects.link(obj)
     obj.data.materials.append(mat)
 
+    transfer_weights_to_outfit(basemesh, obj, armature)
+
+    subsurf = obj.modifiers.new(name="Outfit_Subsurf", type="SUBSURF")
+    subsurf.levels = 1
+    subsurf.render_levels = 1
+
+    shrink = obj.modifiers.new(name="Outfit_Fit", type="SHRINKWRAP")
+    shrink.target = basemesh
+    shrink.wrap_method = "NEAREST_SURFACEPOINT"
+    shrink.wrap_mode = "OUTSIDE_SURFACE"
+    shrink.offset = shrinkwrap_offset
+
+    if upper_only_z is not None:
+        vg = obj.vertex_groups.new(name="Shrinkwrap_Mask")
+        upper_indices = [v.index for v in obj.data.vertices if v.co.z >= upper_only_z]
+        if upper_indices:
+            vg.add(upper_indices, 1.0, "REPLACE")
+        shrink.vertex_group = vg.name
+
     solid = obj.modifiers.new(name="Outfit_Solidify", type="SOLIDIFY")
     solid.thickness = 0.008
     solid.offset = 1.0
 
-    transfer_weights_to_outfit(basemesh, obj, armature)
     obj.parent = armature
     obj.hide_viewport = True
     obj.hide_render = True
@@ -174,7 +194,15 @@ def create_tailored_outfits(basemesh: bpy.types.Object, armature: bpy.types.Obje
             cap_end=False,
         )
     _build_trousers(bm_boubou, verts, z_ankle=0.11, z_waist=0.92, margin=0.032)
-    _finalize_outfit("Outfit_Traditional_Boubou", bm_boubou, _create_boubou_material(), basemesh, armature)
+    _finalize_outfit(
+        "Outfit_Traditional_Boubou",
+        bm_boubou,
+        _create_boubou_material(),
+        basemesh,
+        armature,
+        shrinkwrap_offset=0.022,
+        upper_only_z=1.24,
+    )
 
     # 2. Pagne traditionnel (haut ajuste + jupe pagne wax)
     bm_pagne = bmesh.new()
@@ -188,7 +216,15 @@ def create_tailored_outfits(basemesh: bpy.types.Object, armature: bpy.types.Obje
         (c_w, rx_w, ry_w, None),
     ]
     loft_rings(bm_pagne, pagne_skirt, segments=24, cap_start=False, cap_end=True)
-    _finalize_outfit("Outfit_Traditional_Pagne", bm_pagne, _create_wax_pagne_material(), basemesh, armature)
+    _finalize_outfit(
+        "Outfit_Traditional_Pagne",
+        bm_pagne,
+        _create_wax_pagne_material(),
+        basemesh,
+        armature,
+        shrinkwrap_offset=0.015,
+        upper_only_z=1.02,
+    )
 
     # 3. Tenue contemporaine casual (T-shirt bleu + pantalon)
     bm_casual = bmesh.new()

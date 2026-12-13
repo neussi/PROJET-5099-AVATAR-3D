@@ -126,12 +126,19 @@ def main() -> None:
         assert f.exists() and f.stat().st_size > 0, f"Export vide : {f}"
         print(f"Export verifie : {f} ({f.stat().st_size} octets)")
 
-    # 4. Rendre les 3 personnages de l'Annexe 7.2
+    # 4. Rendre les 3 personnages de l'Annexe 7.2 + vue de dos de personnage_a
     setup_camera_and_lights()
     for preset_name in ("personnage_a", "personnage_b", "personnage_c"):
         p_cfg = load_preset(preset_name)
         build_avatar(p_cfg)
         render_preview(f"preview_{preset_name}.png")
+
+    cam = bpy.data.objects.get("Demo_Cam")
+    if cam is not None:
+        build_avatar(load_preset("personnage_a"))
+        cam.location = (0.0, 2.5, 1.15)
+        cam.rotation_euler = (1.50, 0.0, 3.14159)
+        render_preview("preview_personnage_a_back.png")
 
     elapsed = time.perf_counter() - t0
     print(f"Pipeline Blender complet verifie avec succes en {elapsed:.2f}s")

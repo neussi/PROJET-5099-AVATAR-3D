@@ -87,7 +87,7 @@ def setup_studio_environment() -> None:
 
 
 def add_idle_wave_animation(armature: bpy.types.Object) -> None:
-    """Ajoute une animation fluide de respiration, regard et salut sur le rig Mixamo."""
+    """Ajoute une animation naturelle de respiration, regard et balancement leger."""
     if armature is None or armature.type != "ARMATURE":
         return
 
@@ -97,8 +97,8 @@ def add_idle_wave_animation(armature: bpy.types.Object) -> None:
     pose = armature.pose.bones
     spine = pose.get("mixamorig:Spine1")
     head = pose.get("mixamorig:Head")
+    l_arm = pose.get("mixamorig:LeftArm")
     r_arm = pose.get("mixamorig:RightArm")
-    r_forearm = pose.get("mixamorig:RightForeArm")
 
     def _key_rot(bone, frame: int, euler_xyz: tuple[float, float, float]) -> None:
         if bone is None:
@@ -107,34 +107,32 @@ def add_idle_wave_animation(armature: bpy.types.Object) -> None:
         bone.rotation_euler = euler_xyz
         bone.keyframe_insert(data_path="rotation_euler", frame=frame)
 
-    # Respiration legere + tour de tete (frames 1..120)
-    for frame, s_x, h_z in (
-        (1, 0.0, 0.0),
-        (30, math.radians(2.5), math.radians(-8.0)),
-        (60, 0.0, math.radians(6.0)),
-        (90, math.radians(2.5), math.radians(-5.0)),
-        (120, 0.0, 0.0),
+    # Respiration douce + regard naturel gauche/droite (frames 1..120)
+    for frame, s_x, h_y, h_x in (
+        (1, 0.0, 0.0, 0.0),
+        (30, math.radians(2.0), math.radians(-10.0), math.radians(-2.0)),
+        (60, 0.0, math.radians(0.0), math.radians(2.0)),
+        (90, math.radians(2.0), math.radians(10.0), math.radians(-2.0)),
+        (120, 0.0, 0.0, 0.0),
     ):
         _key_rot(spine, frame, (s_x, 0.0, 0.0))
-        _key_rot(head, frame, (0.0, 0.0, h_z))
+        _key_rot(head, frame, (h_x, h_y, 0.0))
 
-    # Geste de salut amical avec le bras droit
-    for frame, arm_z, fore_z in (
-        (1, 0.0, 0.0),
-        (20, math.radians(-55.0), math.radians(-45.0)),
-        (40, math.radians(-62.0), math.radians(-70.0)),
-        (55, math.radians(-58.0), math.radians(-40.0)),
-        (70, math.radians(-62.0), math.radians(-70.0)),
-        (90, math.radians(-55.0), math.radians(-45.0)),
-        (120, 0.0, 0.0),
+    # Balancement subtil et naturel des bras le long du corps
+    for frame, arm_x in (
+        (1, 0.0),
+        (30, math.radians(4.0)),
+        (60, 0.0),
+        (90, math.radians(-4.0)),
+        (120, 0.0),
     ):
-        _key_rot(r_arm, frame, (0.0, 0.0, arm_z))
-        _key_rot(r_forearm, frame, (0.0, 0.0, fore_z))
+        _key_rot(l_arm, frame, (arm_x, 0.0, 0.0))
+        _key_rot(r_arm, frame, (-arm_x, 0.0, 0.0))
 
     bpy.ops.object.mode_set(mode="OBJECT")
     bpy.context.scene.frame_start = 1
     bpy.context.scene.frame_end = 120
-    bpy.context.scene.frame_set(35)
+    bpy.context.scene.frame_set(30)
 
 
 def configure_viewport() -> None:
