@@ -59,6 +59,11 @@ def _find_blender() -> str | None:
     return None
 
 
+def _export_url(path: Path) -> str:
+    """Convertit un fichier exporte en URL ('/' sur tous les systemes, meme Windows)."""
+    return "/" + path.relative_to(ROOT_DIR).as_posix()
+
+
 def _run_blender_generate(
     cfg: AvatarConfig,
     progress_cb=None,
@@ -161,8 +166,8 @@ def _execute_job(job_id: str, payload: dict) -> None:
             5,
             status="done",
             extra={
-                "glb_url": "/" + str(out_glb.relative_to(ROOT_DIR)),
-                "fbx_url": "/" + str(out_fbx.relative_to(ROOT_DIR)),
+                "glb_url": _export_url(out_glb),
+                "fbx_url": _export_url(out_fbx),
                 "elapsed_s": round(time.perf_counter() - t0, 2),
             },
         )
@@ -269,8 +274,8 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 cfg = AvatarConfig.from_dict(body)
                 out_glb, out_fbx = _run_blender_generate(cfg)
                 self._send_json({
-                    "glb_url": "/" + str(out_glb.relative_to(ROOT_DIR)),
-                    "fbx_url": "/" + str(out_fbx.relative_to(ROOT_DIR)),
+                    "glb_url": _export_url(out_glb),
+                    "fbx_url": _export_url(out_fbx),
                     "elapsed_s": round(time.perf_counter() - t0, 2),
                 })
             except (BrokenPipeError, ConnectionResetError):

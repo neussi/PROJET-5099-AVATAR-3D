@@ -47,3 +47,9 @@ def test_dossier_windows_version_4_la_plus_recente(poste_sans_blender):
     attendu = _faux_blender(racine / "Blender 4.10")
     _faux_blender(racine / "Blender 5.0")
     assert server._find_blender() == str(attendu)
+
+
+def test_url_export_utilise_des_slashs():
+    """Sous Windows, str(Path) met des antislash : l'URL doit toujours utiliser '/'."""
+    chemin = server.EXPORTS_DIR / "web_previz" / "Avatar_Test.glb"
+    assert server._export_url(chemin) == "/exports/web_previz/Avatar_Test.glb"
