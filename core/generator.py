@@ -191,4 +191,17 @@ def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None
         glasses.hide_viewport = not show_glasses
         glasses.hide_render = not show_glasses
 
+    # Reajuster les vetements, chaussures et yeux sur la morphologie courante si MPFB2 est actif
+    try:
+        from bl_ext.user_default.mpfb.services.humanservice import HumanService  # type: ignore
+        for obj in blender.data.objects:
+            if not obj.hide_render and obj != body_obj and obj.type == "MESH":
+                if "mpfb_clothes" in obj or obj.name.startswith(("Outfit_", "Mboa_Eyes", "Mboa_Eyebrows", "Mboa_Sneakers")):
+                    try:
+                        HumanService.refit(obj)
+                    except Exception:
+                        pass
+    except ImportError:
+        pass
+
     return body_obj

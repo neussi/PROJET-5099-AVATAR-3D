@@ -187,7 +187,7 @@ def main() -> None:
     # Yeux, sourcils et chaussures officiels MakeHuman CC0
     _load_mhclo(basemesh, "eyes/high-poly/high-poly.mhclo", "Mboa_Eyes", asset_type="Eyes", hidden=False)
     _load_mhclo(basemesh, "eyebrows/eyebrow001/eyebrow001.mhclo", "Mboa_Eyebrows", asset_type="Eyebrows", hidden=False)
-    _load_mhclo(basemesh, "clothes/shoes01/shoes01.mhclo", "Mboa_Sneakers", asset_type="Clothes", hidden=False)
+    _load_mhclo(basemesh, "clothes/shoes02/shoes02.mhclo", "Mboa_Sneakers", asset_type="Clothes", hidden=False)
 
     # Coiffures officielles + coiffures africaines
     _load_mhclo(basemesh, "hair/afro01/afro01.mhclo", "Hair_Afro_Short", asset_type="Hair", material_fn=_create_hair_material)
@@ -195,7 +195,7 @@ def main() -> None:
     _create_extra_hairstyles(armature)
 
     # Vrais vetements 3D CC0 (zero clipping, rigges automatiquement sur Mixamo)
-    _load_mhclo(basemesh, "clothes/female_casualsuit01/female_casualsuit01.mhclo", "Outfit_Contemporary_Casual")
+    _load_mhclo(basemesh, "clothes/male_casualsuit02/male_casualsuit02.mhclo", "Outfit_Contemporary_Casual")
     _load_mhclo(basemesh, "clothes/male_casualsuit01/male_casualsuit01.mhclo", "Outfit_Contemporary_Urban")
     _load_mhclo(basemesh, "clothes/female_sportsuit01/female_sportsuit01.mhclo", "Outfit_Contemporary_Sport")
     _load_mhclo(
