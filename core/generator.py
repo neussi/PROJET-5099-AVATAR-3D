@@ -69,7 +69,12 @@ def apply_morphology(body_obj: Any, config: AvatarConfig) -> None:
             shape_keys.key_blocks[key_name].value = float(value)
 
     scale = config.morphology.height_scale
-    body_obj.scale = (scale, scale, scale)
+    armature_obj = bpy.data.objects.get("Mboa_Armature_Mixamo") if bpy else None
+    if armature_obj is not None:
+        armature_obj.scale = (scale, scale, scale)
+        body_obj.scale = (1.0, 1.0, 1.0)
+    else:
+        body_obj.scale = (scale, scale, scale)
 
 
 def _melanin_to_rgba(melanin: float, undertone: float) -> tuple[float, float, float, float]:
