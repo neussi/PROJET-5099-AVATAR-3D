@@ -59,6 +59,47 @@ def _head_center(armature: bpy.types.Object) -> Vector:
     return Vector((0.0, 0.0, 1.62))
 
 
+def _add_realistic_eyes(basemesh: bpy.types.Object, armature: bpy.types.Object) -> None:
+    """Place des yeux realistes (sclere + iris brun fonce) dans les orbites MakeHuman."""
+    sclera_mat = _simple_material("Mboa_Eye_Sclera", (0.94, 0.92, 0.90, 1.0), roughness=0.12)
+    iris_mat = _simple_material("Mboa_Eye_Iris", (0.04, 0.022, 0.015, 1.0), roughness=0.05)
+
+    for side_tag, vg_name, fallback_x in (
+        ("L", "joint-eye-l", 0.032),
+        ("R", "joint-eye-r", -0.032),
+    ):
+        vg = basemesh.vertex_groups.get(vg_name)
+        center = Vector((fallback_x, -0.092, 1.605))
+        if vg is not None:
+            pts = [
+                v.co for v in basemesh.data.vertices
+                if any(g.group == vg.index for g in v.groups)
+            ]
+            if pts:
+                center = sum(pts, Vector((0.0, 0.0, 0.0))) / len(pts)
+
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=0.013, location=center)
+        sclera = bpy.context.active_object
+        sclera.name = f"Mboa_Eye_{side_tag}"
+        sclera.data.materials.append(sclera_mat)
+        for p in sclera.data.polygons:
+            p.use_smooth = True
+        sclera.parent = armature
+        sclera.parent_type = "BONE"
+        sclera.parent_bone = "mixamorig:Head"
+
+        iris_loc = center + Vector((0.0, -0.0085, 0.0))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.0075, location=iris_loc)
+        iris = bpy.context.active_object
+        iris.name = f"Mboa_Iris_{side_tag}"
+        iris.data.materials.append(iris_mat)
+        for p in iris.data.polygons:
+            p.use_smooth = True
+        iris.parent = armature
+        iris.parent_type = "BONE"
+        iris.parent_bone = "mixamorig:Head"
+
+
 def _create_fitted_hairstyles(armature: bpy.types.Object) -> None:
     hc = _head_center(armature)
     hair_mat = _create_hair_material()
@@ -211,6 +252,7 @@ def main() -> None:
     armature = HumanService.add_builtin_rig(basemesh, "mixamo", import_weights=True)
     armature.name = "Mboa_Armature_Mixamo"
 
+    _add_realistic_eyes(basemesh, armature)
     _create_fitted_hairstyles(armature)
 
     # Tenues ajustees sur la vraie geometrie du corps (avec Shrinkwrap anti-clipping)
