@@ -14,21 +14,21 @@ Ce document definit la repartition des responsabilites entre les 6 membres du Gr
   - Developpement du parseur de descriptions physiques `core/nlp_parser.py` (conversion texte francais vers configuration JSON, 100% local).
   - Coordination technique et integration des modules Python dans `core/`.
 
-### Membre 2 : BILOA ABADJECK VALERY PAOLO STELANE (22P009)
+### Membre 2 : TAMBA MBE YOHAN MIGUEL (22P005)
 - **Pole** : Modelisation 3D, Topologie et Morphologie.
 - **Responsabilites** :
   - Creation et validation du Base Mesh humanoide stylise en quads (`assets/base/base_humanoid.blend`).
   - Controle du budget polygonal (adapte au temps reel Eevee et au rendu Cycles) et absence de n-gones genants.
   - Creation des Shape Keys (corpulence, taille, formes de visage, nez, levres, yeux, machoire, signes d'age).
 
-### Membre 3 : DIFFO KENNE GARNEL (24P816)
+### Membre 3 : ESSOUCK IRIS CLARA (22P031)
 - **Pole** : Rigging, Skinning et Pipeline d'export.
 - **Responsabilites** :
   - Mise en place de l'armature standard compatible Mixamo.
   - Weight painting de reference et automatisation du transfert de poids (`core/rigging.py`) sur les vetements et accessoires.
   - Implementation et tests de `core/exporter.py` (FBX, OBJ, glTF) avec reimportation propre dans Blender 4.x.
 
-### Membre 4 : KANMO NGAMINI BELLA RINDA (22P008)
+### Membre 4 : KENNE TAKOUDJOU FRANCK MANUEL (24P817)
 - **Pole** : Direction artistique, Diversite et Coiffures.
 - **Responsabilites** :
   - Constitution du moodboard et de la grille de controle de diversite (eviter tout stereotype ou caricature).
@@ -36,14 +36,14 @@ Ce document definit la repartition des responsabilites entre les 6 membres du Gr
   - Modelisation des coiffures africaines (`assets/hair/` : afro naturel, tresses, locks, crane rase, cheveux courts et longs).
   - Creation et validation des 10+ presets officiels dans `presets/`.
 
-### Membre 5 : TABOUTSA NOUADJE FREDY TRESOR (22P074)
+### Membre 5 : GOUFAN A ETONG ARMEL KEVIN (22P015)
 - **Pole** : Interface Blender et Experience Utilisateur.
 - **Responsabilites** :
   - Maquettes de l'interface pour artistes non-programmeurs.
   - Developpement de l'add-on Blender 4.x (`blender_addon/` : `properties.py`, `operators.py`, `panels.py`).
   - Fonctions de confort : apercu temps reel, sauvegarde/rechargement de presets, duplication et creation de variantes en un clic, nommage automatique des fichiers.
 
-### Membre 6 : TSAYO ZANGUE DINEL (22P077)
+### Membre 6 : NDOMKEU NZONLIE CHARLES BENZOLIES (21P553)
 - **Pole** : Bibliotheque Vestimentaire, Textures et Documentation.
 - **Responsabilites** :
   - Modelisation modulaire de la bibliotheque de vetements et accessoires (`assets/outfits/` : tenues traditionnelles comme le boubou brode et le pagne, tenues contemporaines comme veste, pantalon, sneakers).

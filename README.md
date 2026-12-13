@@ -15,11 +15,11 @@ Projet realise dans le cadre de l'UE **ANI IA 5099 - Projets d'IA et d'Art Techn
 | N° | Nom et Prenoms | Matricule | Role principal |
 | :--- | :--- | :--- | :--- |
 | 1 | **NEUSSI NJIETCHEU PATRICE EUGENE** | `24P820` | Architecture logicielle, moteur Python et integration NLP locale |
-| 2 | **BILOA ABADJECK VALERY PAOLO STELANE** | `22P009` | Modelisation Base Mesh, topologie quads et Shape Keys |
-| 3 | **DIFFO KENNE GARNEL** | `24P816` | Rigging standard Mixamo, transfert de poids et tests d'export |
-| 4 | **KANMO NGAMINI BELLA RINDA** | `22P008` | Direction artistique, carnation continue, coiffures et presets |
-| 5 | **TABOUTSA NOUADJE FREDY TRESOR** | `22P074` | Add-on Blender 4.x (UI N-Panel) et outils d'organisation |
-| 6 | **TSAYO ZANGUE DINEL** | `22P077` | Bibliotheque de vetements, textures PBR et documentation |
+| 2 | **TAMBA MBE YOHAN MIGUEL** | `22P005` | Modelisation Base Mesh, topologie quads et Shape Keys |
+| 3 | **ESSOUCK IRIS CLARA** | `22P031` | Rigging standard Mixamo, transfert de poids et tests d'export |
+| 4 | **KENNE TAKOUDJOU FRANCK MANUEL** | `24P817` | Direction artistique, carnation continue, coiffures et presets |
+| 5 | **GOUFAN A ETONG ARMEL KEVIN** | `22P015` | Add-on Blender 4.x (UI N-Panel) et outils d'organisation |
+| 6 | **NDOMKEU NZONLIE CHARLES BENZOLIES** | `21P553` | Bibliotheque de vetements, textures PBR et documentation |
 
 ---
 
