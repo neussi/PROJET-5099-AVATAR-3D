@@ -20,6 +20,12 @@ class MboaAvatarProperties(bpy.types.PropertyGroup):
         name="Nom",
         default="Avatar_Mboa_01",
     )
+    config_json: bpy.props.StringProperty(
+        name="Configuration complete",
+        description="Derniere configuration chargee (JSON), pour ne perdre aucun champ a la sauvegarde",
+        default="",
+        options={"HIDDEN"},
+    )
     preset_choice: bpy.props.EnumProperty(
         name="Preset",
         description="Selectionner un preset de diversite",

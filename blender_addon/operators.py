@@ -1,46 +1,43 @@
 """Operateurs Blender pour generer, gerer les presets, dupliquer et exporter."""
 
+import json
+
 import bpy  # type: ignore
 
 from core.exporter import export_avatar
 from core.generator import build_avatar
 from core.nlp_parser import parse_description
-from core.presets_manager import create_variant, load_preset, save_preset
-from core.schema import (
-    AvatarConfig,
-    ExportConfig,
-    FacialTraitsConfig,
-    HairConfig,
-    HairStyleId,
-    MorphologyConfig,
-    OutfitConfig,
-    OutfitStyleId,
-    SkinConfig,
-)
+from core.presets_manager import apply_ui_overrides, create_variant, load_preset, save_preset
+from core.schema import AvatarConfig, ExportConfig
+
+# Propriete du panneau -> chemin du champ dans AvatarConfig.
+UI_FIELDS = {
+    "avatar_name": "name",
+    "description_text": "description",
+    "age": "age",
+    "melanin": "skin.melanin",
+    "undertone": "skin.undertone",
+    "height_scale": "morphology.height_scale",
+    "body_weight": "morphology.body_weight",
+    "muscularity": "morphology.muscularity",
+    "face_roundness": "facial_traits.face_roundness",
+    "nose_width": "facial_traits.nose_width",
+    "lip_fullness": "facial_traits.lip_fullness",
+    "hair_style": "hair.style",
+    "outfit_style": "outfit.style",
+}
 
 
 def _props_to_config(props) -> AvatarConfig:
-    return AvatarConfig(
-        name=props.avatar_name,
-        description=props.description_text,
-        age=props.age,
-        skin=SkinConfig(melanin=props.melanin, undertone=props.undertone),
-        morphology=MorphologyConfig(
-            height_scale=props.height_scale,
-            body_weight=props.body_weight,
-            muscularity=props.muscularity,
-        ),
-        facial_traits=FacialTraitsConfig(
-            face_roundness=props.face_roundness,
-            nose_width=props.nose_width,
-            lip_fullness=props.lip_fullness,
-        ),
-        hair=HairConfig(style=HairStyleId(props.hair_style)),
-        outfit=OutfitConfig(style=OutfitStyleId(props.outfit_style)),
-    )
+    """Repart de la configuration complete chargee et y applique les valeurs du panneau."""
+    base = json.loads(props.config_json) if props.config_json else AvatarConfig().to_dict()
+    overrides = {path: getattr(props, prop) for prop, path in UI_FIELDS.items()}
+    return apply_ui_overrides(base, overrides)
 
 
 def _apply_config_to_props(props, cfg: AvatarConfig) -> None:
+    # Memorise la configuration complete, y compris les champs absents du panneau.
+    props.config_json = json.dumps(cfg.to_dict())
     props.avatar_name = cfg.name
     props.description_text = cfg.description
     props.age = cfg.age

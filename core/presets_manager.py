@@ -4,10 +4,29 @@ from __future__ import annotations
 
 from copy import deepcopy
 from pathlib import Path
+from typing import Any
 
 from core.schema import AvatarConfig, HairStyleId, OutfitStyleId
 
 DEFAULT_PRESETS_DIR = Path(__file__).resolve().parent.parent / "presets"
+
+
+def apply_ui_overrides(base: dict[str, Any], overrides: dict[str, Any]) -> AvatarConfig:
+    """Applique les valeurs de l'interface sur une configuration complete.
+
+    `overrides` associe un chemin pointe ("skin.melanin") a sa nouvelle valeur. Les champs
+    absents de `overrides` gardent leur valeur de `base` : rien n'est perdu a la sauvegarde.
+    Les flottants sont arrondis a 4 decimales, car Blender les stocke sur 32 bits
+    (0.8 y devient 0.800000011920929).
+    """
+    data = deepcopy(base)
+    for path, value in overrides.items():
+        *parents, key = path.split(".")
+        target = data
+        for parent in parents:
+            target = target[parent]
+        target[key] = round(value, 4) if isinstance(value, float) else value
+    return AvatarConfig.from_dict(data)
 
 
 def list_presets(presets_dir: str | Path = DEFAULT_PRESETS_DIR) -> list[Path]:
