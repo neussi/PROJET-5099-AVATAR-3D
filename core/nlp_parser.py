@@ -52,70 +52,102 @@ def _extract_age(norm_text: str) -> int:
     match = re.search(r"\b(\d{1,2})\s*ans?\b", norm_text)
     if match:
         return max(10, min(90, int(match.group(1))))
-    if re.search(r"\b(age|agee|vieux|vieille|patriarche|sage|ancien|senior|grand-mere|grand-pere)\b", norm_text):
-        return 62
-    if re.search(r"\b(adolescent|ado|lyceen|lyceenne)\b", norm_text):
-        return 17
+    if re.search(r"\b(age|agee|vieux|vieille|patriarche|ancien|ancienne|senior|grand-mere|grand-pere|doyen|doyenne)\b", norm_text):
+        return 64
+    if re.search(r"\b(cinquantenaire)\b", norm_text):
+        return 54
+    if re.search(r"\b(quarantenaire)\b", norm_text):
+        return 44
+    if re.search(r"\b(trentenaire)\b", norm_text):
+        return 34
+    if re.search(r"\b(enfant|gamin|gamine|ecolier|ecoliere|petit garcon|petite fille)\b", norm_text):
+        return 12
+    if re.search(r"\b(adolescent|adolescente|ado|lyceen|lyceenne|collegien|collegienne)\b", norm_text):
+        return 16
     if re.search(r"\b(jeune|etudiant|etudiante)\b", norm_text):
-        return 21
+        return 22
     return 28
 
 
 def _extract_gender(norm_text: str) -> GenderPresentation:
-    if re.search(r"\b(femme|fille|dame|elle|feminine|mama|grand-mere|etudiante|danseuse|cheffe)\b", norm_text):
+    if re.search(
+        r"\b(femme|fille|dame|elle|feminine|mama|grand-mere|etudiante|danseuse|cheffe|ecoliere|lyceenne|collegienne|reine|princesse|actrice|chanteuse|infirmiere)\b",
+        norm_text,
+    ):
         return GenderPresentation.FEMININE
-    if re.search(r"\b(homme|garcon|monsieur|patriarche|il|masculin|etudiant|lyceen|grand-pere)\b", norm_text):
+    if re.search(
+        r"\b(homme|garcon|monsieur|patriarche|il|masculin|etudiant|lyceen|ecolier|collegien|grand-pere|roi|prince|acteur|chanteur|footballeur|ouvrier)\b",
+        norm_text,
+    ):
         return GenderPresentation.MASCULINE
     return GenderPresentation.NEUTRAL
 
 
 def _extract_skin(norm_text: str) -> SkinConfig:
-    if re.search(r"\b(tres foncee?|ebene|noir profond|peau noire)\b", norm_text):
+    if re.search(r"\b(tres foncee?|ebene|noir profond|peau noire|teint noir)\b", norm_text):
         return SkinConfig(melanin=0.90, undertone=0.05)
-    if re.search(r"\b(foncee?|sombre|chocolat|cafe|noir|noire)\b", norm_text):
+    if re.search(r"\b(foncee?|sombre|chocolat|cafe|peau foncee|africain|africaine|camerounais|camerounaise)\b", norm_text):
         return SkinConfig(melanin=0.78, undertone=0.10)
     if re.search(r"\b(ambree?|caramel|marron|cuivree?|bronze|bronzee)\b", norm_text):
         return SkinConfig(melanin=0.55, undertone=0.25)
+    if re.search(r"\b(europeen|europeenne|caucasien|caucasienne|peau blanche|teint pale|pale)\b", norm_text):
+        return SkinConfig(melanin=0.20, undertone=0.12)
     if re.search(r"\b(claire?|metisse|metissee|doree?)\b", norm_text):
         return SkinConfig(melanin=0.35, undertone=0.20)
+    if re.search(r"\b(noir|noire)\b", norm_text) and not re.search(
+        r"\b(veste|chemise|pantalon|robe|costume|tenue|boubou|pagne|cheveux)\s+noire?s?\b",
+        norm_text,
+    ):
+        return SkinConfig(melanin=0.78, undertone=0.10)
     return SkinConfig()
 
 
-def _extract_hair(norm_text: str) -> HairConfig:
-    is_long = bool(re.search(r"\b(long|longs|longue|longues|grand|grande)\b", norm_text))
-    if re.search(r"\b(rase|rasee|chauve|crane rase|boule a zero)\b", norm_text):
+def _extract_hair(norm_text: str, gender: GenderPresentation) -> HairConfig:
+    is_long = bool(re.search(r"\b(long|longs|longue|longues|volumineux|volumineuse)\b", norm_text))
+    if re.search(r"\b(rase|rasee|chauve|crane rase|boule a zero|sans cheveux)\b", norm_text):
         return HairConfig(style=HairStyleId.SHAVED)
-    if "afro" in norm_text or "crepu" in norm_text:
+    if re.search(r"\b(afro|crepu|crepue|boucle|bouclee|boucles)\b", norm_text):
         return HairConfig(style=HairStyleId.AFRO_LONG if is_long else HairStyleId.AFRO_SHORT)
-    if re.search(r"\b(tresse|tresses|natte|nattes|braids|rasta)\b", norm_text):
+    if re.search(r"\b(tresse|tresses|natte|nattes|braids|rasta|vanilles)\b", norm_text):
         return HairConfig(style=HairStyleId.BRAIDS_LONG if is_long else HairStyleId.BRAIDS_SHORT)
     if re.search(r"\b(locks|dreadlocks|dreads|locs)\b", norm_text):
         return HairConfig(style=HairStyleId.LOCKS_LONG if is_long else HairStyleId.LOCKS_SHORT)
-    if re.search(r"\b(degrade|coupe courte|cheveux courts)\b", norm_text):
+    if re.search(r"\b(degrade|coupe courte|cheveux courts|brosse|court|courts)\b", norm_text):
         return HairConfig(style=HairStyleId.SHORT_FADE)
-    return HairConfig()
+    if gender == GenderPresentation.FEMININE:
+        return HairConfig(style=HairStyleId.BRAIDS_LONG if is_long else HairStyleId.AFRO_SHORT)
+    return HairConfig(style=HairStyleId.SHORT_FADE)
 
 
-def _extract_morphology(norm_text: str, gender: GenderPresentation) -> MorphologyConfig:
+def _extract_morphology(norm_text: str, gender: GenderPresentation, age: int) -> MorphologyConfig:
     weight = 0.35
     muscularity = 0.35
     height = 1.0
     shoulders = 0.60 if gender == GenderPresentation.MASCULINE else 0.42
     hips = 0.42 if gender == GenderPresentation.MASCULINE else 0.62
 
-    if re.search(r"\b(athletique|sportif|sportive|muscle|musclee|costaud)\b", norm_text):
+    if age <= 13:
+        height = 0.88
+        weight = 0.25
+        muscularity = 0.20
+    elif age <= 17:
+        height = 0.94
+        weight = 0.28
+        muscularity = 0.28
+
+    if re.search(r"\b(athletique|sportif|sportive|muscle|musclee|costaud|boxeur|footballeur)\b", norm_text):
         weight = 0.30
-        muscularity = 0.80
-    elif re.search(r"\b(forte|fort|corpulence forte|robuste|enveloppe|enveloppee|gros|grosse)\b", norm_text):
+        muscularity = 0.82
+    elif re.search(r"\b(forte|fort|corpulence forte|robuste|enveloppe|enveloppee|gros|grosse|rond|ronde)\b", norm_text):
         weight = 0.80
         muscularity = 0.45
     elif re.search(r"\b(fine|fin|mince|elance|elancee|maigre|svelte)\b", norm_text):
         weight = 0.18
         muscularity = 0.25
 
-    if re.search(r"\b(grand|grande|elance|elancee)\b", norm_text):
-        height = 1.07
-    elif re.search(r"\b(petit|petite|courte taille)\b", norm_text):
+    if re.search(r"\b(grand|grande|elance|elancee|geant|geante)\b", norm_text):
+        height = max(height, 1.07)
+    elif re.search(r"\b(petit|petite|courte taille)\b", norm_text) and age > 17:
         height = 0.92
 
     return MorphologyConfig(
@@ -131,39 +163,44 @@ def _extract_outfit(norm_text: str) -> OutfitConfig:
     accessories: list[str] = []
     if re.search(r"\b(sneakers|baskets|chaussures)\b", norm_text):
         accessories.append("sneakers")
-    if "veste" in norm_text:
+    if re.search(r"\b(veste|blazer|blouson)\b", norm_text):
         accessories.append("veste_legere")
-    if "lunettes" in norm_text:
+    if re.search(r"\b(lunettes)\b", norm_text):
         accessories.append("lunettes")
+    if re.search(r"\b(chapeau|fedora|casquette)\b", norm_text):
+        accessories.append("chapeau")
 
+    # Masquer les mentions de couleur liees a la peau ou aux cheveux
+    cleaned_for_color = re.sub(
+        r"\b(peau|carnation|teint|cheveux)\s+(noir|noire|blanc|blanche|marron|dore|doree)s?\b",
+        "",
+        norm_text,
+    )
     primary_color = "#2B4C7E"
     for word, hex_val in COLOR_KEYWORDS.items():
-        if re.search(rf"\b{word}\b", norm_text):
-            # Eviter de confondre "peau noire" avec la couleur du vetement
-            if word in ("noir", "noire") and re.search(r"\b(peau noire?|carnation noire?)\b", norm_text):
-                continue
+        if re.search(rf"\b{word}\b", cleaned_for_color):
             primary_color = hex_val
             break
 
-    if re.search(r"\b(boubou|brode|grand boubou)\b", norm_text):
+    if re.search(r"\b(boubou|brode|grand boubou|agbada)\b", norm_text):
         return OutfitConfig(
             style=OutfitStyleId.TRADITIONAL_BOUBOU,
             primary_color_hex=primary_color,
             accessories=accessories,
         )
-    if re.search(r"\b(pagne|wax|robe|kaba|traditionnel|traditionnelle|africain|africaine)\b", norm_text):
+    if re.search(r"\b(pagne|wax|robe|kaba|jupe|traditionnel|traditionnelle)\b", norm_text):
         return OutfitConfig(
             style=OutfitStyleId.TRADITIONAL_PAGNE,
             primary_color_hex=primary_color,
             accessories=accessories,
         )
-    if re.search(r"\b(urbain|urbaine|chemise|costume|veste|streetwear|ville)\b", norm_text):
+    if re.search(r"\b(urbain|urbaine|chemise|costume|blazer|elegant|elegante|chic|bureau|streetwear|ville)\b", norm_text):
         return OutfitConfig(
             style=OutfitStyleId.CONTEMPORARY_URBAN,
             primary_color_hex=primary_color,
             accessories=accessories,
         )
-    if re.search(r"\b(sport|sportif|sportive|maillot|jogging|gym)\b", norm_text):
+    if re.search(r"\b(sport|sportif|sportive|maillot|jogging|gym|entrainement)\b", norm_text):
         return OutfitConfig(
             style=OutfitStyleId.CONTEMPORARY_SPORT,
             primary_color_hex=primary_color,
@@ -182,8 +219,8 @@ def parse_description(description: str, name: str = "Avatar_Mboa") -> AvatarConf
     gender = _extract_gender(norm_text)
     age = _extract_age(norm_text)
     skin = _extract_skin(norm_text)
-    hair = _extract_hair(norm_text)
-    morphology = _extract_morphology(norm_text, gender)
+    hair = _extract_hair(norm_text, gender)
+    morphology = _extract_morphology(norm_text, gender, age)
     outfit = _extract_outfit(norm_text)
 
     facial_traits = FacialTraitsConfig()

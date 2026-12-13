@@ -130,9 +130,22 @@ def _apply_outfit_color(outfit_obj: Any, config: AvatarConfig) -> None:
         return
     if config.outfit.primary_color_hex != "#2B4C7E":
         rgba = _hex_to_rgba(config.outfit.primary_color_hex)
-        for node in mat.node_tree.nodes:
+        nt = mat.node_tree
+        for node in list(nt.nodes):
             if node.type == "BSDF_PRINCIPLED" and "Base Color" in node.inputs:
-                node.inputs["Base Color"].default_value = rgba
+                inp = node.inputs["Base Color"]
+                if inp.is_linked:
+                    src_socket = inp.links[0].from_socket
+                    nt.links.remove(inp.links[0])
+                    mix = nt.nodes.new("ShaderNodeMix")
+                    mix.data_type = "RGBA"
+                    mix.blend_type = "COLOR"
+                    mix.inputs["Factor"].default_value = 0.85
+                    mix.inputs["B"].default_value = rgba
+                    nt.links.new(src_socket, mix.inputs["A"])
+                    nt.links.new(mix.outputs["Result"], inp)
+                else:
+                    inp.default_value = rgba
             elif node.type == "VALTORGB" and len(node.color_ramp.elements) > 0:
                 node.color_ramp.elements[0].color = rgba
 
@@ -166,9 +179,211 @@ def _toggle_modular_assets(
             _apply_outfit_color(obj, config)
 
 
+def _mpfb_age_value(age: int) -> float:
+    """Convertit un age humain (10-90 ans) en parametre macro MakeHuman (0.0-1.0)."""
+    if age <= 12:
+        return max(0.16, 0.16 + (age - 10) * 0.025)
+    if age <= 18:
+        return 0.21 + (age - 12) * 0.026
+    if age <= 45:
+        return 0.37 + (age - 18) * 0.008
+    return min(0.98, 0.59 + ((age - 45) / 45.0) * 0.39)
+
+
+def _build_macro_details(config: AvatarConfig) -> dict[str, Any]:
+    """Construit le dictionnaire macrodetail MPFB2 a partir d'AvatarConfig."""
+    if config.gender_presentation.value == "feminine":
+        gender_val = 0.05
+    elif config.gender_presentation.value == "masculine":
+        gender_val = 0.95
+    else:
+        gender_val = 0.50
+
+    desc = (config.description or "").lower()
+    if any(k in desc for k in ("caucasien", "europeen", "pale")):
+        race = {"african": 0.10, "caucasian": 0.80, "asian": 0.10}
+    elif "asiatique" in desc:
+        race = {"african": 0.10, "caucasian": 0.15, "asian": 0.75}
+    elif config.skin.melanin < 0.45:
+        race = {"african": 0.45, "caucasian": 0.45, "asian": 0.10}
+    else:
+        race = {"african": 0.85, "caucasian": 0.10, "asian": 0.05}
+
+    height_norm = max(0.0, min(1.0, (config.morphology.height_scale - 0.85) / 0.30))
+    return {
+        "gender": gender_val,
+        "age": _mpfb_age_value(config.age),
+        "muscle": config.morphology.muscularity,
+        "weight": config.morphology.body_weight,
+        "proportions": 0.50,
+        "height": height_norm,
+        "cupsize": 0.50,
+        "firmness": 0.55 if config.age < 40 else 0.35,
+        "race": race,
+    }
+
+
+def _select_mpfb_assets(config: AvatarConfig) -> tuple[str | None, list[tuple[str, str, str]]]:
+    """Choisit dynamiquement les assets MPFB2 (coiffure, tenues, chaussures, accessoires)."""
+    is_fem = config.gender_presentation.value == "feminine"
+    desc = (config.description or "").lower()
+
+    hair_map = {
+        HairStyleId.SHAVED: None,
+        HairStyleId.AFRO_SHORT: "hair/afro01/afro01.mhclo",
+        HairStyleId.AFRO_LONG: "hair/long01/long01.mhclo" if is_fem else "hair/afro01/afro01.mhclo",
+        HairStyleId.BRAIDS_SHORT: "hair/braid01/braid01.mhclo",
+        HairStyleId.BRAIDS_LONG: "hair/braid01/braid01.mhclo",
+        HairStyleId.LOCKS_SHORT: "hair/ponytail01/ponytail01.mhclo" if is_fem else "hair/short02/short02.mhclo",
+        HairStyleId.LOCKS_LONG: "hair/long01/long01.mhclo",
+        HairStyleId.SHORT_FADE: "hair/bob01/bob01.mhclo" if is_fem else "hair/short01/short01.mhclo",
+    }
+    hair_rel = hair_map.get(config.hair.style, "hair/short01/short01.mhclo")
+
+    clothes: list[tuple[str, str, str]] = []
+    style = config.outfit.style
+    if style == OutfitStyleId.TRADITIONAL_BOUBOU:
+        clothes.append(("Outfit_Traditional_Boubou", "clothes/mindfront_kimono/mindfront_kimono.mhclo", "Clothes"))
+        clothes.append(("Mboa_Sneakers", "clothes/toigo_mj_cloth_shoes/toigo_mj_cloth_shoes.mhclo", "Clothes"))
+    elif style == OutfitStyleId.TRADITIONAL_PAGNE:
+        if is_fem:
+            dress = (
+                "clothes/toigo_dress_with_tiered_skirt/toigo_dress_with_tiered_skirt.mhclo"
+                if "jupe" in desc or "pagne" in desc
+                else "clothes/toigo_shift_dress/toigo_shift_dress.mhclo"
+            )
+            clothes.append(("Outfit_Traditional_Pagne", dress, "Clothes"))
+            clothes.append(("Mboa_Sneakers", "clothes/toigo_flats/toigo_flats.mhclo", "Clothes"))
+        else:
+            clothes.append(("Outfit_Traditional_Pagne", "clothes/wdg_mycenaean_tunic/wdg_mycenaean_tunic.mhclo", "Clothes"))
+            clothes.append(("Mboa_Sneakers", "clothes/shoes02/shoes02.mhclo", "Clothes"))
+    elif style == OutfitStyleId.CONTEMPORARY_URBAN:
+        if is_fem:
+            clothes.append(("Outfit_Contemporary_Urban", "clothes/female_elegantsuit01/female_elegantsuit01.mhclo", "Clothes"))
+            clothes.append(("Mboa_Sneakers", "clothes/toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo", "Clothes"))
+        else:
+            clothes.append(("Outfit_Contemporary_Urban", "clothes/male_elegantsuit01/male_elegantsuit01.mhclo", "Clothes"))
+            clothes.append(("Mboa_Sneakers", "clothes/shoes03/shoes03.mhclo", "Clothes"))
+    elif style == OutfitStyleId.CONTEMPORARY_SPORT:
+        if is_fem:
+            clothes.append(("Outfit_Contemporary_Sport", "clothes/female_sportsuit01/female_sportsuit01.mhclo", "Clothes"))
+        else:
+            clothes.append(("Outfit_Contemporary_Sport", "clothes/male_casualsuit01/male_casualsuit01.mhclo", "Clothes"))
+        clothes.append(("Mboa_Sneakers", "clothes/shoes02/shoes02.mhclo", "Clothes"))
+    else:
+        if is_fem:
+            clothes.append(("Outfit_Contemporary_Casual", "clothes/female_casualsuit02/female_casualsuit02.mhclo", "Clothes"))
+        elif "polo" in desc:
+            clothes.append(("Outfit_Contemporary_Casual", "clothes/namuhekam_male_polo_shirt/namuhekam_male_polo_shirt.mhclo", "Clothes"))
+            clothes.append(("Outfit_Pants", "clothes/cortu_cargo_pants/cortu_cargo_pants.mhclo", "Clothes"))
+        else:
+            clothes.append(("Outfit_Contemporary_Casual", "clothes/male_casualsuit02/male_casualsuit02.mhclo", "Clothes"))
+        clothes.append(("Mboa_Sneakers", "clothes/shoes02/shoes02.mhclo", "Clothes"))
+
+    if "chapeau" in config.outfit.accessories:
+        clothes.append(("Acc_Hat", "clothes/fedora01/fedora01.mhclo", "Clothes"))
+
+    return hair_rel, clothes
+
+
+def _build_dynamic_mpfb_avatar(blender: Any, config: AvatarConfig) -> Any:
+    """Genere dynamiquement un humain 3D complet via MPFB2 (age, genre, morphologie, habits)."""
+    import os
+    from bl_ext.user_default.mpfb.services.humanservice import HumanService  # type: ignore
+    from bl_ext.user_default.mpfb.services.locationservice import LocationService  # type: ignore
+
+    blender.ops.wm.read_factory_settings(use_empty=True)
+
+    macro = _build_macro_details(config)
+    basemesh = HumanService.create_human(
+        mask_helpers=True,
+        detailed_helpers=True,
+        extra_vertex_groups=True,
+        feet_on_ground=True,
+        scale=0.1,
+        macro_detail_dict=macro,
+    )
+    basemesh.name = "Mboa_Base_Body"
+
+    # Materiau de carnation PBR compatible glTF + Eevee/Cycles
+    skin_mat = blender.data.materials.new(name="Mboa_Skin_Shader")
+    skin_mat.use_nodes = True
+    bsdf = skin_mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf is not None:
+        bsdf.inputs["Base Color"].default_value = _melanin_to_rgba(config.skin.melanin, config.skin.undertone)
+        bsdf.inputs["Roughness"].default_value = config.skin.roughness
+    basemesh.data.materials.clear()
+    basemesh.data.materials.append(skin_mat)
+
+    armature = HumanService.add_builtin_rig(basemesh, "mixamo", import_weights=True)
+    if armature is not None:
+        armature.name = "Mboa_Armature_Mixamo"
+
+    data_roots = [
+        LocationService.get_user_data(),
+        os.path.join(os.path.expanduser("~"), ".config", "blender", "4.2", "extensions", ".user", "user_default", "mpfb", "data"),
+        LocationService.get_mpfb_data(),
+    ]
+
+    def _resolve_asset_path(rel_path: str) -> str | None:
+        for root in data_roots:
+            if not root:
+                continue
+            cand = os.path.join(root, rel_path)
+            if os.path.exists(cand):
+                return cand
+        return None
+
+    def _load_asset(obj_name: str, rel_path: str, asset_type: str, is_outfit: bool = False, is_hair: bool = False) -> Any:
+        full_path = _resolve_asset_path(rel_path)
+        if not full_path:
+            print(f"[WARN] Asset introuvable: {rel_path}", flush=True)
+            return None
+        obj = HumanService.add_mhclo_asset(
+            full_path,
+            basemesh,
+            asset_type=asset_type,
+            material_type="MAKESKIN",
+            set_up_rigging=True,
+            interpolate_weights=True,
+            subdiv_levels=0,
+        )
+        if obj is not None:
+            obj.name = obj_name
+            if is_outfit:
+                _apply_outfit_color(obj, config)
+            if is_hair and obj.active_material and obj.active_material.use_nodes:
+                hair_rgba = _hex_to_rgba(config.hair.color_hex)
+                for node in obj.active_material.node_tree.nodes:
+                    if node.type == "BSDF_PRINCIPLED" and "Base Color" in node.inputs:
+                        node.inputs["Base Color"].default_value = hair_rgba
+            for mod in list(basemesh.modifiers):
+                if mod.type == "MASK" and not mod.name.startswith("Hide") and not mod.name.startswith("Mask_"):
+                    mod.name = f"Mask_{obj_name}"
+        return obj
+
+    _load_asset("Mboa_Eyes", "eyes/high-poly/high-poly.mhclo", "Eyes")
+    _load_asset("Mboa_Eyebrows", "eyebrows/eyebrow001/eyebrow001.mhclo", "Eyebrows")
+
+    hair_rel, clothes = _select_mpfb_assets(config)
+    if hair_rel:
+        _load_asset("Hair_Active", hair_rel, "Hair", is_hair=True)
+    for obj_name, rel_path, asset_type in clothes:
+        _load_asset(obj_name, rel_path, asset_type, is_outfit=obj_name.startswith("Outfit_"))
+
+    return basemesh
+
+
 def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None) -> Any:
     """Construit ou met a jour l'avatar complet dans la scene Blender active."""
     blender = _require_blender()
+
+    try:
+        from bl_ext.user_default.mpfb.services.humanservice import HumanService  # type: ignore  # noqa: F401
+        return _build_dynamic_mpfb_avatar(blender, config)
+    except ImportError:
+        pass
+
     if base_blend_path is not None:
         blend_file = Path(base_blend_path)
         if blend_file.exists():
@@ -190,18 +405,5 @@ def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None
         show_glasses = "lunettes" in config.outfit.accessories
         glasses.hide_viewport = not show_glasses
         glasses.hide_render = not show_glasses
-
-    # Reajuster les vetements, chaussures et yeux sur la morphologie courante si MPFB2 est actif
-    try:
-        from bl_ext.user_default.mpfb.services.humanservice import HumanService  # type: ignore
-        for obj in blender.data.objects:
-            if not obj.hide_render and obj != body_obj and obj.type == "MESH":
-                if "mpfb_clothes" in obj or obj.name.startswith(("Outfit_", "Mboa_Eyes", "Mboa_Eyebrows", "Mboa_Sneakers")):
-                    try:
-                        HumanService.refit(obj)
-                    except Exception:
-                        pass
-    except ImportError:
-        pass
 
     return body_obj

@@ -66,7 +66,7 @@ def _run_blender_generate(
         "print('STEP:MORPH_OK', flush=True); "
         "bpy.ops.object.select_all(action='DESELECT'); "
         "allowed = {'Mboa_Base_Body', 'Mboa_Armature_Mixamo', 'Mboa_Eyes', 'Mboa_Eyebrows', 'Mboa_Sneakers'}; "
-        "[o.select_set(True) for o in bpy.data.objects if not o.hide_render and (o.name in allowed or o.name.startswith('Hair_') or o.name.startswith('Outfit_'))]; "
+        "[o.select_set(True) for o in bpy.data.objects if not o.hide_render and (o.name in allowed or o.name.startswith(('Hair_', 'Outfit_', 'Acc_')))]; "
         f"bpy.ops.export_scene.gltf(filepath={str(out_glb)!r}, use_selection=True, export_format='GLB', export_apply=True); "
         "print('STEP:GLB_OK', flush=True); "
         f"bpy.ops.export_scene.fbx(filepath={str(out_fbx)!r}, use_selection=True, add_leaf_bones=False, bake_anim=False); "
