@@ -12,6 +12,37 @@ try:
 except ImportError:
     bpy = None
 
+# Objets qui composent l'avatar (meme regle que la previsualisation web).
+AVATAR_OBJECT_NAMES = {
+    "Mboa_Base_Body",
+    "Mboa_Armature_Mixamo",
+    "Mboa_Eyes",
+    "Mboa_Eyebrows",
+    "Mboa_Sneakers",
+}
+AVATAR_OBJECT_PREFIXES = ("Hair_", "Outfit_", "Acc_")
+
+
+def is_avatar_object(name: str, hide_render: bool) -> bool:
+    """Vrai si l'objet fait partie de l'avatar et est visible au rendu."""
+    if hide_render:
+        return False
+    return name in AVATAR_OBJECT_NAMES or name.startswith(AVATAR_OBJECT_PREFIXES)
+
+
+def select_avatar_objects() -> list:
+    """Selectionne uniquement les objets visibles de l'avatar et les renvoie."""
+    if bpy is None:
+        raise RuntimeError("Execution requise dans Blender 4.x.")
+
+    selection = []
+    for obj in bpy.context.view_layer.objects:
+        keep = is_avatar_object(obj.name, obj.hide_render)
+        obj.select_set(keep)
+        if keep:
+            selection.append(obj)
+    return selection
+
 
 def build_export_filename(config: AvatarConfig, fmt: str) -> str:
     """Genere un nom de fichier normalise pour le pipeline Studio Mboa Motion."""
@@ -29,9 +60,14 @@ def build_export_path(config: AvatarConfig, export_cfg: ExportConfig, fmt: str) 
 
 
 def export_avatar(config: AvatarConfig, export_cfg: ExportConfig) -> list[Path]:
-    """Exporte la selection active vers les formats demandes."""
+    """Selectionne l'avatar puis l'exporte vers les formats demandes."""
     if bpy is None:
         raise RuntimeError("Execution requise dans Blender 4.x.")
+
+    if not select_avatar_objects():
+        raise RuntimeError(
+            "Aucun objet d'avatar dans la scene : generez l'avatar avant d'exporter."
+        )
 
     generated_files: list[Path] = []
 
