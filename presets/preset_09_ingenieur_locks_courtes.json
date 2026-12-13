@@ -1,0 +1,11 @@
+{
+  "name": "Preset_09_Ingenieur_Locks_Courtes",
+  "description": "Homme de 36 ans, carnation ambree, locks courtes, corpulence moyenne, tenue contemporaine casual avec lunettes.",
+  "gender_presentation": "masculine",
+  "age": 36,
+  "skin": {"melanin": 0.58, "undertone": 0.20, "roughness": 0.44},
+  "morphology": {"height_scale": 1.01, "body_weight": 0.48, "muscularity": 0.45, "shoulder_width": 0.58, "hip_width": 0.46},
+  "facial_traits": {"face_roundness": 0.50, "jaw_width": 0.55, "cheekbone_height": 0.52, "nose_width": 0.54, "nose_bridge": 0.55, "lip_fullness": 0.56, "eye_size": 0.50},
+  "hair": {"style": "locks_short", "color_hex": "#1B1513"},
+  "outfit": {"style": "contemporary_casual", "primary_color_hex": "#334756", "secondary_color_hex": "#F0A500", "accessories": ["lunettes"]}
+}

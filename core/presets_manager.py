@@ -1,0 +1,58 @@
+"""Gestionnaire de presets et de variantes d'avatars en un clic."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from pathlib import Path
+
+from core.schema import AvatarConfig, HairStyleId, OutfitStyleId
+
+DEFAULT_PRESETS_DIR = Path(__file__).resolve().parent.parent / "presets"
+
+
+def list_presets(presets_dir: str | Path = DEFAULT_PRESETS_DIR) -> list[Path]:
+    """Retourne la liste triee des fichiers presets JSON disponibles."""
+    directory = Path(presets_dir)
+    if not directory.exists():
+        return []
+    return sorted(directory.glob("*.json"))
+
+
+def load_preset(name_or_path: str | Path, presets_dir: str | Path = DEFAULT_PRESETS_DIR) -> AvatarConfig:
+    """Charge un preset par son nom (sans extension) ou son chemin complet."""
+    candidate = Path(name_or_path)
+    if candidate.exists():
+        return AvatarConfig.from_json_file(candidate)
+
+    stem = candidate.stem
+    target = Path(presets_dir) / f"{stem}.json"
+    if not target.exists():
+        raise FileNotFoundError(f"Preset introuvable : {target}")
+    return AvatarConfig.from_json_file(target)
+
+
+def save_preset(config: AvatarConfig, presets_dir: str | Path = DEFAULT_PRESETS_DIR) -> Path:
+    """Sauvegarde une configuration comme preset reutilisable."""
+    safe_stem = "".join(c if c.isalnum() or c in ("_", "-") else "_" for c in config.name.lower())
+    target = Path(presets_dir) / f"{safe_stem}.json"
+    return config.to_json_file(target)
+
+
+def create_variant(
+    base: AvatarConfig,
+    variant_suffix: str = "var",
+    age_delta: int = 0,
+    hair_style: HairStyleId | None = None,
+    outfit_style: OutfitStyleId | None = None,
+    melanin_delta: float = 0.0,
+) -> AvatarConfig:
+    """Cree une variante d'un personnage existant sans alterer l'original."""
+    data = deepcopy(base.to_dict())
+    data["name"] = f"{base.name}_{variant_suffix}"[:64]
+    data["age"] = max(10, min(90, base.age + age_delta))
+    data["skin"]["melanin"] = max(0.0, min(1.0, round(base.skin.melanin + melanin_delta, 3)))
+    if hair_style is not None:
+        data["hair"]["style"] = hair_style.value
+    if outfit_style is not None:
+        data["outfit"]["style"] = outfit_style.value
+    return AvatarConfig.from_dict(data)

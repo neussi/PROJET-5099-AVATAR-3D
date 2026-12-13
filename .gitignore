@@ -16,6 +16,7 @@ venv/
 *.blend@
 
 # Exports et rendus generes localement
+dist/
 exports/
 renders/
 *.fbx

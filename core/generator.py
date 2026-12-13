@@ -5,12 +5,32 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from core.schema import AvatarConfig
+from core.rigging import transfer_weights_to_outfit
+from core.schema import AvatarConfig, HairStyleId, OutfitStyleId
 
 try:
     import bpy  # type: ignore
 except ImportError:
     bpy = None
+
+HAIR_OBJECT_MAP = {
+    HairStyleId.SHAVED: None,
+    HairStyleId.AFRO_SHORT: "Hair_Afro_Short",
+    HairStyleId.AFRO_LONG: "Hair_Afro_Long",
+    HairStyleId.BRAIDS_SHORT: "Hair_Braids_Short",
+    HairStyleId.BRAIDS_LONG: "Hair_Braids_Long",
+    HairStyleId.LOCKS_SHORT: "Hair_Locks_Short",
+    HairStyleId.LOCKS_LONG: "Hair_Locks_Long",
+    HairStyleId.SHORT_FADE: "Hair_Short_Fade",
+}
+
+OUTFIT_OBJECT_MAP = {
+    OutfitStyleId.CONTEMPORARY_CASUAL: "Outfit_Contemporary_Casual",
+    OutfitStyleId.CONTEMPORARY_URBAN: "Outfit_Contemporary_Urban",
+    OutfitStyleId.CONTEMPORARY_SPORT: "Outfit_Contemporary_Sport",
+    OutfitStyleId.TRADITIONAL_BOUBOU: "Outfit_Traditional_Boubou",
+    OutfitStyleId.TRADITIONAL_PAGNE: "Outfit_Traditional_Pagne",
+}
 
 
 def _require_blender() -> Any:
@@ -29,6 +49,7 @@ def apply_morphology(body_obj: Any, config: AvatarConfig) -> None:
     if not shape_keys:
         return
 
+    age_elder = max(0.0, min(1.0, (config.age - 45) / 35.0))
     mapping = {
         "body_weight": config.morphology.body_weight,
         "muscularity": config.morphology.muscularity,
@@ -41,6 +62,7 @@ def apply_morphology(body_obj: Any, config: AvatarConfig) -> None:
         "nose_bridge": config.facial_traits.nose_bridge,
         "lip_fullness": config.facial_traits.lip_fullness,
         "eye_size": config.facial_traits.eye_size,
+        "age_elder": age_elder,
     }
     for key_name, value in mapping.items():
         if key_name in shape_keys.key_blocks:
@@ -63,10 +85,34 @@ def apply_skin_shader(body_obj: Any, config: AvatarConfig) -> None:
             node.outputs["Value"].default_value = config.skin.melanin
         elif node.name == "Mboa_Undertone" and "Value" in node.outputs:
             node.outputs["Value"].default_value = config.skin.undertone
+        elif node.type == "BSDF_PRINCIPLED" and "Roughness" in node.inputs:
+            node.inputs["Roughness"].default_value = config.skin.roughness
+
+
+def _toggle_modular_assets(
+    blender: Any,
+    asset_map: dict,
+    selected_key: object,
+    body_obj: Any,
+    armature_obj: Any,
+) -> None:
+    """Affiche uniquement l'asset modulaire choisi et transfere les poids si besoin."""
+    target_name = asset_map.get(selected_key)
+    for obj_name in asset_map.values():
+        if obj_name is None:
+            continue
+        obj = blender.data.objects.get(obj_name)
+        if obj is None:
+            continue
+        is_selected = obj_name == target_name
+        obj.hide_viewport = not is_selected
+        obj.hide_render = not is_selected
+        if is_selected and armature_obj is not None and "Armature" not in obj.modifiers:
+            transfer_weights_to_outfit(body_obj, obj, armature_obj)
 
 
 def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None) -> Any:
-    """Construit ou met a jour l'avatar dans la scene Blender active."""
+    """Construit ou met a jour l'avatar complet dans la scene Blender active."""
     blender = _require_blender()
     if base_blend_path is not None:
         blend_file = Path(base_blend_path)
@@ -77,6 +123,10 @@ def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None
     if body_obj is None:
         raise ValueError("Objet 'Mboa_Base_Body' introuvable dans la scene Blender.")
 
+    armature_obj = blender.data.objects.get("Mboa_Armature_Mixamo")
+
     apply_morphology(body_obj, config)
     apply_skin_shader(body_obj, config)
+    _toggle_modular_assets(blender, HAIR_OBJECT_MAP, config.hair.style, body_obj, armature_obj)
+    _toggle_modular_assets(blender, OUTFIT_OBJECT_MAP, config.outfit.style, body_obj, armature_obj)
     return body_obj

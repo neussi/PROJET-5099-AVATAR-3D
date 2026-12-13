@@ -1,0 +1,11 @@
+{
+  "name": "Preset_07_Sprinter_Sport",
+  "description": "Homme de 24 ans, carnation foncee neutre, degrade court, morphologie tres athletique, tenue sport.",
+  "gender_presentation": "masculine",
+  "age": 24,
+  "skin": {"melanin": 0.84, "undertone": -0.05, "roughness": 0.40},
+  "morphology": {"height_scale": 1.05, "body_weight": 0.28, "muscularity": 0.88, "shoulder_width": 0.72, "hip_width": 0.40},
+  "facial_traits": {"face_roundness": 0.30, "jaw_width": 0.66, "cheekbone_height": 0.64, "nose_width": 0.60, "nose_bridge": 0.52, "lip_fullness": 0.60, "eye_size": 0.52},
+  "hair": {"style": "short_fade", "color_hex": "#141110"},
+  "outfit": {"style": "contemporary_sport", "primary_color_hex": "#1E6F50", "secondary_color_hex": "#E6DD3B", "accessories": ["sneakers"]}
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Preset_10_Cheffe_Entreprise",
+  "description": "Femme de 42 ans, carnation foncee, tresses courtes elegantes, morphologie moyenne, tenue boubou brode de ceremonie.",
+  "gender_presentation": "feminine",
+  "age": 42,
+  "skin": {"melanin": 0.74, "undertone": 0.18, "roughness": 0.43},
+  "morphology": {"height_scale": 1.02, "body_weight": 0.52, "muscularity": 0.40, "shoulder_width": 0.46, "hip_width": 0.66},
+  "facial_traits": {"face_roundness": 0.46, "jaw_width": 0.48, "cheekbone_height": 0.66, "nose_width": 0.52, "nose_bridge": 0.58, "lip_fullness": 0.64, "eye_size": 0.54},
+  "hair": {"style": "braids_short", "color_hex": "#171210"},
+  "outfit": {"style": "traditional_boubou", "primary_color_hex": "#5B2C6F", "secondary_color_hex": "#F4D03F", "accessories": []}
+}

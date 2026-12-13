@@ -1,0 +1,11 @@
+{
+  "name": "Preset_06_Grand_Mere_Sagesse",
+  "description": "Femme agee de 70 ans, carnation marron claire, afro court poivre et sel, morphologie fine, pagne traditionnel sobre.",
+  "gender_presentation": "feminine",
+  "age": 70,
+  "skin": {"melanin": 0.48, "undertone": 0.15, "roughness": 0.58},
+  "morphology": {"height_scale": 0.93, "body_weight": 0.32, "muscularity": 0.20, "shoulder_width": 0.40, "hip_width": 0.56},
+  "facial_traits": {"face_roundness": 0.44, "jaw_width": 0.44, "cheekbone_height": 0.60, "nose_width": 0.52, "nose_bridge": 0.50, "lip_fullness": 0.52, "eye_size": 0.46},
+  "hair": {"style": "afro_short", "color_hex": "#9A9A9A"},
+  "outfit": {"style": "traditional_pagne", "primary_color_hex": "#4A3F55", "secondary_color_hex": "#D8C3A5", "accessories": ["lunettes"]}
+}

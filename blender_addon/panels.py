@@ -20,6 +20,13 @@ class MBOA_PT_MainPanel(bpy.types.Panel):
         box_text.prop(props, "description_text", text="")
         box_text.operator("mboa.generate_from_text", icon="PLAY")
 
+        box_preset = layout.box()
+        box_preset.label(text="Presets de diversite")
+        box_preset.prop(props, "preset_choice", text="")
+        row = box_preset.row(align=True)
+        row.operator("mboa.load_preset", icon="FILE_FOLDER")
+        row.operator("mboa.save_preset", icon="FILE_TICK")
+
         box_morph = layout.box()
         box_morph.label(text="Morphologie et Carnation")
         box_morph.prop(props, "age")
@@ -28,8 +35,14 @@ class MBOA_PT_MainPanel(bpy.types.Panel):
         box_morph.prop(props, "height_scale")
         box_morph.prop(props, "body_weight")
         box_morph.prop(props, "muscularity")
+        box_morph.prop(props, "face_roundness")
         box_morph.prop(props, "nose_width")
         box_morph.prop(props, "lip_fullness")
+
+        box_style = layout.box()
+        box_style.label(text="Coiffure et Tenue")
+        box_style.prop(props, "hair_style")
+        box_style.prop(props, "outfit_style")
 
         box_actions = layout.box()
         box_actions.label(text="Variantes et Export")

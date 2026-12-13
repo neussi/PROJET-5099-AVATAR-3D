@@ -2,6 +2,13 @@
 
 import bpy  # type: ignore
 
+from core.presets_manager import list_presets
+
+
+def _preset_items(self, context):
+    items = [(p.stem, p.stem.replace("_", " ").title(), "") for p in list_presets()]
+    return items or [("personnage_a", "Personnage A", "")]
+
 
 class MboaAvatarProperties(bpy.types.PropertyGroup):
     description_text: bpy.props.StringProperty(
@@ -13,14 +20,45 @@ class MboaAvatarProperties(bpy.types.PropertyGroup):
         name="Nom",
         default="Avatar_Mboa_01",
     )
+    preset_choice: bpy.props.EnumProperty(
+        name="Preset",
+        description="Selectionner un preset de diversite",
+        items=_preset_items,
+    )
     age: bpy.props.IntProperty(name="Age apparent", default=28, min=10, max=90)
     melanin: bpy.props.FloatProperty(name="Carnation (melanine)", default=0.65, min=0.0, max=1.0)
     undertone: bpy.props.FloatProperty(name="Sous-ton", default=0.15, min=-1.0, max=1.0)
     body_weight: bpy.props.FloatProperty(name="Corpulence", default=0.35, min=0.0, max=1.0)
     muscularity: bpy.props.FloatProperty(name="Musculature", default=0.35, min=0.0, max=1.0)
     height_scale: bpy.props.FloatProperty(name="Taille", default=1.0, min=0.80, max=1.20)
+    face_roundness: bpy.props.FloatProperty(name="Rondeur visage", default=0.50, min=0.0, max=1.0)
     nose_width: bpy.props.FloatProperty(name="Largeur du nez", default=0.55, min=0.0, max=1.0)
     lip_fullness: bpy.props.FloatProperty(name="Volume des levres", default=0.60, min=0.0, max=1.0)
+    hair_style: bpy.props.EnumProperty(
+        name="Coiffure",
+        items=[
+            ("shaved", "Crane rase", ""),
+            ("afro_short", "Afro court", ""),
+            ("afro_long", "Afro long", ""),
+            ("braids_short", "Tresses courtes", ""),
+            ("braids_long", "Tresses longues", ""),
+            ("locks_short", "Locks courtes", ""),
+            ("locks_long", "Locks longues", ""),
+            ("short_fade", "Degrade court", ""),
+        ],
+        default="afro_short",
+    )
+    outfit_style: bpy.props.EnumProperty(
+        name="Tenue",
+        items=[
+            ("contemporary_casual", "Contemporaine casual", ""),
+            ("contemporary_urban", "Urbaine contemporaine", ""),
+            ("contemporary_sport", "Tenue sport", ""),
+            ("traditional_boubou", "Boubou brode", ""),
+            ("traditional_pagne", "Tenue pagne", ""),
+        ],
+        default="contemporary_casual",
+    )
     export_format: bpy.props.EnumProperty(
         name="Format",
         items=[

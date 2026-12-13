@@ -1,0 +1,11 @@
+{
+  "name": "Preset_12_Danseuse_Sport",
+  "description": "Femme de 26 ans, carnation ebene, crane rase, morphologie athletique, tenue sport.",
+  "gender_presentation": "feminine",
+  "age": 26,
+  "skin": {"melanin": 0.89, "undertone": -0.02, "roughness": 0.41},
+  "morphology": {"height_scale": 1.03, "body_weight": 0.26, "muscularity": 0.76, "shoulder_width": 0.46, "hip_width": 0.60},
+  "facial_traits": {"face_roundness": 0.36, "jaw_width": 0.46, "cheekbone_height": 0.70, "nose_width": 0.54, "nose_bridge": 0.54, "lip_fullness": 0.66, "eye_size": 0.56},
+  "hair": {"style": "shaved", "color_hex": "#141110"},
+  "outfit": {"style": "contemporary_sport", "primary_color_hex": "#B83B5E", "secondary_color_hex": "#F08A5D", "accessories": ["sneakers"]}
+}

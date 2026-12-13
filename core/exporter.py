@@ -1,4 +1,4 @@
-"""Export multi-format (FBX, OBJ, glTF) avec convention de nommage studio."""
+"""Export multi-format (FBX, OBJ, glTF) avec organisation automatique des fichiers."""
 
 from __future__ import annotations
 
@@ -21,17 +21,23 @@ def build_export_filename(config: AvatarConfig, fmt: str) -> str:
     return f"{safe_name}_{config.hair.style.value}_{stamp}.{ext}"
 
 
+def build_export_path(config: AvatarConfig, export_cfg: ExportConfig, fmt: str) -> Path:
+    """Construit le chemin complet range par personnage et format."""
+    safe_name = "".join(c if c.isalnum() or c in ("_", "-") else "_" for c in config.name)
+    base_dir = Path(export_cfg.output_dir) / safe_name
+    return base_dir / build_export_filename(config, fmt)
+
+
 def export_avatar(config: AvatarConfig, export_cfg: ExportConfig) -> list[Path]:
     """Exporte la selection active vers les formats demandes."""
     if bpy is None:
         raise RuntimeError("Execution requise dans Blender 4.x.")
 
-    out_dir = Path(export_cfg.output_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
     generated_files: list[Path] = []
 
     for fmt in export_cfg.formats:
-        target = out_dir / build_export_filename(config, fmt)
+        target = build_export_path(config, export_cfg, fmt)
+        target.parent.mkdir(parents=True, exist_ok=True)
         if fmt == "fbx":
             bpy.ops.export_scene.fbx(
                 filepath=str(target),

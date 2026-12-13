@@ -1,0 +1,11 @@
+{
+  "name": "Preset_05_Musicien_Locks",
+  "description": "Homme de 32 ans, carnation ebene tres foncee, locks longues, morphologie elancee, tenue urbaine contemporaine.",
+  "gender_presentation": "masculine",
+  "age": 32,
+  "skin": {"melanin": 0.92, "undertone": 0.05, "roughness": 0.44},
+  "morphology": {"height_scale": 1.07, "body_weight": 0.25, "muscularity": 0.52, "shoulder_width": 0.62, "hip_width": 0.42},
+  "facial_traits": {"face_roundness": 0.32, "jaw_width": 0.58, "cheekbone_height": 0.68, "nose_width": 0.58, "nose_bridge": 0.55, "lip_fullness": 0.64, "eye_size": 0.48},
+  "hair": {"style": "locks_long", "color_hex": "#161211"},
+  "outfit": {"style": "contemporary_urban", "primary_color_hex": "#222831", "secondary_color_hex": "#00ADB5", "accessories": ["lunettes"]}
+}

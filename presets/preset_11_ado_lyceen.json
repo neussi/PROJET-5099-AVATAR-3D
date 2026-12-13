@@ -1,0 +1,11 @@
+{
+  "name": "Preset_11_Ado_Lyceen",
+  "description": "Jeune garcon de 16 ans, carnation marron claire, degrade court, morphologie fine, tenue urbaine.",
+  "gender_presentation": "masculine",
+  "age": 16,
+  "skin": {"melanin": 0.44, "undertone": 0.12, "roughness": 0.40},
+  "morphology": {"height_scale": 0.94, "body_weight": 0.20, "muscularity": 0.28, "shoulder_width": 0.48, "hip_width": 0.42},
+  "facial_traits": {"face_roundness": 0.45, "jaw_width": 0.42, "cheekbone_height": 0.48, "nose_width": 0.48, "nose_bridge": 0.48, "lip_fullness": 0.58, "eye_size": 0.58},
+  "hair": {"style": "short_fade", "color_hex": "#191412"},
+  "outfit": {"style": "contemporary_urban", "primary_color_hex": "#2C3E50", "secondary_color_hex": "#E74C3C", "accessories": ["sneakers"]}
+}
