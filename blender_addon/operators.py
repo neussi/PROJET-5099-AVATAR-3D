@@ -7,32 +7,8 @@ import bpy  # type: ignore
 from core.exporter import export_avatar
 from core.generator import build_avatar
 from core.nlp_parser import parse_description
-from core.presets_manager import apply_ui_overrides, create_variant, load_preset, save_preset
+from core.presets_manager import config_from_ui, create_variant, load_preset, save_preset
 from core.schema import AvatarConfig, ExportConfig
-
-# Propriete du panneau -> chemin du champ dans AvatarConfig.
-UI_FIELDS = {
-    "avatar_name": "name",
-    "description_text": "description",
-    "age": "age",
-    "melanin": "skin.melanin",
-    "undertone": "skin.undertone",
-    "height_scale": "morphology.height_scale",
-    "body_weight": "morphology.body_weight",
-    "muscularity": "morphology.muscularity",
-    "face_roundness": "facial_traits.face_roundness",
-    "nose_width": "facial_traits.nose_width",
-    "lip_fullness": "facial_traits.lip_fullness",
-    "hair_style": "hair.style",
-    "outfit_style": "outfit.style",
-}
-
-
-def _props_to_config(props) -> AvatarConfig:
-    """Repart de la configuration complete chargee et y applique les valeurs du panneau."""
-    base = json.loads(props.config_json) if props.config_json else AvatarConfig().to_dict()
-    overrides = {path: getattr(props, prop) for prop, path in UI_FIELDS.items()}
-    return apply_ui_overrides(base, overrides)
 
 
 def _apply_config_to_props(props, cfg: AvatarConfig) -> None:
@@ -89,7 +65,7 @@ class MBOA_OT_SavePreset(bpy.types.Operator):
 
     def execute(self, context):
         props = context.scene.mboa_avatar
-        cfg = _props_to_config(props)
+        cfg = config_from_ui(props)
         path = save_preset(cfg)
         self.report({"INFO"}, f"Preset sauvegarde : {path.name}")
         return {"FINISHED"}
@@ -102,7 +78,7 @@ class MBOA_OT_CreateVariant(bpy.types.Operator):
 
     def execute(self, context):
         props = context.scene.mboa_avatar
-        base = _props_to_config(props)
+        base = config_from_ui(props)
         variant = create_variant(base, variant_suffix="var", age_delta=5)
         _apply_config_to_props(props, variant)
         self.report({"INFO"}, f"Variante creee : {variant.name}")
@@ -120,7 +96,7 @@ class MBOA_OT_ExportAvatar(bpy.types.Operator):
             return {"CANCELLED"}
 
         props = context.scene.mboa_avatar
-        cfg = _props_to_config(props)
+        cfg = config_from_ui(props)
         # "//" designe le dossier du fichier .blend ouvert.
         exp_cfg = ExportConfig(formats=[props.export_format], output_dir=bpy.path.abspath("//exports"))
         try:

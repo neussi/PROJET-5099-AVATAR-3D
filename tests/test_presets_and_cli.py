@@ -1,19 +1,23 @@
 """Tests de couverture des presets de diversite, variantes, exports et packaging."""
 
+import json
+import zipfile
 from copy import deepcopy
 from pathlib import Path
-import zipfile
+from types import SimpleNamespace
 
 from core.cli import package_blender_addon
 from core.exporter import build_export_path
 from core.presets_manager import (
+    UI_FIELDS,
     apply_ui_overrides,
+    config_from_ui,
     create_variant,
     list_presets,
     load_preset,
     save_preset,
 )
-from core.schema import ExportConfig, HairStyleId, OutfitStyleId
+from core.schema import AvatarConfig, ExportConfig, HairStyleId, OutfitStyleId
 
 
 def test_minimum_ten_presets_and_diversity_coverage():
@@ -110,3 +114,37 @@ def test_apply_ui_overrides_ne_modifie_pas_la_base():
     copie = deepcopy(base_dict)
     apply_ui_overrides(base_dict, {"age": 60, "skin.melanin": 0.9})
     assert base_dict == copie
+
+
+def _panneau(cfg, config_json: str, **changements) -> SimpleNamespace:
+    """Imite le panneau Blender : un attribut par curseur + la config JSON memorisee."""
+    data = cfg.to_dict()
+    valeurs = {}
+    for prop, path in UI_FIELDS.items():
+        valeur = data
+        for part in path.split("."):
+            valeur = valeur[part]
+        valeurs[prop] = valeur
+    valeurs.update(changements)
+    return SimpleNamespace(config_json=config_json, **valeurs)
+
+
+def test_config_from_ui_applique_les_curseurs_sur_la_config_chargee():
+    preset = load_preset("personnage_b")
+    panneau = _panneau(preset, json.dumps(preset.to_dict()), melanin=0.1, body_weight=0.95)
+
+    cfg = config_from_ui(panneau)
+
+    assert cfg.skin.melanin == 0.1
+    assert cfg.morphology.body_weight == 0.95
+    # Champ absent du panneau : conserve depuis le preset charge.
+    assert cfg.morphology.shoulder_width == preset.morphology.shoulder_width
+
+
+def test_config_from_ui_sans_config_chargee_part_des_valeurs_par_defaut():
+    panneau = _panneau(AvatarConfig(), "", melanin=0.2)
+
+    cfg = config_from_ui(panneau)
+
+    assert cfg.skin.melanin == 0.2
+    assert cfg.morphology.shoulder_width == AvatarConfig().morphology.shoulder_width

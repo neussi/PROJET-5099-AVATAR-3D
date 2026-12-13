@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,35 @@ def apply_ui_overrides(base: dict[str, Any], overrides: dict[str, Any]) -> Avata
             target = target[parent]
         target[key] = round(value, 4) if isinstance(value, float) else value
     return AvatarConfig.from_dict(data)
+
+
+# Propriete du panneau de l'add-on -> chemin du champ dans AvatarConfig.
+UI_FIELDS = {
+    "avatar_name": "name",
+    "description_text": "description",
+    "age": "age",
+    "melanin": "skin.melanin",
+    "undertone": "skin.undertone",
+    "height_scale": "morphology.height_scale",
+    "body_weight": "morphology.body_weight",
+    "muscularity": "morphology.muscularity",
+    "face_roundness": "facial_traits.face_roundness",
+    "nose_width": "facial_traits.nose_width",
+    "lip_fullness": "facial_traits.lip_fullness",
+    "hair_style": "hair.style",
+    "outfit_style": "outfit.style",
+}
+
+
+def config_from_ui(props: Any) -> AvatarConfig:
+    """Construit la configuration a partir des curseurs du panneau.
+
+    Repart de la derniere configuration chargee (`props.config_json`), ou des valeurs
+    par defaut si rien n'a ete charge, puis y applique les valeurs des curseurs.
+    """
+    base = json.loads(props.config_json) if props.config_json else AvatarConfig().to_dict()
+    overrides = {path: getattr(props, prop) for prop, path in UI_FIELDS.items()}
+    return apply_ui_overrides(base, overrides)
 
 
 def list_presets(presets_dir: str | Path = DEFAULT_PRESETS_DIR) -> list[Path]:
