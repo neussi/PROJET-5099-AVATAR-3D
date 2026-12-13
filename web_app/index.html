@@ -3,27 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mboa Avatar 3D / 4D | Studio Noir Blanc Orange</title>
+  <title>Mboa Avatar Studio 3D / 4D</title>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
-      --white: #ffffff;
-      --offwhite: #f4f4f5;
-      --black: #0a0a0c;
-      --charcoal: #18181b;
-      --gray: #6b6b73;
-      --border: #e2e2e6;
-      --orange: #ff6a00;
-      --orange-dark: #e05600;
-      --orange-soft: rgba(255, 106, 0, 0.12);
+      --bg: #06080d;
+      --panel: #0c1018;
+      --card: rgba(18, 24, 38, 0.78);
+      --card-solid: #121826;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-focus: rgba(56, 189, 248, 0.55);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #818cf8;
+      --emerald: #34d399;
+      --grad: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
     }
 
     * { box-sizing: border-box; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
 
     body {
       margin: 0;
-      background: var(--offwhite);
-      color: var(--black);
+      background: var(--bg);
+      color: var(--text);
       display: grid;
       grid-template-columns: 460px 1fr;
       height: 100vh;
@@ -31,75 +34,77 @@
     }
 
     aside {
-      background: var(--white);
-      border-right: 2px solid var(--black);
+      background: var(--panel);
+      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       height: 100vh;
-      z-index: 3;
+      z-index: 4;
     }
 
     .brand {
       padding: 16px 20px;
-      background: var(--black);
-      color: var(--white);
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 3px solid var(--orange);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.06) 0%, transparent 100%);
     }
 
     .brand-left { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
-      width: 36px; height: 36px; border-radius: 8px;
-      background: var(--orange);
-      color: var(--black);
-      font-weight: 900; font-size: 15px;
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--grad);
+      color: #06080d;
+      font-weight: 900; font-size: 14px;
       display: grid; place-items: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
     }
-    .brand h1 { margin: 0; font-size: 16px; color: var(--white); font-weight: 900; letter-spacing: 0.4px; }
-    .brand span { font-size: 11px; color: #b8b8c0; display: block; margin-top: 2px; }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.3px; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
 
     .badge-local {
-      background: var(--orange);
-      color: var(--black);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.30);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
     }
 
-    /* Navigation par etapes */
+    /* Stepper */
     .stepper {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       padding: 12px 18px;
       border-bottom: 1px solid var(--border);
-      background: var(--offwhite);
+      background: rgba(255, 255, 255, 0.02);
     }
     .step-tab {
-      background: var(--white);
-      border: 1.5px solid var(--black);
-      color: var(--black);
-      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 9px;
       padding: 9px 6px;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       text-align: center;
-      transition: all 0.14s ease;
+      transition: all 0.16s ease;
     }
-    .step-tab:hover { border-color: var(--orange); color: var(--orange); }
+    .step-tab:hover { border-color: var(--cyan); color: var(--text); }
     .step-tab.active {
-      background: var(--black);
-      color: var(--white);
-      border-color: var(--black);
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.14);
     }
     .step-tab.done {
-      background: var(--orange);
-      color: var(--black);
-      border-color: var(--orange);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.08);
     }
 
     .panel-body {
@@ -114,9 +119,10 @@
     .step-page.active { display: flex; }
 
     .card {
-      background: var(--white);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 14px;
       display: flex;
       flex-direction: column;
@@ -127,137 +133,162 @@
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.7px;
-      color: var(--gray);
-      font-weight: 800;
+      color: var(--muted);
+      font-weight: 700;
       display: block;
     }
 
     textarea, select, input[type="text"], input[type="color"] {
       width: 100%;
-      background: var(--offwhite);
-      color: var(--black);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
+      background: rgba(6, 8, 13, 0.75);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
       padding: 10px 12px;
       font-size: 13px;
       outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
     input[type="color"] { height: 38px; padding: 3px 5px; cursor: pointer; }
-    textarea { min-height: 84px; resize: vertical; line-height: 1.45; }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
     textarea:focus, select:focus, input[type="text"]:focus {
-      border-color: var(--orange);
-      background: var(--white);
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
     }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
-      background: var(--offwhite);
-      border: 1px solid var(--black);
-      color: var(--black);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
       border-radius: 999px;
       padding: 5px 11px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.14s;
     }
-    .chip:hover { background: var(--orange); border-color: var(--orange); color: var(--black); }
+    .chip:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(56, 189, 248, 0.08); }
 
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-preset { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 
     .btn {
-      background: var(--orange);
-      color: var(--black);
-      border: 2px solid var(--orange);
-      border-radius: 9px;
+      background: var(--grad);
+      color: #06080d;
+      border: none;
+      border-radius: 10px;
       padding: 11px 15px;
-      font-weight: 900;
+      font-weight: 800;
       font-size: 13px;
       cursor: pointer;
-      transition: all 0.14s;
+      transition: transform 0.12s, box-shadow 0.15s, opacity 0.15s;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
     }
-    .btn:hover { background: var(--orange-dark); border-color: var(--orange-dark); color: var(--white); }
-    .btn:disabled { opacity: 0.45; cursor: wait; }
-    .btn-dark {
-      background: var(--black);
-      color: var(--white);
-      border: 2px solid var(--black);
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(56, 189, 248, 0.36); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+      font-weight: 600;
     }
-    .btn-dark:hover { background: var(--charcoal); border-color: var(--orange); color: var(--orange); }
-    .btn-outline {
-      background: var(--white);
-      color: var(--black);
-      border: 1.5px solid var(--black);
-      font-weight: 800;
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.10); border-color: var(--cyan); box-shadow: none; }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+      color: #042f2e;
+      box-shadow: 0 4px 16px rgba(52, 211, 153, 0.25);
     }
-    .btn-outline:hover { background: var(--black); color: var(--white); }
 
-    /* Analyse semantique */
+    /* Spinner & Analyse pas a pas */
+    .spinner {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--cyan);
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .analysis-header { display: flex; align-items: center; justify-content: space-between; }
+    .analysis-status { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--cyan); font-weight: 700; }
+    .analysis-steps { display: flex; flex-direction: column; gap: 6px; }
+    .an-step {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px; color: var(--muted); padding: 6px 9px;
+      border-radius: 8px; background: rgba(255, 255, 255, 0.02); border: 1px solid transparent;
+    }
+    .an-step.active { color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.07); }
+    .an-step.done { color: var(--emerald); border-color: rgba(52, 211, 153, 0.25); background: rgba(52, 211, 153, 0.06); }
+
     .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .analysis-item {
-      background: var(--offwhite);
+      background: rgba(6, 8, 13, 0.65);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--orange);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 8px 10px;
     }
-    .analysis-item .k { font-size: 10px; color: var(--gray); text-transform: uppercase; font-weight: 800; }
-    .analysis-item .v { font-size: 13px; font-weight: 800; color: var(--black); margin-top: 2px; }
+    .analysis-item .k { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .analysis-item .v { font-size: 12px; font-weight: 700; color: var(--cyan); margin-top: 2px; }
 
     /* Curseurs */
-    .slider-item { display: grid; grid-template-columns: 98px 1fr 44px; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
-    .slider-item span:last-child { text-align: right; color: var(--orange); font-weight: 900; font-variant-numeric: tabular-nums; }
-    .slider-item input[type="range"] { width: 100%; accent-color: var(--orange); cursor: pointer; }
-    .skin-swatch { width: 100%; height: 14px; border-radius: 999px; border: 1px solid var(--black); }
+    .slider-item { display: grid; grid-template-columns: 98px 1fr 44px; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+    .slider-item span:last-child { text-align: right; color: var(--cyan); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .slider-item input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .skin-swatch { width: 100%; height: 12px; border-radius: 999px; border: 1px solid var(--border); }
 
-    /* Progression */
+    /* Progression generation */
     .progress-wrap {
-      background: var(--offwhite);
-      border: 1.5px solid var(--black);
+      background: rgba(6, 8, 13, 0.8);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      height: 15px;
+      height: 14px;
       overflow: hidden;
     }
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--black), var(--orange));
+      background: var(--grad);
       transition: width 0.25s ease;
     }
-    .progress-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; }
-    .progress-pct { color: var(--orange); font-size: 20px; font-weight: 900; }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+    .progress-pct { color: var(--cyan); font-size: 18px; font-weight: 900; }
     .checklist { display: flex; flex-direction: column; gap: 8px; }
     .check-row {
       display: flex; align-items: center; gap: 10px; padding: 9px 11px;
-      border-radius: 9px; background: var(--offwhite); border: 1px solid var(--border);
-      font-size: 12px; font-weight: 700;
+      border-radius: 9px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; color: var(--muted);
     }
-    .check-row.done { border-color: var(--black); background: var(--black); color: var(--white); }
-    .check-row.in_progress { border-color: var(--orange); background: var(--orange-soft); color: var(--black); }
+    .check-row.done { border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.08); color: var(--text); }
+    .check-row.in_progress { border-color: var(--cyan); background: rgba(56, 189, 248, 0.08); color: var(--cyan); }
     .check-icon {
       width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-      font-size: 10px; font-weight: 900; background: var(--white); border: 1px solid var(--black); color: var(--black); flex-shrink: 0;
+      font-size: 10px; font-weight: 800; background: rgba(255, 255, 255, 0.06); color: var(--muted); flex-shrink: 0;
     }
-    .check-row.done .check-icon { background: var(--orange); border-color: var(--orange); color: var(--black); }
-    .check-row.in_progress .check-icon { background: var(--black); color: var(--orange); border-color: var(--black); }
+    .check-row.done .check-icon { background: var(--emerald); color: #042f2e; }
+    .check-row.in_progress .check-icon { background: var(--cyan); color: #06080d; }
 
     /* Viewport 3D / 4D */
     main {
       position: relative;
       display: flex;
       flex-direction: column;
-      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e4e4e7 75%, #d4d4d8 100%);
-      transition: background 0.3s ease;
+      background: radial-gradient(circle at 50% 40%, #1c2538 0%, #090d16 68%, #04060a 100%);
+      transition: background 0.35s ease;
     }
-    main.env-noir {
-      background: radial-gradient(circle at 50% 38%, #27272a 0%, #09090b 78%);
+    main.env-studio_sombre {
+      background: radial-gradient(circle at 50% 40%, #1c2538 0%, #090d16 68%, #04060a 100%);
+    }
+    main.env-cyber_neon {
+      background: radial-gradient(circle at 50% 35%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
     }
     main.env-savane {
-      background: linear-gradient(180deg, #ff9e44 0%, #ff6a00 42%, #1c1917 75%, #0c0a09 100%);
+      background: linear-gradient(180deg, #451a03 0%, #7c2d12 38%, #1c1917 74%, #09090b 100%);
     }
-    main.env-urbain {
-      background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 52%, #27272a 82%, #18181b 100%);
+    main.env-studio_clair {
+      background: radial-gradient(circle at 50% 42%, #e2e8f0 0%, #94a3b8 75%, #475569 100%);
     }
 
     model-viewer { width: 100%; height: 100%; }
@@ -267,44 +298,48 @@
       display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none;
     }
     .summary-pill {
-      background: rgba(255, 255, 255, 0.94);
-      border: 2px solid var(--black);
-      border-radius: 12px;
+      background: rgba(12, 16, 24, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 13px;
       padding: 11px 15px;
       pointer-events: auto;
       max-width: 440px;
     }
-    .summary-pill .title { font-size: 14px; font-weight: 900; color: var(--black); }
-    .summary-pill .meta { font-size: 12px; color: var(--gray); margin-top: 3px; font-weight: 600; }
+    .summary-pill .title { font-size: 14px; font-weight: 800; color: var(--text); }
+    .summary-pill .meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
     .stage-toolbar {
       display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: auto;
     }
     .toolbar-row {
-      display: flex; gap: 6px; align-items: center;
-      background: rgba(10, 10, 12, 0.92);
-      border: 1.5px solid var(--orange);
-      border-radius: 10px;
+      display: flex; gap: 5px; align-items: center;
+      background: rgba(12, 16, 24, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 11px;
       padding: 6px 8px;
     }
     .toolbar-label {
-      font-size: 10px; font-weight: 900; color: var(--orange); text-transform: uppercase; letter-spacing: 0.6px; padding: 0 4px;
+      font-size: 10px; font-weight: 800; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.6px; padding: 0 5px;
     }
     .stage-btn {
-      background: transparent; border: 1px solid transparent; color: var(--white);
+      background: transparent; border: 1px solid transparent; color: var(--muted);
       font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 7px; cursor: pointer;
+      transition: all 0.14s;
     }
-    .stage-btn:hover { border-color: var(--orange); color: var(--orange); }
-    .stage-btn.active { background: var(--orange); color: var(--black); font-weight: 900; }
+    .stage-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+    .stage-btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--cyan); color: var(--cyan); }
 
     .status-bar {
       position: absolute; bottom: 16px; left: 20px; right: 20px;
-      background: rgba(10, 10, 12, 0.94);
-      border: 2px solid var(--black);
-      border-radius: 12px;
+      background: rgba(12, 16, 24, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 13px;
       padding: 10px 16px;
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; color: var(--white); font-weight: 600;
+      font-size: 12px; color: var(--muted); font-weight: 600;
     }
     .download-group { display: flex; gap: 8px; }
   </style>
@@ -315,8 +350,8 @@
       <div class="brand-left">
         <div class="brand-mark">M4D</div>
         <div>
-          <h1>MBOA AVATAR 3D / 4D</h1>
-          <span>Studio Mboa Motion | Edition Noir Blanc Orange</span>
+          <h1>MBOA AVATAR STUDIO</h1>
+          <span>Generation 3D / 4D Dynamique | MPFB2 + Mixamo</span>
         </div>
       </div>
       <span class="badge-local">100% Local</span>
@@ -335,19 +370,27 @@
           <textarea id="desc-input">Petit garcon de 15 ans, peau foncee, crane rase, tenue casual et baskets</textarea>
           <div class="chips">
             <button class="chip" onclick="useSample('Petit garcon de 15 ans, peau foncee, crane rase, tenue casual et baskets')">Garcon 15 ans ras</button>
-            <button class="chip" onclick="useSample('Jeune femme camerounaise de 24 ans athletique en robe orange avec nattes')">Femme nattes</button>
+            <button class="chip" onclick="useSample('Jeune femme camerounaise de 24 ans athletique en robe rouge avec nattes')">Femme nattes</button>
             <button class="chip" onclick="useSample('Homme de 30 ans avec locks rasta et veste noire')">Homme locks</button>
-            <button class="chip" onclick="useSample('Patriarche de 60 ans crane rase grand boubou blanc')">Patriarche boubou</button>
-            <button class="chip" onclick="useSample('Sportif de 22 ans muscle cheveux ras en tenue de sport orange')">Sportif ras</button>
+            <button class="chip" onclick="useSample('Patriarche de 60 ans crane rase grand boubou bleu')">Patriarche boubou</button>
+            <button class="chip" onclick="useSample('Sportif de 22 ans muscle cheveux ras en tenue de sport verte')">Sportif ras</button>
           </div>
           <div class="row">
-            <button class="btn btn-outline" onclick="analyzeText()">Analyser le texte</button>
+            <button class="btn btn-ghost" id="btn-analyze" onclick="analyzeText(true)">Analyser le texte</button>
             <button class="btn" onclick="analyzeAndNext()">Suivant: Reglages</button>
           </div>
         </div>
 
         <div class="card">
-          <label>Analyse semantique detectee</label>
+          <div class="analysis-header">
+            <label style="margin:0;">Analyse semantique pas a pas</label>
+            <div class="analysis-status" id="analysis-status">Prete</div>
+          </div>
+          <div class="analysis-steps">
+            <div class="an-step" id="ans-0"><span>1. Extraction genre et tranche d'age</span></div>
+            <div class="an-step" id="ans-1"><span>2. Calibration carnation et morphologie</span></div>
+            <div class="an-step" id="ans-2"><span>3. Correspondance coiffure, tenue et accessoires</span></div>
+          </div>
           <div class="analysis-grid">
             <div class="analysis-item"><div class="k">Genre</div><div class="v" id="an-gender">Masculin</div></div>
             <div class="analysis-item"><div class="k">Age</div><div class="v" id="an-age">15 ans</div></div>
@@ -362,7 +405,7 @@
           <label for="preset-select">Ou charger un preset Studio Mboa</label>
           <div class="row-preset">
             <select id="preset-select"></select>
-            <button class="btn btn-outline" onclick="loadSelectedPreset()">Charger</button>
+            <button class="btn btn-ghost" onclick="loadSelectedPreset()">Charger</button>
           </div>
         </div>
       </section>
@@ -423,12 +466,12 @@
           </div>
           <div>
             <label for="outfit-color">Couleur principale du vetement</label>
-            <input type="color" id="outfit-color" value="#FF6A00" />
+            <input type="color" id="outfit-color" value="#2B4C7E" />
           </div>
         </div>
 
         <div class="row">
-          <button class="btn btn-outline" onclick="goStep(1)">Retour</button>
+          <button class="btn btn-ghost" onclick="goStep(1)">Retour</button>
           <button class="btn" onclick="startGeneration()">Generer Avatar 3D/4D</button>
         </div>
       </section>
@@ -452,28 +495,28 @@
         <div class="card">
           <label>Actions rapides</label>
           <div class="row">
-            <button class="btn btn-outline" onclick="goStep(1)">Nouvelle description</button>
-            <button class="btn btn-dark" onclick="startGeneration()">Regenerer</button>
+            <button class="btn btn-ghost" onclick="goStep(1)">Nouvelle description</button>
+            <button class="btn" onclick="startGeneration()">Regenerer</button>
           </div>
         </div>
       </section>
     </div>
   </aside>
 
-  <main id="viewport-stage" class="env-blanc">
+  <main id="viewport-stage" class="env-studio_sombre">
     <div class="overlay-top">
       <div class="summary-pill">
         <div class="title" id="viewer-title">Scene Interactive 3D / 4D</div>
-        <div class="meta" id="viewer-meta">Generez un personnage pour l'explorer en 3D/4D et changer d'environnement en direct.</div>
+        <div class="meta" id="viewer-meta">Decrivez un personnage a gauche puis lancez la generation pour l'explorer en 3D/4D.</div>
       </div>
 
       <div class="stage-toolbar">
         <div class="toolbar-row">
           <span class="toolbar-label">Environnement</span>
-          <button class="stage-btn active" id="env-btn-blanc" onclick="setEnvironment('blanc')">Studio Blanc</button>
-          <button class="stage-btn" id="env-btn-noir" onclick="setEnvironment('noir')">Studio Noir</button>
+          <button class="stage-btn active" id="env-btn-studio_sombre" onclick="setEnvironment('studio_sombre')">Studio Sombre</button>
+          <button class="stage-btn" id="env-btn-cyber_neon" onclick="setEnvironment('cyber_neon')">Cyber Studio</button>
           <button class="stage-btn" id="env-btn-savane" onclick="setEnvironment('savane')">Coucher Soleil</button>
-          <button class="stage-btn" id="env-btn-urbain" onclick="setEnvironment('urbain')">Urbain</button>
+          <button class="stage-btn" id="env-btn-studio_clair" onclick="setEnvironment('studio_clair')">Studio Clair</button>
         </div>
         <div class="toolbar-row">
           <span class="toolbar-label">4D / Camera</span>
@@ -496,17 +539,17 @@
       auto-rotate
       shadow-intensity="1.4"
       shadow-softness="0.8"
-      exposure="1.05"
+      exposure="1.15"
       camera-orbit="0deg 78deg 2.5m"
       camera-target="0m 0.9m 0m"
       alt="Scene 3D 4D Avatar Mboa Motion">
     </model-viewer>
 
     <div class="status-bar">
-      <span id="status-text">Pret. Studio Noir/Blanc/Orange 3D/4D actif.</span>
+      <span id="status-text">Pret. Mode sombre Studio 3D/4D actif.</span>
       <div class="download-group">
-        <button class="btn btn-outline" id="dl-glb" disabled>Telecharger .GLB</button>
-        <button class="btn" id="dl-fbx" disabled>Telecharger .FBX (Mixamo)</button>
+        <button class="btn btn-ghost" id="dl-glb" disabled>Telecharger .GLB</button>
+        <button class="btn btn-emerald" id="dl-fbx" disabled>Telecharger .FBX (Mixamo)</button>
       </div>
     </div>
   </main>
@@ -520,7 +563,9 @@
     let currentAccessories = [];
     let pollTimer = null;
 
-    function buildEnvDataUrl(topColor, midColor, botColor) {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function buildEnvDataUrl(topColor, midColor, botColor, spotColor) {
       const c = document.createElement("canvas");
       c.width = 256; c.height = 128;
       const ctx = c.getContext("2d");
@@ -530,28 +575,27 @@
       grad.addColorStop(1.0, botColor);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 256, 128);
-      // Orange key-light spot
-      const rad = ctx.createRadialGradient(180, 40, 4, 180, 40, 52);
-      rad.addColorStop(0, "rgba(255, 160, 80, 0.95)");
-      rad.addColorStop(1, "rgba(255, 106, 0, 0)");
+      const rad = ctx.createRadialGradient(180, 36, 4, 180, 36, 56);
+      rad.addColorStop(0, spotColor);
+      rad.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = rad;
       ctx.fillRect(0, 0, 256, 128);
       return c.toDataURL("image/png");
     }
 
     const ENV_PRESETS = {
-      blanc: { cls: "env-blanc", exp: "1.05", top: "#ffffff", mid: "#f4f4f5", bot: "#d4d4d8" },
-      noir: { cls: "env-noir", exp: "1.15", top: "#27272a", mid: "#141417", bot: "#050507" },
-      savane: { cls: "env-savane", exp: "1.20", top: "#ff9e44", mid: "#ff6a00", bot: "#1c1917" },
-      urbain: { cls: "env-urbain", exp: "1.10", top: "#ffffff", mid: "#e4e4e7", bot: "#27272a" },
+      studio_sombre: { cls: "env-studio_sombre", exp: "1.18", top: "#1e293b", mid: "#0f172a", bot: "#020617", spot: "rgba(56,189,248,0.85)" },
+      cyber_neon: { cls: "env-cyber_neon", exp: "1.22", top: "#312e81", mid: "#1e1b4b", bot: "#020617", spot: "rgba(129,140,248,0.9)" },
+      savane: { cls: "env-savane", exp: "1.20", top: "#f59e0b", mid: "#7c2d12", bot: "#1c1917", spot: "rgba(251,191,36,0.95)" },
+      studio_clair: { cls: "env-studio_clair", exp: "1.05", top: "#ffffff", mid: "#cbd5e1", bot: "#475569", spot: "rgba(255,255,255,0.95)" },
     };
 
     function setEnvironment(key) {
-      const cfg = ENV_PRESETS[key] || ENV_PRESETS.blanc;
+      const cfg = ENV_PRESETS[key] || ENV_PRESETS.studio_sombre;
       stage.className = cfg.cls;
       viewer.exposure = cfg.exp;
-      viewer.environmentImage = buildEnvDataUrl(cfg.top, cfg.mid, cfg.bot);
-      ["blanc", "noir", "savane", "urbain"].forEach((k) => {
+      viewer.environmentImage = buildEnvDataUrl(cfg.top, cfg.mid, cfg.bot, cfg.spot);
+      Object.keys(ENV_PRESETS).forEach((k) => {
         document.getElementById(`env-btn-${k}`).classList.toggle("active", k === key);
       });
     }
@@ -605,7 +649,26 @@
 
     function useSample(text) {
       document.getElementById("desc-input").value = text;
-      analyzeText();
+      analyzeText(true);
+    }
+
+    async function downloadFile(url, filename) {
+      statusText.textContent = `Telechargement de ${filename} en cours...`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        statusText.textContent = `Erreur de telechargement (${res.status}).`;
+        return;
+      }
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(blobUrl);
+      statusText.textContent = `Fichier ${filename} telecharge (${(blob.size / 1024).toFixed(0)} Ko).`;
     }
 
     const bindSlider = (id, labelId) => {
@@ -635,7 +698,7 @@
       document.getElementById("melanin-val").textContent = cfg.skin.melanin;
       document.getElementById("hair-select").value = cfg.hair.style;
       document.getElementById("outfit-select").value = cfg.outfit.style;
-      document.getElementById("outfit-color").value = cfg.outfit.primary_color_hex || "#FF6A00";
+      document.getElementById("outfit-color").value = cfg.outfit.primary_color_hex || "#2B4C7E";
       currentAccessories = cfg.outfit.accessories || [];
 
       const gMap = { feminine: "Feminin", masculine: "Masculin", neutral: "Neutre" };
@@ -699,8 +762,25 @@
       statusText.textContent = `Preset '${name}' charge.`;
     }
 
-    async function analyzeText() {
+    async function analyzeText(animate = true) {
       const desc = document.getElementById("desc-input").value;
+      const st = document.getElementById("analysis-status");
+      const btn = document.getElementById("btn-analyze");
+      btn.disabled = true;
+
+      if (animate) {
+        st.innerHTML = `<span class="spinner"></span><span>Analyse en cours...</span>`;
+        for (let i = 0; i < 3; i++) {
+          [0, 1, 2].forEach((k) => {
+            const el = document.getElementById(`ans-${k}`);
+            el.classList.remove("active", "done");
+            if (k < i) el.classList.add("done");
+            if (k === i) el.classList.add("active");
+          });
+          await sleep(260);
+        }
+      }
+
       const res = await fetch("/api/parse", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -708,13 +788,21 @@
       });
       const cfg = await res.json();
       applyConfigToForm(cfg);
+
+      [0, 1, 2].forEach((k) => {
+        const el = document.getElementById(`ans-${k}`);
+        el.classList.remove("active");
+        el.classList.add("done");
+      });
+      st.textContent = "Analyse terminee";
+      btn.disabled = false;
       document.getElementById("tab-1").classList.add("done");
       statusText.textContent = "Analyse semantique terminee.";
       return cfg;
     }
 
     async function analyzeAndNext() {
-      await analyzeText();
+      await analyzeText(true);
       goStep(2);
     }
 
@@ -735,7 +823,7 @@
           icon.textContent = "OK";
         } else if (s.state === "in_progress") {
           row.classList.add("in_progress");
-          icon.textContent = "...";
+          icon.innerHTML = `<span class="spinner" style="width:12px;height:12px;border-width:2px;border-top-color:#06080d;"></span>`;
         } else {
           icon.textContent = String(idx + 1);
         }
@@ -778,9 +866,9 @@
             `${cfg.age} ans | ${cfg.hair.style} | ${cfg.outfit.style} | 4D Pret (${job.elapsed_s}s)`;
           dlGlb.disabled = false;
           dlFbx.disabled = false;
-          dlGlb.onclick = () => window.open(job.glb_url, "_blank");
-          dlFbx.onclick = () => window.open(job.fbx_url, "_blank");
-          statusText.textContent = `Avatar 3D/4D '${cfg.name}' pret en ${job.elapsed_s}s.`;
+          dlGlb.onclick = () => downloadFile(job.glb_url, `${cfg.name}.glb`);
+          dlFbx.onclick = () => downloadFile(job.fbx_url, `${cfg.name}.fbx`);
+          statusText.textContent = `Avatar 3D/4D '${cfg.name}' pret en ${job.elapsed_s}s. Telechargement disponible.`;
         } else if (job.status === "error") {
           clearInterval(pollTimer);
           statusText.textContent = `Erreur: ${job.error}`;
@@ -789,9 +877,9 @@
     }
 
     (async () => {
-      setEnvironment("blanc");
+      setEnvironment("studio_sombre");
       await loadPresets();
-      await analyzeText();
+      await analyzeText(false);
     })();
   </script>
 </body>
