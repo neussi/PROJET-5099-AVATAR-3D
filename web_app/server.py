@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -26,12 +28,33 @@ JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
 
 
+# Emplacements d'installation standard de Blender selon le systeme.
+WINDOWS_BLENDER_DIR = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Blender Foundation"
+LINUX_USER_BLENDER = Path.home() / ".local" / "bin" / "blender"
+
+
+def _version_tuple(folder_name: str) -> tuple[int, ...]:
+    """Extrait la version d'un dossier ("Blender 4.10" -> (4, 10)) pour un tri numerique."""
+    return tuple(int(n) for n in re.findall(r"\d+", folder_name))
+
+
+def _find_windows_blender() -> str | None:
+    """Renvoie le blender.exe 4.x le plus recent du dossier d'installation Windows."""
+    candidates = list(WINDOWS_BLENDER_DIR.glob("Blender 4.*/blender.exe"))
+    if not candidates:
+        return None
+    return str(max(candidates, key=lambda exe: _version_tuple(exe.parent.name)))
+
+
 def _find_blender() -> str | None:
+    """Cherche Blender 4.x : BLENDER_PATH, puis PATH, puis emplacements standard."""
     for candidate in (
+        os.environ.get("BLENDER_PATH"),
         shutil.which("blender"),
-        str(Path.home() / ".local" / "bin" / "blender"),
+        _find_windows_blender(),
+        str(LINUX_USER_BLENDER),
     ):
-        if candidate and Path(candidate).exists():
+        if candidate and Path(candidate).is_file():
             return candidate
     return None
 
@@ -42,7 +65,10 @@ def _run_blender_generate(
 ) -> tuple[Path, Path]:
     blender = _find_blender()
     if not blender:
-        raise RuntimeError("Blender 4.x introuvable sur le poste.")
+        raise RuntimeError(
+            "Blender 4.x introuvable sur le poste. Installez Blender 4.2 LTS ou definissez "
+            "la variable d'environnement BLENDER_PATH vers l'executable blender."
+        )
 
     if progress_cb:
         progress_cb(35, 1)
