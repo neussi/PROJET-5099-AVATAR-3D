@@ -22,12 +22,11 @@ from bl_ext.user_default.mpfb.services.humanservice import HumanService  # type:
 from bl_ext.user_default.mpfb.services.targetservice import TargetService  # type: ignore
 from bl_ext.user_default.mpfb.services.locationservice import LocationService  # type: ignore
 from scripts.assets_builder import (
-    _create_boubou_material,
     _create_hair_material,
-    _create_wax_pagne_material,
     _simple_material,
     create_skin_material,
 )
+from scripts.outfits_builder import create_tailored_outfits
 
 
 TARGET_MAP = {
@@ -59,6 +58,15 @@ def _head_center(armature: bpy.types.Object) -> Vector:
     return Vector((0.0, 0.0, 1.62))
 
 
+def _bind_to_head_bone(obj: bpy.types.Object, armature: bpy.types.Object) -> None:
+    """Lie un objet (oeil ou coiffure) a l'os mixamorig:Head via Armature."""
+    vg = obj.vertex_groups.new(name="mixamorig:Head")
+    vg.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
+    mod = obj.modifiers.new(name="Armature", type="ARMATURE")
+    mod.object = armature
+    obj.parent = armature
+
+
 def _add_realistic_eyes(basemesh: bpy.types.Object, armature: bpy.types.Object) -> None:
     """Place des yeux realistes (sclere + iris brun fonce) dans les orbites MakeHuman."""
     sclera_mat = _simple_material("Mboa_Eye_Sclera", (0.94, 0.92, 0.90, 1.0), roughness=0.12)
@@ -84,9 +92,7 @@ def _add_realistic_eyes(basemesh: bpy.types.Object, armature: bpy.types.Object) 
         sclera.data.materials.append(sclera_mat)
         for p in sclera.data.polygons:
             p.use_smooth = True
-        sclera.parent = armature
-        sclera.parent_type = "BONE"
-        sclera.parent_bone = "mixamorig:Head"
+        _bind_to_head_bone(sclera, armature)
 
         iris_loc = center + Vector((0.0, -0.0085, 0.0))
         bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.0075, location=iris_loc)
@@ -95,9 +101,7 @@ def _add_realistic_eyes(basemesh: bpy.types.Object, armature: bpy.types.Object) 
         iris.data.materials.append(iris_mat)
         for p in iris.data.polygons:
             p.use_smooth = True
-        iris.parent = armature
-        iris.parent_type = "BONE"
-        iris.parent_bone = "mixamorig:Head"
+        _bind_to_head_bone(iris, armature)
 
 
 def _create_fitted_hairstyles(armature: bpy.types.Object) -> None:
@@ -119,6 +123,7 @@ def _create_fitted_hairstyles(armature: bpy.types.Object) -> None:
         obj.data.materials.append(hair_mat)
         for poly in obj.data.polygons:
             poly.use_smooth = True
+        _bind_to_head_bone(obj, armature)
         obj.hide_viewport = True
         obj.hide_render = True
 
@@ -155,6 +160,7 @@ def _create_fitted_hairstyles(armature: bpy.types.Object) -> None:
         bpy.ops.object.convert(target="MESH")
         obj = bpy.context.active_object
         obj.data.materials.append(hair_mat)
+        _bind_to_head_bone(obj, armature)
         obj.hide_viewport = True
         obj.hide_render = True
 
@@ -254,48 +260,7 @@ def main() -> None:
 
     _add_realistic_eyes(basemesh, armature)
     _create_fitted_hairstyles(armature)
-
-    # Tenues ajustees sur la vraie geometrie du corps (avec Shrinkwrap anti-clipping)
-    _create_shrinkwrapped_outfit(
-        "Outfit_Contemporary_Casual",
-        basemesh,
-        0.12,
-        1.38,
-        0.014,
-        _simple_material("Outfit_Casual_Mat", (0.14, 0.28, 0.48, 1.0)),
-    )
-    _create_shrinkwrapped_outfit(
-        "Outfit_Contemporary_Urban",
-        basemesh,
-        0.12,
-        1.39,
-        0.016,
-        _simple_material("Outfit_Urban_Mat", (0.12, 0.13, 0.17, 1.0)),
-    )
-    _create_shrinkwrapped_outfit(
-        "Outfit_Contemporary_Sport",
-        basemesh,
-        0.48,
-        1.37,
-        0.012,
-        _simple_material("Outfit_Sport_Mat", (0.10, 0.42, 0.30, 1.0)),
-    )
-    _create_shrinkwrapped_outfit(
-        "Outfit_Traditional_Boubou",
-        basemesh,
-        0.24,
-        1.40,
-        0.028,
-        _create_boubou_material(),
-    )
-    _create_shrinkwrapped_outfit(
-        "Outfit_Traditional_Pagne",
-        basemesh,
-        0.26,
-        1.38,
-        0.018,
-        _create_wax_pagne_material(),
-    )
+    create_tailored_outfits(basemesh, armature)
 
     out_path = ROOT / "assets" / "base" / "base_humanoid.blend"
     out_path.parent.mkdir(parents=True, exist_ok=True)

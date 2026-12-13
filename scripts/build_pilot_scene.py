@@ -81,7 +81,8 @@ def main() -> None:
 
     cam = bpy.data.objects.get("Studio_Cam")
     if cam is not None:
-        cam.location = (0.0, -5.2, 1.05)
+        cam.location = (0.0, -6.2, 1.08)
+        cam.rotation_euler = (1.5708, 0.0, 0.0)
 
     configure_viewport()
     scene = bpy.context.scene
