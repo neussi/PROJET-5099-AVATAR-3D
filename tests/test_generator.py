@@ -3,14 +3,19 @@
 from dataclasses import asdict
 from types import SimpleNamespace
 
+import pytest
+
 from core.generator import (
     FACE_TARGETS,
+    MPFB_NEUTRAL_HEIGHT,
+    _apply_height_scale,
+    _build_macro_details,
     apply_morphology,
     facial_target_weights,
     find_mpfb_module,
     remove_avatar_objects,
 )
-from core.schema import AvatarConfig, FacialTraitsConfig
+from core.schema import AvatarConfig, FacialTraitsConfig, MorphologyConfig
 
 
 class FakeObjects(list):
@@ -117,3 +122,27 @@ def test_apply_morphology_regle_les_targets_mpfb_du_visage():
     assert blocs["nose-scale-horiz-decr"].value == 0.6
     # L'ancien cote "incr" est remis a zero quand le curseur passe sous 0.5.
     assert blocs["nose-scale-horiz-incr"].value == 0.0
+
+
+@pytest.mark.parametrize("taille", [0.8, 1.0, 1.2])
+def test_macro_mpfb_adulte_garde_une_hauteur_neutre(taille):
+    # La taille est appliquee par l'echelle de l'armature, pas par le macro MPFB.
+    cfg = AvatarConfig(age=30, morphology=MorphologyConfig(height_scale=taille))
+    assert _build_macro_details(cfg)["height"] == MPFB_NEUTRAL_HEIGHT
+
+
+def test_macro_mpfb_bebe_garde_sa_hauteur_d_enfant():
+    assert _build_macro_details(AvatarConfig(age=2))["height"] == 0.10
+
+
+def test_apply_height_scale_met_l_armature_a_l_echelle():
+    corps, armature = SimpleNamespace(scale=None), SimpleNamespace(scale=None)
+    _apply_height_scale(corps, armature, 1.2)
+    assert armature.scale == (1.2, 1.2, 1.2)
+    assert corps.scale == (1.0, 1.0, 1.0)  # le corps suit l'armature, son parent
+
+
+def test_apply_height_scale_sans_armature_met_le_corps_a_l_echelle():
+    corps = SimpleNamespace(scale=None)
+    _apply_height_scale(corps, None, 0.9)
+    assert corps.scale == (0.9, 0.9, 0.9)
