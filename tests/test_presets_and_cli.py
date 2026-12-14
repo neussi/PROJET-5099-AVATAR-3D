@@ -15,6 +15,8 @@ from core.presets_manager import (
     apply_ui_overrides,
     config_from_ui,
     create_variant,
+    find_preset,
+    list_all_presets,
     list_presets,
     load_preset,
     save_preset,
@@ -166,3 +168,38 @@ def test_config_from_ui_sans_config_chargee_part_des_valeurs_par_defaut():
 def test_create_variant_respecte_les_limites_d_age_du_schema(age, delta, attendu):
     variante = create_variant(AvatarConfig(age=age), age_delta=delta)
     assert variante.age == attendu
+
+
+def _ecrire_presets(dossier: Path, *noms: str) -> None:
+    dossier.mkdir(parents=True, exist_ok=True)
+    for nom in noms:
+        save_preset(AvatarConfig(name=nom), presets_dir=dossier)
+
+
+def test_list_all_presets_ajoute_les_presets_perso(tmp_path: Path):
+    officiels, perso = tmp_path / "officiels", tmp_path / "perso"
+    _ecrire_presets(officiels, "alpha", "beta")
+    _ecrire_presets(perso, "gamma", "beta")
+
+    presets = list_all_presets(perso, presets_dir=officiels)
+
+    assert [p.stem for p in presets] == ["alpha", "beta", "gamma"]
+    # Meme nom : la version perso remplace l'officielle.
+    assert presets[1].parent == perso
+
+
+def test_list_all_presets_sans_dossier_perso(tmp_path: Path):
+    officiels = tmp_path / "officiels"
+    _ecrire_presets(officiels, "alpha")
+    assert [p.stem for p in list_all_presets(tmp_path / "absent", presets_dir=officiels)] == ["alpha"]
+
+
+def test_find_preset_cherche_d_abord_les_presets_perso(tmp_path: Path):
+    officiels, perso = tmp_path / "officiels", tmp_path / "perso"
+    _ecrire_presets(officiels, "alpha", "beta")
+    _ecrire_presets(perso, "beta")
+
+    assert find_preset("beta", perso, presets_dir=officiels).parent == perso
+    assert find_preset("alpha", perso, presets_dir=officiels).parent == officiels
+    with pytest.raises(FileNotFoundError):
+        find_preset("inconnu", perso, presets_dir=officiels)
