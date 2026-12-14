@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import math
-import bpy  # type: ignore
-import bmesh  # type: ignore
-from mathutils import Vector  # type: ignore
 
+import bmesh  # type: ignore
+import bpy  # type: ignore
+from mathutils import Vector  # type: ignore
 
 MIXAMO_BONES = [
     ("mixamorig:Hips", (0.0, 0.0, 0.92), (0.0, 0.0, 1.03), None),

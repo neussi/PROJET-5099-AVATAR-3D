@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import math
-import bpy  # type: ignore
+
 import bmesh  # type: ignore
+import bpy  # type: ignore
 from mathutils import Vector  # type: ignore
 
 from core.skin import ensure_skin_nodes

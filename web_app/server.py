@@ -157,9 +157,7 @@ def _execute_job(job_id: str, payload: dict) -> None:
             job["progress"] = pct
             job["status"] = status
             for idx, step in enumerate(job["steps"]):
-                if status == "done":
-                    step["state"] = "done"
-                elif idx < active_idx:
+                if status == "done" or idx < active_idx:
                     step["state"] = "done"
                 elif idx == active_idx:
                     step["state"] = "in_progress"
@@ -188,7 +186,9 @@ def _execute_job(job_id: str, payload: dict) -> None:
                 "elapsed_s": round(time.perf_counter() - t0, 2),
             },
         )
-    except Exception as exc:
+    # Volontairement large : ce code tourne dans un thread. Toute erreur non rattrapee
+    # tuerait le thread sans rien dire, et la page attendrait un job "running" pour toujours.
+    except Exception as exc:  # noqa: BLE001
         with JOBS_LOCK:
             JOBS[job_id]["status"] = "error"
             JOBS[job_id]["error"] = str(exc)
@@ -324,7 +324,9 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 })
             except (BrokenPipeError, ConnectionResetError):
                 pass
-            except Exception as exc:
+            # Volontairement large : quelle que soit l'erreur (Blender, schema, disque),
+            # le client doit recevoir une reponse JSON 500 plutot qu'une connexion coupee.
+            except Exception as exc:  # noqa: BLE001
                 self._send_json({"error": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
             return
 

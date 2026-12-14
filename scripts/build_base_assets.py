@@ -7,8 +7,8 @@ Usage :
 from __future__ import annotations
 
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -22,7 +22,6 @@ from scripts.assets_builder import (
     _create_boubou_material,
     _create_hair_material,
     _create_wax_pagne_material,
-    _simple_material,
     create_skin_material,
 )
 
