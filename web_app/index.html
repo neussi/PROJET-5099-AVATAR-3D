@@ -826,6 +826,10 @@
       const name = document.getElementById("preset-select").value;
       const res = await fetch(`/api/preset?name=${encodeURIComponent(name)}`);
       const cfg = await res.json();
+      if (!res.ok) {
+        statusText.textContent = `Erreur : ${cfg.error}`;
+        return;
+      }
       applyConfigToForm(cfg);
       document.getElementById("tab-1").classList.add("done");
       statusText.textContent = `Preset '${name}' charge.`;
@@ -859,6 +863,12 @@
         body: JSON.stringify({ description: desc, name: document.getElementById("avatar-name").value }),
       });
       const cfg = await res.json();
+      if (!res.ok) {
+        // Ex. nom vide : on affiche la raison et on rend le bouton a nouveau cliquable.
+        st.textContent = `Erreur : ${cfg.error}`;
+        btn.disabled = false;
+        return;
+      }
       applyConfigToForm(cfg);
 
       [0, 1, 2].forEach((k) => {
