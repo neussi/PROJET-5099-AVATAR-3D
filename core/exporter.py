@@ -24,11 +24,14 @@ AVATAR_OBJECT_NAMES = {
 AVATAR_OBJECT_PREFIXES = ("Hair_", "Outfit_", "Acc_")
 
 
+def is_avatar_name(name: str) -> bool:
+    """Vrai si un objet de ce nom fait partie de l'avatar (visible ou non)."""
+    return name in AVATAR_OBJECT_NAMES or name.startswith(AVATAR_OBJECT_PREFIXES)
+
+
 def is_avatar_object(name: str, hide_render: bool) -> bool:
     """Vrai si l'objet fait partie de l'avatar et est visible au rendu."""
-    if hide_render:
-        return False
-    return name in AVATAR_OBJECT_NAMES or name.startswith(AVATAR_OBJECT_PREFIXES)
+    return not hide_render and is_avatar_name(name)
 
 
 def select_avatar_objects() -> list:

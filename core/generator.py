@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from core.exporter import is_avatar_name
 from core.rigging import transfer_weights_to_outfit
 from core.schema import AvatarConfig, HairStyleId, OutfitStyleId
 from core.skin import ensure_skin_nodes
@@ -286,13 +287,23 @@ def _select_mpfb_assets(config: AvatarConfig) -> tuple[str | None, list[tuple[st
     return hair_rel, clothes
 
 
+def remove_avatar_objects(blender: Any) -> int:
+    """Supprime les objets de l'avatar precedent sans toucher au reste de la scene."""
+    old_objects = [obj for obj in blender.data.objects if is_avatar_name(obj.name)]
+    for obj in old_objects:
+        blender.data.objects.remove(obj, do_unlink=True)
+    return len(old_objects)
+
+
 def _build_dynamic_mpfb_avatar(blender: Any, config: AvatarConfig) -> Any:
     """Genere dynamiquement un humain 3D complet via MPFB2 (age, genre, morphologie, habits)."""
     import os
     from bl_ext.user_default.mpfb.services.humanservice import HumanService  # type: ignore
     from bl_ext.user_default.mpfb.services.locationservice import LocationService  # type: ignore
 
-    blender.ops.wm.read_factory_settings(use_empty=True)
+    # Ne pas reinitialiser Blender (read_factory_settings) : cela effacerait la scene de
+    # l'artiste et desactiverait les add-ons, dont Mboa et MPFB. On retire l'ancien avatar.
+    remove_avatar_objects(blender)
 
     macro = _build_macro_details(config)
     basemesh = HumanService.create_human(

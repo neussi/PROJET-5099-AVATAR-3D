@@ -152,6 +152,8 @@ def main() -> None:
             "Executez d'abord scripts/build_base_assets.py pour creer base_humanoid.blend."
         )
 
+    # Scene vide (sans le cube par defaut) ; les add-ons, dont MPFB, restent actifs.
+    bpy.ops.wm.read_homefile(use_empty=True)
     cfg = load_preset("personnage_a")
     build_avatar(cfg, base_blend_path=base_blend)
     armature = bpy.data.objects.get("Mboa_Armature_Mixamo")
