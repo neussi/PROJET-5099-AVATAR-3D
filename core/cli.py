@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import zipfile
 from pathlib import Path
 
@@ -72,14 +73,25 @@ def main() -> int:
     var_cmd.add_argument("preset", type=str)
     var_cmd.add_argument("--suffix", type=str, default="var")
     var_cmd.add_argument("--age-delta", type=int, default=0)
-    var_cmd.add_argument("--hair", type=str, default="")
-    var_cmd.add_argument("--outfit", type=str, default="")
+    # choices : argparse refuse toute autre valeur et affiche la liste des valeurs possibles.
+    var_cmd.add_argument("--hair", choices=[h.value for h in HairStyleId], default=None)
+    var_cmd.add_argument("--outfit", choices=[o.value for o in OutfitStyleId], default=None)
 
     pkg_cmd = sub.add_parser("package-addon", help="Cree le zip installable dans Blender 4.x")
     pkg_cmd.add_argument("--out", type=str, default="")
 
     args = parser.parse_args()
+    try:
+        return _run_command(args)
+    except (FileNotFoundError, ValueError) as exc:
+        # Erreur de l'utilisateur (preset absent, valeur refusee par le schema) :
+        # un message court sur la sortie d'erreur plutot qu'une trace Python.
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
 
+
+def _run_command(args: argparse.Namespace) -> int:
+    """Execute la sous-commande choisie et renvoie le code de sortie (0 = succes)."""
     if args.command == "parse":
         cfg = parse_description(args.description, name=args.name)
         if args.out:
