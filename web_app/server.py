@@ -97,6 +97,8 @@ def _run_blender_generate(
         "print('STEP:MORPH_OK', flush=True); "
         "from core.exporter import select_avatar_objects; "
         "select_avatar_objects(); "
+        "from core.skin import flat_skin_materials; "
+        "flat = flat_skin_materials(); flat.__enter__(); "
         f"bpy.ops.export_scene.gltf(filepath={str(out_glb)!r}, use_selection=True, export_format='GLB', export_apply=True); "
         "print('STEP:GLB_OK', flush=True); "
         f"bpy.ops.export_scene.fbx(filepath={str(out_fbx)!r}, use_selection=True, add_leaf_bones=False, bake_anim=False); "

@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from core.schema import AvatarConfig, ExportConfig
+from core.skin import flat_skin_materials
 
 try:
     import bpy  # type: ignore
@@ -71,25 +72,26 @@ def export_avatar(config: AvatarConfig, export_cfg: ExportConfig) -> list[Path]:
 
     generated_files: list[Path] = []
 
-    for fmt in export_cfg.formats:
-        target = build_export_path(config, export_cfg, fmt)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if fmt == "fbx":
-            bpy.ops.export_scene.fbx(
-                filepath=str(target),
-                use_selection=True,
-                add_leaf_bones=False,
-                bake_anim=False,
-            )
-        elif fmt == "obj":
-            bpy.ops.wm.obj_export(filepath=str(target), export_selected_objects=True)
-        elif fmt == "gltf":
-            bpy.ops.export_scene.gltf(
-                filepath=str(target),
-                use_selection=True,
-                export_format="GLB",
-                export_apply=True,
-            )
-        generated_files.append(target)
+    with flat_skin_materials():
+        for fmt in export_cfg.formats:
+            target = build_export_path(config, export_cfg, fmt)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if fmt == "fbx":
+                bpy.ops.export_scene.fbx(
+                    filepath=str(target),
+                    use_selection=True,
+                    add_leaf_bones=False,
+                    bake_anim=False,
+                )
+            elif fmt == "obj":
+                bpy.ops.wm.obj_export(filepath=str(target), export_selected_objects=True)
+            elif fmt == "gltf":
+                bpy.ops.export_scene.gltf(
+                    filepath=str(target),
+                    use_selection=True,
+                    export_format="GLB",
+                    export_apply=True,
+                )
+            generated_files.append(target)
 
     return generated_files
