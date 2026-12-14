@@ -81,8 +81,12 @@ def apply_morphology(body_obj: Any, config: AvatarConfig) -> None:
         if key_name in shape_keys.key_blocks:
             shape_keys.key_blocks[key_name].value = face_weights.get(target, 0.0)
 
-    scale = config.morphology.height_scale
     armature_obj = bpy.data.objects.get("Mboa_Armature_Mixamo") if bpy else None
+    _apply_height_scale(body_obj, armature_obj, config.morphology.height_scale)
+
+
+def _apply_height_scale(body_obj: Any, armature_obj: Any, scale: float) -> None:
+    """Applique la taille : echelle de l'armature (le corps, son enfant, suit) ou du corps seul."""
     if armature_obj is not None:
         armature_obj.scale = (scale, scale, scale)
         body_obj.scale = (1.0, 1.0, 1.0)
@@ -187,6 +191,10 @@ def _mpfb_age_value(age: int) -> float:
     return min(1.0, 0.586 + ((age - 45) / 45.0) * 0.414)
 
 
+# Macro "height" neutre de MPFB : 1,61 m (femme) / 1,73 m (homme), mesure sous Blender 4.2.
+MPFB_NEUTRAL_HEIGHT = 0.5
+
+
 def _build_macro_details(config: AvatarConfig) -> dict[str, Any]:
     """Construit le dictionnaire macrodetail MPFB2 a partir d'AvatarConfig."""
     if config.gender_presentation.value == "feminine":
@@ -206,6 +214,9 @@ def _build_macro_details(config: AvatarConfig) -> dict[str, Any]:
     else:
         race = {"african": 0.85, "caucasian": 0.10, "asian": 0.05}
 
+    # La taille (height_scale) n'est pas transmise a MPFB : elle est appliquee ensuite par
+    # l'echelle de l'armature, comme en mode de secours et dans l'apercu temps reel.
+    height_norm = MPFB_NEUTRAL_HEIGHT
     if config.age <= 2:
         height_norm = 0.10
         firmness = 0.70
@@ -213,13 +224,10 @@ def _build_macro_details(config: AvatarConfig) -> dict[str, Any]:
         height_norm = 0.22
         firmness = 0.68
     elif config.age >= 70:
-        height_norm = max(0.0, min(1.0, (config.morphology.height_scale - 0.80) / 0.35))
         firmness = 0.06
     elif config.age >= 50:
-        height_norm = max(0.0, min(1.0, (config.morphology.height_scale - 0.80) / 0.35))
         firmness = 0.18
     else:
-        height_norm = max(0.0, min(1.0, (config.morphology.height_scale - 0.80) / 0.35))
         firmness = 0.60 if config.age < 35 else 0.42
 
     return {
@@ -473,6 +481,8 @@ def _build_dynamic_mpfb_avatar(
     if armature is not None:
         _add_4d_animations(blender, armature)
 
+    # Taille en dernier, une fois cheveux et vetements rattaches a l'armature.
+    _apply_height_scale(basemesh, armature, config.morphology.height_scale)
     return basemesh
 
 
