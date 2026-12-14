@@ -65,15 +65,25 @@ def _export_url(path: Path) -> str:
     return "/" + path.relative_to(ROOT_DIR).as_posix()
 
 
-def _web_export_paths(cfg: AvatarConfig) -> tuple[Path, Path]:
-    """Chemins du GLB et du FBX de previsualisation, toujours dans exports/web_previz."""
-    stem = safe_file_stem(cfg.name)
+def _web_export_paths(cfg: AvatarConfig, run_id: str) -> tuple[Path, Path]:
+    """Chemins du GLB et du FBX de previsualisation, toujours dans exports/web_previz.
+
+    run_id (identifiant unique de la generation) est ajoute au nom : deux generations
+    simultanees du meme avatar n'ecrivent donc jamais dans le meme fichier.
+    """
+    stem = f"{safe_file_stem(cfg.name)}_{run_id}"
     out_dir = EXPORTS_DIR / "web_previz"
     return out_dir / f"{stem}.glb", out_dir / f"{stem}.fbx"
 
 
+def _new_run_id() -> str:
+    """Identifiant court et unique d'une generation (12 caracteres hexadecimaux)."""
+    return uuid.uuid4().hex[:12]
+
+
 def _run_blender_generate(
     cfg: AvatarConfig,
+    run_id: str,
     progress_cb=None,
 ) -> tuple[Path, Path]:
     blender = _find_blender()
@@ -90,7 +100,7 @@ def _run_blender_generate(
         tmp.write(json.dumps(cfg.to_dict()))
         cfg_path = Path(tmp.name)
 
-    out_glb, out_fbx = _web_export_paths(cfg)
+    out_glb, out_fbx = _web_export_paths(cfg, run_id)
     out_glb.parent.mkdir(parents=True, exist_ok=True)
 
     py_snippet = (
@@ -166,7 +176,7 @@ def _execute_job(job_id: str, payload: dict) -> None:
             cfg = AvatarConfig.from_dict(payload)
         _update(30, 1, extra={"config": cfg.to_dict()})
 
-        out_glb, out_fbx = _run_blender_generate(cfg, progress_cb=_update)
+        out_glb, out_fbx = _run_blender_generate(cfg, job_id, progress_cb=_update)
 
         _update(
             100,
@@ -282,7 +292,7 @@ class StudioHandler(SimpleHTTPRequestHandler):
             return
 
         if self.path == "/api/jobs":
-            job_id = uuid.uuid4().hex[:12]
+            job_id = _new_run_id()
             with JOBS_LOCK:
                 JOBS[job_id] = {
                     "id": job_id,
@@ -306,7 +316,7 @@ class StudioHandler(SimpleHTTPRequestHandler):
             t0 = time.perf_counter()
             try:
                 cfg = AvatarConfig.from_dict(body)
-                out_glb, out_fbx = _run_blender_generate(cfg)
+                out_glb, out_fbx = _run_blender_generate(cfg, _new_run_id())
                 self._send_json({
                     "glb_url": _export_url(out_glb),
                     "fbx_url": _export_url(out_fbx),

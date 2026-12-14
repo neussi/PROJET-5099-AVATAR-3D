@@ -63,10 +63,19 @@ def test_url_export_utilise_des_slashs():
 
 @pytest.mark.parametrize("nom", ["Kofi: le chef", "../../hors_exports", "a/b\\c"])
 def test_fichiers_web_restent_dans_le_dossier_de_previsualisation(nom):
-    glb, fbx = server._web_export_paths(AvatarConfig(name=nom))
+    glb, fbx = server._web_export_paths(AvatarConfig(name=nom), "abc123")
     dossier = server.EXPORTS_DIR / "web_previz"
     assert glb.parent == dossier and fbx.parent == dossier
     assert ":" not in glb.name and glb.suffix == ".glb" and fbx.suffix == ".fbx"
+
+
+def test_deux_jobs_du_meme_nom_ont_des_fichiers_distincts():
+    """Deux generations simultanees de 'Avatar_1' ne doivent pas s'ecraser."""
+    cfg = AvatarConfig(name="Avatar_1")
+    glb_a, fbx_a = server._web_export_paths(cfg, "job_a")
+    glb_b, fbx_b = server._web_export_paths(cfg, "job_b")
+    assert glb_a != glb_b and fbx_a != fbx_b
+    assert glb_a.name.startswith("Avatar_1")
 
 
 @pytest.fixture
