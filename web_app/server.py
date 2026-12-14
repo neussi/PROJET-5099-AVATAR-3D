@@ -14,7 +14,7 @@ import uuid
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from core.exporter import safe_file_stem
 from core.nlp_parser import parse_description
@@ -23,7 +23,16 @@ from core.schema import AvatarConfig
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = Path(__file__).resolve().parent
+STATIC_DIR = WEB_DIR / "static"
 EXPORTS_DIR = ROOT_DIR / "exports"
+
+STATIC_CONTENT_TYPES = {
+    ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".svg": "image/svg+xml; charset=utf-8",
+    ".png": "image/png",
+    ".woff2": "font/woff2",
+}
 
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
@@ -242,6 +251,20 @@ class StudioHandler(SimpleHTTPRequestHandler):
                 return
             self._send_json(job)
             return
+
+        if parsed.path.startswith("/static/"):
+            rel = unquote(parsed.path.removeprefix("/static/")).lstrip("/")
+            static_root = STATIC_DIR.resolve()
+            target = (static_root / rel).resolve()
+            if static_root in target.parents and target.is_file():
+                data = target.read_bytes()
+                ctype = STATIC_CONTENT_TYPES.get(target.suffix.lower(), "application/octet-stream")
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
 
         if parsed.path.startswith("/vendor/"):
             rel = parsed.path.lstrip("/")
