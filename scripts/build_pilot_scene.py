@@ -6,8 +6,8 @@ Usage :
 
 from __future__ import annotations
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -15,9 +15,12 @@ if str(ROOT) not in sys.path:
 
 import bpy  # type: ignore
 
-from core.generator import build_avatar
 from core.presets_manager import load_preset
-from scripts.build_demo_scene import add_idle_wave_animation, configure_viewport, setup_studio_environment
+from scripts.build_demo_scene import (
+    add_idle_wave_animation,
+    configure_viewport,
+    setup_studio_environment,
+)
 
 
 def main() -> None:

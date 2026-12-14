@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import bpy  # type: ignore
 import bmesh  # type: ignore
+import bpy  # type: ignore
 from mathutils import Vector  # type: ignore
 
 from core.rigging import transfer_weights_to_outfit
