@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import importlib
+import re
+import sys
+from collections.abc import Container, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -287,6 +291,33 @@ def _select_mpfb_assets(config: AvatarConfig) -> tuple[str | None, list[tuple[st
     return hair_rel, clothes
 
 
+# MPFB est une extension Blender : son module s'appelle bl_ext.<depot>.mpfb, ou le depot
+# depend de l'installation (blender_org via "Get Extensions", user_default via un zip...).
+MPFB_MODULE_PATTERN = re.compile(r"^bl_ext\.[^.]+\.mpfb$")
+
+
+def find_mpfb_module(addon_names: Iterable[str], loaded_modules: Container[str]) -> str | None:
+    """Retourne le module de MPFB actif, quel que soit son depot.
+
+    Les preferences de Blender peuvent garder le nom d'un add-on desinstalle : on ne retient
+    que le module reellement charge (present dans `loaded_modules`, en pratique sys.modules).
+    """
+    for name in addon_names:
+        if MPFB_MODULE_PATTERN.match(name) and name in loaded_modules:
+            return name
+    return None
+
+
+def _load_mpfb_services(blender: Any) -> tuple[Any, Any] | None:
+    """Charge HumanService et LocationService de MPFB, ou None si MPFB n'est pas active."""
+    module = find_mpfb_module(blender.context.preferences.addons.keys(), sys.modules)
+    if module is None:
+        return None
+    human_service = importlib.import_module(f"{module}.services.humanservice").HumanService
+    location_service = importlib.import_module(f"{module}.services.locationservice").LocationService
+    return human_service, location_service
+
+
 def remove_avatar_objects(blender: Any) -> int:
     """Supprime les objets de l'avatar precedent sans toucher au reste de la scene."""
     old_objects = [obj for obj in blender.data.objects if is_avatar_name(obj.name)]
@@ -295,11 +326,11 @@ def remove_avatar_objects(blender: Any) -> int:
     return len(old_objects)
 
 
-def _build_dynamic_mpfb_avatar(blender: Any, config: AvatarConfig) -> Any:
+def _build_dynamic_mpfb_avatar(
+    blender: Any, config: AvatarConfig, HumanService: Any, LocationService: Any
+) -> Any:
     """Genere dynamiquement un humain 3D complet via MPFB2 (age, genre, morphologie, habits)."""
     import os
-    from bl_ext.user_default.mpfb.services.humanservice import HumanService  # type: ignore
-    from bl_ext.user_default.mpfb.services.locationservice import LocationService  # type: ignore
 
     # Ne pas reinitialiser Blender (read_factory_settings) : cela effacerait la scene de
     # l'artiste et desactiverait les add-ons, dont Mboa et MPFB. On retire l'ancien avatar.
@@ -329,7 +360,6 @@ def _build_dynamic_mpfb_avatar(blender: Any, config: AvatarConfig) -> Any:
 
     data_roots = [
         LocationService.get_user_data(),
-        os.path.join(os.path.expanduser("~"), ".config", "blender", "4.2", "extensions", ".user", "user_default", "mpfb", "data"),
         LocationService.get_mpfb_data(),
     ]
 
@@ -453,11 +483,9 @@ def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None
     """Construit ou met a jour l'avatar complet dans la scene Blender active."""
     blender = _require_blender()
 
-    try:
-        from bl_ext.user_default.mpfb.services.humanservice import HumanService  # type: ignore  # noqa: F401
-        return _build_dynamic_mpfb_avatar(blender, config)
-    except ImportError:
-        pass
+    mpfb_services = _load_mpfb_services(blender)
+    if mpfb_services is not None:
+        return _build_dynamic_mpfb_avatar(blender, config, *mpfb_services)
 
     if base_blend_path is not None:
         blend_file = Path(base_blend_path)
