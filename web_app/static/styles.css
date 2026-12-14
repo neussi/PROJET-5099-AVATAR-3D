@@ -1,0 +1,1484 @@
+/* ==========================================================================
+   Mboa Avatar Studio 3D : feuille de styles sur mesure
+   Direction : Atelier de Look-Development (Studio Mboa Motion, Yaoundé)
+   100 % local, sans dépendance externe ni police distante.
+   ========================================================================== */
+
+:root {
+  /* Surfaces neutres calibrées pour la justesse colorimétrique des carnations */
+  --surface-canvas: #17181b;
+  --surface-bench: #1f2126;
+  --surface-well: #272a30;
+  --surface-hover: #30343c;
+
+  /* Filets et bordures */
+  --line-subtle: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --line-focus: #dfa844;
+
+  /* Encres */
+  --ink-primary: #eceef2;
+  --ink-secondary: #c5cbd6;
+  --ink-muted: #989fac;
+
+  /* Accent signature : Or Brodé (écho au fil #D9A441 de OutfitConfig) */
+  --accent-gold: #dfa844;
+  --accent-gold-strong: #ebb95b;
+  --accent-gold-soft: rgba(223, 168, 68, 0.15);
+  --accent-ink: #171510;
+
+  /* Sémantique */
+  --status-ok: #3fa87b;
+  --status-ok-soft: rgba(63, 168, 123, 0.15);
+  --status-err: #e05a52;
+  --status-err-soft: rgba(224, 90, 82, 0.14);
+
+  /* Typographie 100 % locale */
+  --font-display: "Bahnschrift", "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* Échelle de rayons et dimensions */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --rail-width: 396px;
+
+  /* Surfaces HUD de la scène 3D (mode sombre par défaut) */
+  --hud-bg: rgba(25, 27, 32, 0.88);
+  --hud-border: rgba(255, 255, 255, 0.12);
+  --hud-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  --hud-ink: #eceef2;
+  --hud-muted: #a4acb9;
+  --hud-hover: rgba(255, 255, 255, 0.08);
+  --hud-active-bg: rgba(223, 168, 68, 0.18);
+  --hud-active-ink: #f0c26b;
+  --hud-active-border: rgba(223, 168, 68, 0.52);
+  --hud-divider: rgba(255, 255, 255, 0.11);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Focus clavier accessible sur tous les contrôles interactifs */
+:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* ==========================================================================
+   Structure principale : Établi d'inspection + Scène 3D plein cadre
+   ========================================================================== */
+
+.studio-shell {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+}
+
+.workbench {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--surface-bench);
+  border-right: 1px solid var(--line-subtle);
+  z-index: 4;
+}
+
+/* Filet d'en-tête discret en Or Brodé */
+.workbench::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-gold) 0%, rgba(223, 168, 68, 0.25) 55%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   En-tête d'atelier et navigation séquentielle (1 / 2 / 3)
+   ========================================================================== */
+
+.brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px 14px;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.brand-identity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brand-emblem {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-well);
+  border: 1px solid rgba(223, 168, 68, 0.35);
+  display: grid;
+  place-items: center;
+}
+
+.brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink-primary);
+  line-height: 1.15;
+}
+
+.brand-subtitle {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--line-subtle);
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.step-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 8px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.step-tab:hover {
+  color: var(--ink-primary);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.step-tab[aria-selected="true"] {
+  color: var(--ink-primary);
+  border-bottom-color: var(--accent-gold);
+}
+
+.step-num {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--surface-well);
+  color: var(--ink-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.step-tab[aria-selected="true"] .step-num {
+  background: var(--accent-gold);
+  color: var(--accent-ink);
+}
+
+.step-tab.is-done .step-num {
+  background: var(--status-ok-soft);
+  color: var(--status-ok);
+}
+
+.step-tab.is-done[aria-selected="true"] .step-num {
+  background: var(--accent-gold);
+  color: var(--accent-ink);
+}
+
+/* ==========================================================================
+   Corps scrollable de l'inspecteur (sections continues séparées par filets)
+   ========================================================================== */
+
+.workbench-scroll {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3f4a transparent;
+}
+
+.workbench-scroll::-webkit-scrollbar {
+  width: 7px;
+}
+
+.workbench-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.workbench-scroll::-webkit-scrollbar-thumb {
+  background: #3a3f4a;
+  border-radius: 999px;
+}
+
+.step-panel {
+  display: none;
+}
+
+.step-panel.is-active {
+  display: block;
+}
+
+.inspector-section {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.inspector-section:last-child {
+  border-bottom: none;
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  letter-spacing: 0.01em;
+}
+
+.section-hint {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+/* Sélecteur segmenté (Description libre / Presets studio) */
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface-canvas);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-md);
+}
+
+.mode-btn {
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.mode-btn:hover {
+  color: var(--ink-primary);
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--surface-well);
+  color: var(--ink-primary);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* Champs et formulaires */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.text-input,
+.select-input,
+.prompt-input {
+  width: 100%;
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: 9px 11px;
+  font-size: 13px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.text-input:hover,
+.select-input:hover,
+.prompt-input:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.text-input:focus,
+.select-input:focus,
+.prompt-input:focus {
+  outline: none;
+  border-color: var(--accent-gold);
+}
+
+.prompt-input {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.select-input {
+  cursor: pointer;
+}
+
+/* Exemples rapides de descriptions */
+.sample-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.sample-pill {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-subtle);
+  background: var(--surface-well);
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.sample-pill:hover {
+  border-color: rgba(223, 168, 68, 0.55);
+  color: var(--ink-primary);
+  background: var(--surface-hover);
+}
+
+.inline-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Fiche d'aperçu d'un preset avant chargement */
+.preset-preview {
+  padding: 12px 13px;
+  border-radius: var(--radius-md);
+  background: var(--surface-well);
+  border: 1px solid var(--line-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preset-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preset-preview-name {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.preset-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.preset-preview-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   Résultat de l'analyse sémantique locale
+   ========================================================================== */
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.status-pill.is-running {
+  color: var(--accent-gold);
+}
+
+.status-pill.is-done {
+  color: var(--status-ok);
+}
+
+.status-pill.is-error {
+  color: var(--status-err);
+}
+
+.analysis-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.spec-cell {
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  background: var(--surface-well);
+  border: 1px solid var(--line-subtle);
+}
+
+.spec-key {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.spec-val {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.spec-val .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+/* ==========================================================================
+   Élément signature : Calibrateur Continu de Carnation (core/skin.py)
+   ========================================================================== */
+
+.skin-calibrator {
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-well);
+  border: 1px solid var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.skin-readout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skin-orb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: #6c4330;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 6px rgba(255, 255, 255, 0.16), inset 0 -6px 10px rgba(0, 0, 0, 0.28);
+  transition: background-color 0.1s linear;
+}
+
+.skin-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.skin-tone-name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.skin-tone-metrics {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.skin-spectrum-wrap {
+  position: relative;
+  padding: 5px 0;
+}
+
+.skin-spectrum {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.skin-marker {
+  position: absolute;
+  top: 50%;
+  left: 78%;
+  width: 14px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border-radius: 4px;
+  border: 2px solid var(--ink-primary);
+  background: transparent;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Curseurs de précision d'atelier
+   ========================================================================== */
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider-label {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.slider-value {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.studio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: #393d47;
+  cursor: pointer;
+}
+
+.studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  border: 2px solid var(--surface-bench);
+  box-shadow: 0 0 0 1px rgba(223, 168, 68, 0.55);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.studio-range:hover::-webkit-slider-thumb {
+  background: var(--accent-gold-strong);
+  transform: scale(1.1);
+}
+
+.studio-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  border: 2px solid var(--surface-bench);
+  box-shadow: 0 0 0 1px rgba(223, 168, 68, 0.55);
+}
+
+.range-poles {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -4px;
+  padding-left: 118px;
+  padding-right: 66px;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+/* Tiroir repliable pour les 7 traits du visage */
+.inspector-drawer {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-subtle);
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.inspector-drawer summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  user-select: none;
+}
+
+.inspector-drawer summary::-webkit-details-marker {
+  display: none;
+}
+
+.inspector-drawer summary:hover {
+  color: var(--ink-primary);
+}
+
+.drawer-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-muted);
+  transition: transform 0.18s ease;
+}
+
+.inspector-drawer[open] .drawer-chevron {
+  transform: rotate(180deg);
+}
+
+.drawer-body {
+  padding: 4px 12px 13px;
+  border-top: 1px solid var(--line-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* Sélecteurs de couleurs (cheveux et textiles) */
+.color-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: var(--surface-canvas);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+.color-input {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.color-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-input::-webkit-color-swatch {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+}
+
+.color-hex {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.palette-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.palette-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.palette-swatch:hover {
+  transform: scale(1.1);
+  border-color: var(--ink-primary);
+}
+
+.palette-swatch.is-selected {
+  box-shadow: 0 0 0 2px var(--surface-bench), 0 0 0 3.5px var(--accent-gold);
+}
+
+/* ==========================================================================
+   Étape 3 : Progression du pipeline Blender et erreurs exploitables
+   ========================================================================== */
+
+.pipeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pipeline-status {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.pipeline-pct {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-canvas);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent-gold);
+  border-radius: 999px;
+  transition: width 0.24s ease;
+}
+
+.progress-fill.is-done {
+  background: var(--status-ok);
+}
+
+.progress-fill.is-error {
+  background: var(--status-err);
+}
+
+.pipeline-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pipeline-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.14);
+  border: 1px solid var(--line-subtle);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.pipeline-step.is-running {
+  border-color: rgba(223, 168, 68, 0.45);
+  background: var(--accent-gold-soft);
+  color: var(--ink-primary);
+}
+
+.pipeline-step.is-done {
+  border-color: rgba(63, 168, 123, 0.35);
+  background: var(--status-ok-soft);
+  color: var(--ink-primary);
+}
+
+.pipeline-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--surface-well);
+  color: var(--ink-muted);
+}
+
+.pipeline-step.is-running .pipeline-badge {
+  background: var(--accent-gold);
+  color: var(--accent-ink);
+}
+
+.pipeline-step.is-done .pipeline-badge {
+  background: var(--status-ok);
+  color: #0b2419;
+}
+
+.error-banner {
+  display: none;
+  padding: 12px 13px;
+  border-radius: var(--radius-md);
+  background: var(--status-err-soft);
+  border: 1px solid rgba(224, 90, 82, 0.45);
+  color: #ffd5d2;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.error-banner.is-visible {
+  display: block;
+}
+
+.error-banner strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #ffffff;
+}
+
+.export-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.export-meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Pied d'action fixe de l'inspecteur et boutons
+   ========================================================================== */
+
+.workbench-footer {
+  padding: 14px 22px 16px;
+  border-top: 1px solid var(--line-subtle);
+  background: var(--surface-bench);
+}
+
+.footer-group {
+  display: none;
+  gap: 10px;
+}
+
+.footer-group.is-active {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.footer-group.is-single.is-active {
+  grid-template-columns: 1fr;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent-gold);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-gold-strong);
+}
+
+.btn-secondary {
+  background: var(--surface-well);
+  color: var(--ink-primary);
+  border-color: var(--line-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.btn-export {
+  background: var(--status-ok);
+  color: #092117;
+}
+
+.btn-export:hover:not(:disabled) {
+  background: #4bb989;
+}
+
+.btn-compact {
+  padding: 7px 11px;
+  font-size: 12px;
+}
+
+.spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-top-color: currentColor;
+  animation: spin 0.72s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   Scène 3D / 4D plein cadre et HUD adaptatif clair/sombre
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: radial-gradient(circle at 50% 42%, #2b2f38 0%, #191b20 68%, #121317 100%);
+  overflow: hidden;
+  transition: background 0.3s ease;
+}
+
+/* Adaptation automatique du HUD lorsque le Cyclorama clair est sélectionné */
+.stage[data-stage-tone="light"] {
+  background: radial-gradient(circle at 50% 44%, #f8f9fb 0%, #e7eaef 72%, #d4d9e2 100%);
+  --hud-bg: rgba(250, 251, 253, 0.9);
+  --hud-border: rgba(23, 24, 27, 0.13);
+  --hud-shadow: 0 8px 24px rgba(17, 21, 30, 0.08);
+  --hud-ink: #1a1c21;
+  --hud-muted: #525866;
+  --hud-hover: rgba(23, 24, 27, 0.06);
+  --hud-active-bg: rgba(223, 168, 68, 0.24);
+  --hud-active-ink: #7a5108;
+  --hud-active-border: rgba(164, 110, 16, 0.55);
+  --hud-divider: rgba(23, 24, 27, 0.12);
+}
+
+.stage[data-stage-tone="light"] .stage-empty-card .btn-secondary {
+  background: rgba(23, 24, 27, 0.05);
+  color: #1a1c21;
+  border-color: rgba(23, 24, 27, 0.18);
+}
+
+.stage[data-stage-tone="light"] .stage-empty-card .btn-secondary:hover {
+  background: rgba(23, 24, 27, 0.1);
+  border-color: rgba(23, 24, 27, 0.3);
+}
+
+model-viewer {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: relative;
+  z-index: 1;
+  --poster-color: transparent;
+}
+
+/* En-tête flottant de la scène */
+.stage-header {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.character-plate {
+  pointer-events: auto;
+  max-width: 460px;
+  padding: 11px 15px;
+  border-radius: var(--radius-lg);
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  box-shadow: var(--hud-shadow);
+  color: var(--hud-ink);
+  backdrop-filter: blur(12px);
+}
+
+.plate-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.plate-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.plate-summary {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--hud-muted);
+}
+
+.stage-top-right {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.local-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: var(--radius-md);
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  color: var(--hud-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  backdrop-filter: blur(12px);
+}
+
+.local-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status-ok);
+}
+
+.stage-downloads {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage.has-model .stage-downloads {
+  display: inline-flex;
+}
+
+.hud-download-btn {
+  padding: 7px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--hud-border);
+  background: var(--hud-bg);
+  color: var(--hud-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.hud-download-btn:hover {
+  border-color: var(--accent-gold);
+}
+
+.hud-download-btn.is-fbx {
+  background: var(--status-ok);
+  border-color: transparent;
+  color: #092117;
+}
+
+.hud-download-btn.is-fbx:hover {
+  background: #4bb989;
+}
+
+/* État vide architectural du plateau 3D */
+.stage-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 84px 28px 110px;
+  text-align: center;
+  z-index: 6;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.stage.has-model .stage-empty {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.stage-empty-card {
+  pointer-events: auto;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 26px;
+  border-radius: var(--radius-lg);
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  box-shadow: var(--hud-shadow);
+  color: var(--hud-ink);
+  backdrop-filter: blur(10px);
+}
+
+.turntable-svg {
+  width: 148px;
+  height: 92px;
+  color: var(--hud-muted);
+}
+
+.stage-empty-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.stage-empty-copy {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--hud-muted);
+}
+
+.stage-empty-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Dock unifié en bas de scène */
+.stage-bottom {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.stage-dock {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  box-shadow: var(--hud-shadow);
+  backdrop-filter: blur(14px);
+  max-width: 100%;
+}
+
+.dock-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dock-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--hud-divider);
+}
+
+.dock-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hud-muted);
+  padding: 0 5px;
+}
+
+.dock-btn {
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--hud-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.dock-btn:hover {
+  background: var(--hud-hover);
+  color: var(--hud-ink);
+}
+
+.dock-btn.is-active {
+  background: var(--hud-active-bg);
+  border-color: var(--hud-active-border);
+  color: var(--hud-active-ink);
+}
+
+.stage-status {
+  pointer-events: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  color: var(--hud-muted);
+  font-size: 11.5px;
+  backdrop-filter: blur(10px);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Responsive : Tablette et Mobile (< 1024px)
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+  html,
+  body {
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .studio-shell {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    overflow: visible;
+    max-width: 100%;
+  }
+
+  .stage {
+    order: -1;
+    height: auto;
+    min-height: 460px;
+    padding: 12px;
+    gap: 12px;
+    justify-content: space-between;
+  }
+
+  .stage model-viewer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .stage-header,
+  .stage-empty,
+  .stage-bottom {
+    position: relative;
+    inset: auto;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    padding: 0;
+  }
+
+  .stage-empty {
+    padding: 4px 0;
+  }
+
+  .stage.has-model .stage-empty {
+    display: none;
+  }
+
+  .workbench {
+    height: auto;
+    min-width: 0;
+    border-right: none;
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .workbench-scroll {
+    overflow: visible;
+  }
+
+  .workbench-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+  }
+}
+
+@media (max-width: 600px) {
+  .brand-bar,
+  .inspector-section,
+  .workbench-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .field-grid,
+  .analysis-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .slider-row {
+    grid-template-columns: 96px minmax(0, 1fr) 52px;
+  }
+
+  .range-poles {
+    padding-left: 106px;
+    padding-right: 62px;
+  }
+
+  .stage-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .character-plate {
+    max-width: none;
+  }
+
+  .stage-top-right {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .stage-empty-card {
+    padding: 16px 18px;
+    max-width: 100%;
+    gap: 8px;
+  }
+
+  .turntable-svg {
+    width: 108px;
+    height: 68px;
+  }
+
+  .stage-dock {
+    padding: 6px 8px;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .dock-group {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .dock-divider {
+    display: none;
+  }
+
+  .stage-status {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* Respect de la préférence utilisateur de mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

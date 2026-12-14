@@ -117,3 +117,44 @@ def test_preset_hors_liste_renvoie_404(serveur, nom):
 def test_parse_requete_invalide_renvoie_400(serveur, corps_envoye):
     code, corps = _requete(f"{serveur}/api/parse", data=corps_envoye)
     assert code == 400 and corps["error"]
+
+
+def test_fichiers_statiques_servis_avec_bon_type_mime(serveur, monkeypatch, tmp_path: Path):
+    """La route /static/ sert CSS et JS locaux avec le Content-Type adapte."""
+    static_dir = tmp_path / "static"
+    static_dir.mkdir()
+    (static_dir / "styles.css").write_text("body { color: #fff; }", encoding="utf-8")
+    (static_dir / "app.js").write_text("console.log('ok');", encoding="utf-8")
+    monkeypatch.setattr(server, "WEB_DIR", tmp_path)
+    monkeypatch.setattr(server, "STATIC_DIR", static_dir)
+
+    with urllib.request.urlopen(f"{serveur}/static/styles.css", timeout=10) as res:
+        assert res.status == 200
+        assert "text/css" in res.headers["Content-Type"]
+        assert b"color: #fff" in res.read()
+
+    with urllib.request.urlopen(f"{serveur}/static/app.js", timeout=10) as res:
+        assert res.status == 200
+        assert "application/javascript" in res.headers["Content-Type"]
+
+
+@pytest.mark.parametrize("chemin", ["/static/../server.py", "/static/%2e%2e/server.py", "/static/inexistant.css"])
+def test_static_bloque_hors_dossier_et_absents(serveur, chemin):
+    """Toute tentative de sortie du dossier static ou fichier absent renvoie 404."""
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        urllib.request.urlopen(f"{serveur}{chemin}", timeout=10)
+    assert exc.value.code == 404
+
+
+def test_page_accueil_reference_et_sert_les_assets_locaux(serveur):
+    """La page d'accueil charge la feuille de styles et le script locaux de l'atelier."""
+    with urllib.request.urlopen(f"{serveur}/", timeout=10) as res:
+        html = res.read().decode("utf-8")
+        assert res.status == 200
+        assert "/static/styles.css" in html
+        assert "/static/app.js" in html
+
+    for chemin, mime in (("/static/styles.css", "text/css"), ("/static/app.js", "application/javascript")):
+        with urllib.request.urlopen(f"{serveur}{chemin}", timeout=10) as res:
+            assert res.status == 200
+            assert mime in res.headers["Content-Type"]
