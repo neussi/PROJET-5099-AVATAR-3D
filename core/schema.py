@@ -9,6 +9,10 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+# Limites d'age apparent (bebes a seniors), partagees par la validation et les variantes.
+AGE_MIN = 0
+AGE_MAX = 95
+
 
 class GenderPresentation(str, Enum):
     FEMININE = "feminine"
@@ -162,7 +166,7 @@ class AvatarConfig:
         if not (1 <= len(self.name) <= 64):
             raise ValueError("name doit contenir entre 1 et 64 caracteres.")
         self.gender_presentation = GenderPresentation(self.gender_presentation)
-        _check_range("age", float(self.age), 0.0, 95.0)
+        _check_range("age", float(self.age), AGE_MIN, AGE_MAX)
 
     def to_dict(self) -> dict[str, Any]:
         """Convertit la configuration en dictionnaire serialisable."""

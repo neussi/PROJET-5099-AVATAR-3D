@@ -7,7 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-from core.schema import AvatarConfig, HairStyleId, OutfitStyleId
+from core.schema import AGE_MAX, AGE_MIN, AvatarConfig, HairStyleId, OutfitStyleId
 
 DEFAULT_PRESETS_DIR = Path(__file__).resolve().parent.parent / "presets"
 
@@ -98,7 +98,7 @@ def create_variant(
     """Cree une variante d'un personnage existant sans alterer l'original."""
     data = deepcopy(base.to_dict())
     data["name"] = f"{base.name}_{variant_suffix}"[:64]
-    data["age"] = max(10, min(90, base.age + age_delta))
+    data["age"] = max(AGE_MIN, min(AGE_MAX, base.age + age_delta))
     data["skin"]["melanin"] = max(0.0, min(1.0, round(base.skin.melanin + melanin_delta, 3)))
     if hair_style is not None:
         data["hair"]["style"] = hair_style.value

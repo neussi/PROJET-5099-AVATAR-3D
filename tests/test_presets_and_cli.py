@@ -6,6 +6,8 @@ from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from core.cli import package_blender_addon
 from core.exporter import build_export_path
 from core.presets_manager import (
@@ -17,7 +19,7 @@ from core.presets_manager import (
     load_preset,
     save_preset,
 )
-from core.schema import AvatarConfig, ExportConfig, HairStyleId, OutfitStyleId
+from core.schema import AGE_MAX, AGE_MIN, AvatarConfig, ExportConfig, HairStyleId, OutfitStyleId
 
 
 def test_minimum_ten_presets_and_diversity_coverage():
@@ -148,3 +150,19 @@ def test_config_from_ui_sans_config_chargee_part_des_valeurs_par_defaut():
 
     assert cfg.skin.melanin == 0.2
     assert cfg.morphology.shoulder_width == AvatarConfig().morphology.shoulder_width
+
+
+@pytest.mark.parametrize(
+    ("age", "delta", "attendu"),
+    [
+        (2, 0, 2),  # un bebe reste un bebe
+        (3, 5, 8),
+        (92, 0, 92),  # un senior de 92 ans garde son age
+        (88, 5, 93),
+        (93, 5, AGE_MAX),  # on ne depasse pas la limite du schema
+        (4, -10, AGE_MIN),
+    ],
+)
+def test_create_variant_respecte_les_limites_d_age_du_schema(age, delta, attendu):
+    variante = create_variant(AvatarConfig(age=age), age_delta=delta)
+    assert variante.age == attendu
