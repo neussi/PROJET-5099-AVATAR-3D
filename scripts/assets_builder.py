@@ -7,6 +7,7 @@ import bpy  # type: ignore
 import bmesh  # type: ignore
 from mathutils import Vector  # type: ignore
 
+from core.skin import ensure_skin_nodes
 from scripts.mesh_builder import loft_rings
 
 
@@ -16,47 +17,20 @@ def create_skin_material() -> bpy.types.Material:
     mat.use_nodes = True
     nodes = mat.node_tree.nodes
     links = mat.node_tree.links
-    nodes.clear()
-
-    out = nodes.new("ShaderNodeOutputMaterial")
-    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
-
-    melanin = nodes.new("ShaderNodeValue")
-    melanin.name = "Mboa_Melanin"
-    melanin.outputs["Value"].default_value = 0.65
-
-    undertone = nodes.new("ShaderNodeValue")
-    undertone.name = "Mboa_Undertone"
-    undertone.outputs["Value"].default_value = 0.15
-
-    ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = (0.76, 0.56, 0.42, 1.0)
-    ramp.color_ramp.elements[1].position = 1.0
-    ramp.color_ramp.elements[1].color = (0.06, 0.03, 0.02, 1.0)
-
-    mix_tone = nodes.new("ShaderNodeMix")
-    mix_tone.data_type = "RGBA"
-    mix_tone.blend_type = "OVERLAY"
-    mix_tone.inputs["Factor"].default_value = 0.16
-    mix_tone.inputs["B"].default_value = (0.68, 0.42, 0.22, 1.0)
+    bsdf = nodes.get("Principled BSDF")
 
     noise = nodes.new("ShaderNodeTexNoise")
     noise.inputs["Scale"].default_value = 180.0
     noise.inputs["Detail"].default_value = 4.0
     bump = nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.06
-
-    links.new(melanin.outputs["Value"], ramp.inputs["Fac"])
-    links.new(ramp.outputs["Color"], mix_tone.inputs["A"])
     links.new(noise.outputs["Fac"], bump.inputs["Height"])
     links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    bsdf.inputs["Base Color"].default_value = (0.30, 0.17, 0.11, 1.0)
-    if "Subsurface Weight" in bsdf.inputs:
-        bsdf.inputs["Subsurface Weight"].default_value = 0.22
+    ensure_skin_nodes(mat)
+    nodes["Mboa_Melanin"].outputs["Value"].default_value = 0.65
+    nodes["Mboa_Undertone"].outputs["Value"].default_value = 0.15
     bsdf.inputs["Roughness"].default_value = 0.45
-    links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
 
