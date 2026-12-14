@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from core.schema import AvatarConfig
 from web_app import server
 
 
@@ -53,3 +54,11 @@ def test_url_export_utilise_des_slashs():
     """Sous Windows, str(Path) met des antislash : l'URL doit toujours utiliser '/'."""
     chemin = server.EXPORTS_DIR / "web_previz" / "Avatar_Test.glb"
     assert server._export_url(chemin) == "/exports/web_previz/Avatar_Test.glb"
+
+
+@pytest.mark.parametrize("nom", ["Kofi: le chef", "../../hors_exports", "a/b\\c"])
+def test_fichiers_web_restent_dans_le_dossier_de_previsualisation(nom):
+    glb, fbx = server._web_export_paths(AvatarConfig(name=nom))
+    dossier = server.EXPORTS_DIR / "web_previz"
+    assert glb.parent == dossier and fbx.parent == dossier
+    assert ":" not in glb.name and glb.suffix == ".glb" and fbx.suffix == ".fbx"

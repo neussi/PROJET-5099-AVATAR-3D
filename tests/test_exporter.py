@@ -64,3 +64,16 @@ def test_export_avatar_refuse_une_scene_sans_avatar(monkeypatch, tmp_path):
         exporter.export_avatar(cfg, ExportConfig(formats=["gltf"], output_dir=str(tmp_path)))
 
     assert list(tmp_path.iterdir()) == []  # aucun fichier vide n'est cree
+
+
+@pytest.mark.parametrize(
+    ("nom", "attendu"),
+    [
+        ("Personnage_A", "Personnage_A"),
+        ("Kofi: le chef", "Kofi__le_chef"),  # ':' et espace interdits ou genants sous Windows
+        ("../../hors_exports", "______hors_exports"),  # pas de remontee de dossier
+        ("Mère-Afiong", "Mère-Afiong"),  # les accents sont acceptes
+    ],
+)
+def test_safe_file_stem_ne_garde_que_des_caracteres_surs(nom, attendu):
+    assert exporter.safe_file_stem(nom) == attendu
