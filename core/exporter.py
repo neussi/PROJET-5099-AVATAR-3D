@@ -48,9 +48,17 @@ def select_avatar_objects() -> list:
     return selection
 
 
+def safe_file_stem(name: str) -> str:
+    """Nom de fichier sur : lettres, chiffres, '_' et '-' ; tout le reste devient '_'.
+
+    Empeche les caracteres interdits sous Windows (':' '?' ...) et les remontees de dossier ('../').
+    """
+    return "".join(c if c.isalnum() or c in ("_", "-") else "_" for c in name)
+
+
 def build_export_filename(config: AvatarConfig, fmt: str) -> str:
     """Genere un nom de fichier normalise pour le pipeline Studio Mboa Motion."""
-    safe_name = "".join(c if c.isalnum() or c in ("_", "-") else "_" for c in config.name)
+    safe_name = safe_file_stem(config.name)
     stamp = datetime.now().strftime("%Y%m%d")
     ext = "glb" if fmt == "gltf" else fmt
     return f"{safe_name}_{config.hair.style.value}_{stamp}.{ext}"
@@ -58,7 +66,7 @@ def build_export_filename(config: AvatarConfig, fmt: str) -> str:
 
 def build_export_path(config: AvatarConfig, export_cfg: ExportConfig, fmt: str) -> Path:
     """Construit le chemin complet range par personnage et format."""
-    safe_name = "".join(c if c.isalnum() or c in ("_", "-") else "_" for c in config.name)
+    safe_name = safe_file_stem(config.name)
     base_dir = Path(export_cfg.output_dir) / safe_name
     return base_dir / build_export_filename(config, fmt)
 

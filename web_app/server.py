@@ -16,6 +16,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from core.exporter import safe_file_stem
 from core.nlp_parser import parse_description
 from core.presets_manager import list_presets, load_preset
 from core.schema import AvatarConfig
@@ -64,6 +65,13 @@ def _export_url(path: Path) -> str:
     return "/" + path.relative_to(ROOT_DIR).as_posix()
 
 
+def _web_export_paths(cfg: AvatarConfig) -> tuple[Path, Path]:
+    """Chemins du GLB et du FBX de previsualisation, toujours dans exports/web_previz."""
+    stem = safe_file_stem(cfg.name)
+    out_dir = EXPORTS_DIR / "web_previz"
+    return out_dir / f"{stem}.glb", out_dir / f"{stem}.fbx"
+
+
 def _run_blender_generate(
     cfg: AvatarConfig,
     progress_cb=None,
@@ -82,10 +90,8 @@ def _run_blender_generate(
         tmp.write(json.dumps(cfg.to_dict()))
         cfg_path = Path(tmp.name)
 
-    out_dir = EXPORTS_DIR / "web_previz"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_glb = out_dir / f"{cfg.name}.glb"
-    out_fbx = out_dir / f"{cfg.name}.fbx"
+    out_glb, out_fbx = _web_export_paths(cfg)
+    out_glb.parent.mkdir(parents=True, exist_ok=True)
 
     py_snippet = (
         "import sys, bpy; "
