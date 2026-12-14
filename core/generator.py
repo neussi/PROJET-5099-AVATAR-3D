@@ -11,7 +11,7 @@ from typing import Any
 
 from core.exporter import is_avatar_name
 from core.rigging import transfer_weights_to_outfit
-from core.schema import AvatarConfig, HairStyleId, OutfitStyleId
+from core.schema import AvatarConfig, FacialTraitsConfig, HairStyleId, OutfitStyleId
 from core.skin import ensure_skin_nodes
 
 try:
@@ -308,14 +308,55 @@ def find_mpfb_module(addon_names: Iterable[str], loaded_modules: Container[str])
     return None
 
 
-def _load_mpfb_services(blender: Any) -> tuple[Any, Any] | None:
-    """Charge HumanService et LocationService de MPFB, ou None si MPFB n'est pas active."""
+def _load_mpfb_services(blender: Any) -> tuple[Any, Any, Any] | None:
+    """Charge HumanService, LocationService et TargetService de MPFB, ou None si absent."""
     module = find_mpfb_module(blender.context.preferences.addons.keys(), sys.modules)
     if module is None:
         return None
     human_service = importlib.import_module(f"{module}.services.humanservice").HumanService
     location_service = importlib.import_module(f"{module}.services.locationservice").LocationService
-    return human_service, location_service
+    target_service = importlib.import_module(f"{module}.services.targetservice").TargetService
+    return human_service, location_service, target_service
+
+
+# Curseur du visage -> morph targets MPFB (dossier data/targets), sous la forme
+# (targets si curseur < 0.5, targets si curseur > 0.5). 0.5 = visage neutre.
+FACE_TARGETS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    # head-fat plutot que head-oval/head-round : verifie au rendu, oval/round changent a peine la forme.
+    "face_roundness": (("head/head-fat-decr",), ("head/head-fat-incr",)),
+    "jaw_width": (("chin/chin-width-decr",), ("chin/chin-width-incr",)),
+    "cheekbone_height": (
+        ("cheek/l-cheek-trans-down", "cheek/r-cheek-trans-down"),
+        ("cheek/l-cheek-trans-up", "cheek/r-cheek-trans-up"),
+    ),
+    "nose_width": (("nose/nose-scale-horiz-decr",), ("nose/nose-scale-horiz-incr",)),
+    "nose_bridge": (("nose/nose-hump-decr",), ("nose/nose-hump-incr",)),
+    "lip_fullness": (
+        ("mouth/mouth-upperlip-volume-decr", "mouth/mouth-lowerlip-volume-decr"),
+        ("mouth/mouth-upperlip-volume-incr", "mouth/mouth-lowerlip-volume-incr"),
+    ),
+    "eye_size": (
+        ("eyes/l-eye-scale-decr", "eyes/r-eye-scale-decr"),
+        ("eyes/l-eye-scale-incr", "eyes/r-eye-scale-incr"),
+    ),
+}
+
+
+def facial_target_weights(facial: FacialTraitsConfig) -> dict[str, float]:
+    """Convertit les curseurs du visage (0..1) en poids de morph targets MPFB.
+
+    Sous 0.5 on applique les targets "decr", au-dessus les targets "incr" ; le poids va
+    de 0 (curseur a 0.5) a 1 (curseur a 0 ou a 1). Les targets de poids nul sont omis.
+    """
+    weights: dict[str, float] = {}
+    for slider, (decr_targets, incr_targets) in FACE_TARGETS.items():
+        value = getattr(facial, slider)
+        weight = round(abs(value - 0.5) * 2, 4)
+        if weight == 0:
+            continue
+        for target in decr_targets if value < 0.5 else incr_targets:
+            weights[target] = weight
+    return weights
 
 
 def remove_avatar_objects(blender: Any) -> int:
@@ -327,7 +368,7 @@ def remove_avatar_objects(blender: Any) -> int:
 
 
 def _build_dynamic_mpfb_avatar(
-    blender: Any, config: AvatarConfig, HumanService: Any, LocationService: Any
+    blender: Any, config: AvatarConfig, HumanService: Any, LocationService: Any, TargetService: Any
 ) -> Any:
     """Genere dynamiquement un humain 3D complet via MPFB2 (age, genre, morphologie, habits)."""
     import os
@@ -346,6 +387,11 @@ def _build_dynamic_mpfb_avatar(
         macro_detail_dict=macro,
     )
     basemesh.name = "Mboa_Base_Body"
+
+    # Traits du visage : avant le rig et les vetements, pour qu'ils s'ajustent au visage deforme.
+    targets_dir = LocationService.get_mpfb_data("targets")
+    for target, weight in facial_target_weights(config.facial_traits).items():
+        TargetService.load_target(basemesh, os.path.join(targets_dir, f"{target}.target.gz"), weight=weight)
 
     # Materiau de carnation PBR compatible glTF + Eevee/Cycles
     skin_mat = blender.data.materials.new(name="Mboa_Skin_Shader")

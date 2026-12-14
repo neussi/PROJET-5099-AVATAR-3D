@@ -1,8 +1,15 @@
-"""Tests du nettoyage de scene avant une nouvelle generation MPFB."""
+"""Tests du generateur : nettoyage de scene, detection de MPFB, traits du visage."""
 
+from dataclasses import asdict
 from types import SimpleNamespace
 
-from core.generator import find_mpfb_module, remove_avatar_objects
+from core.generator import (
+    FACE_TARGETS,
+    facial_target_weights,
+    find_mpfb_module,
+    remove_avatar_objects,
+)
+from core.schema import FacialTraitsConfig
 
 
 class FakeObjects(list):
@@ -62,3 +69,32 @@ def test_find_mpfb_module_ignore_une_entree_perimee():
 def test_find_mpfb_module_renvoie_none_sans_mpfb_active():
     noms = ["cycles", "mboa_avatar_3d", "bl_ext.blender_org.mpfb_tools"]
     assert find_mpfb_module(noms, loaded_modules=set(noms)) is None
+
+
+def _visage_neutre(**curseurs) -> FacialTraitsConfig:
+    valeurs = {nom: 0.5 for nom in FACE_TARGETS}
+    valeurs.update(curseurs)
+    return FacialTraitsConfig(**valeurs)
+
+
+def test_facial_target_weights_visage_neutre_ne_charge_rien():
+    assert facial_target_weights(_visage_neutre()) == {}
+
+
+def test_facial_target_weights_au_dessus_de_0_5_utilise_incr():
+    # 0.8 est a 0.3 du centre : poids = 0.3 * 2 = 0.6
+    assert facial_target_weights(_visage_neutre(nose_width=0.8)) == {"nose/nose-scale-horiz-incr": 0.6}
+
+
+def test_facial_target_weights_en_dessous_de_0_5_utilise_decr():
+    # Visage fin (0.3) : visage amaigri, poids 0.4
+    assert facial_target_weights(_visage_neutre(face_roundness=0.3)) == {"head/head-fat-decr": 0.4}
+
+
+def test_facial_target_weights_applique_les_deux_cotes_du_visage():
+    poids = facial_target_weights(_visage_neutre(eye_size=1.0))
+    assert poids == {"eyes/l-eye-scale-incr": 1.0, "eyes/r-eye-scale-incr": 1.0}
+
+
+def test_face_targets_couvre_tous_les_curseurs_du_visage():
+    assert set(FACE_TARGETS) == set(asdict(FacialTraitsConfig()))
