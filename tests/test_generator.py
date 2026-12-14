@@ -14,6 +14,7 @@ from core.generator import (
     facial_target_weights,
     find_mpfb_module,
     remove_avatar_objects,
+    sum_shape_offsets,
 )
 from core.schema import AvatarConfig, FacialTraitsConfig, MorphologyConfig
 
@@ -146,3 +147,11 @@ def test_apply_height_scale_sans_armature_met_le_corps_a_l_echelle():
     corps = SimpleNamespace(scale=None)
     _apply_height_scale(corps, None, 0.9)
     assert corps.scale == (0.9, 0.9, 0.9)
+
+
+def test_sum_shape_offsets_additionne_les_deformations():
+    # Deux sommets (x, y, z). Gauche deplace le 1er sommet, droite le 2e.
+    base = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0]
+    gauche = [0.1, 0.0, 0.0, 1.0, 1.0, 1.0]
+    droite = [0.0, 0.0, 0.0, 1.0, 1.0, 1.3]
+    assert sum_shape_offsets(base, [gauche, droite]) == pytest.approx([0.1, 0.0, 0.0, 1.0, 1.0, 1.3])

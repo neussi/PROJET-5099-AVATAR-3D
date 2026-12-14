@@ -17,9 +17,7 @@ if str(ROOT) not in sys.path:
 import bpy  # type: ignore
 from mathutils import Vector  # type: ignore
 
-from bl_ext.user_default.mpfb.services.humanservice import HumanService  # type: ignore
-from bl_ext.user_default.mpfb.services.locationservice import LocationService  # type: ignore
-from bl_ext.user_default.mpfb.services.targetservice import TargetService  # type: ignore
+from core.generator import load_mpfb_services, sum_shape_offsets
 from scripts.assets_builder import (
     _create_boubou_material,
     _create_hair_material,
@@ -28,28 +26,66 @@ from scripts.assets_builder import (
     create_skin_material,
 )
 
-MPFB_DATA = Path.home() / ".config/blender/4.2/extensions/.user/user_default/mpfb/data"
+# MPFB est cherche parmi les extensions activees, quel que soit son depot (voir core.generator).
+_MPFB_SERVICES = load_mpfb_services(bpy)
+if _MPFB_SERVICES is None:
+    raise RuntimeError("MPFB2 doit etre installe et active dans Blender pour construire les assets.")
+HumanService, LocationService, TargetService = _MPFB_SERVICES
 
+# Shape key -> target(s) MPFB. Deux targets (cotes gauche et droit) sont fusionnes en une seule.
 TARGET_MAP = {
-    "body_weight": "macrodetails/universal-female-young-averagemuscle-maxweight.target.gz",
-    "muscularity": "macrodetails/universal-male-young-maxmuscle-averageweight.target.gz",
-    "shoulder_width": "torso/measure-shoulder-dist-incr.target.gz",
-    "hip_width": "hip/hip-scale-horiz-incr.target.gz",
-    "face_roundness": "head/head-round.target.gz",
-    "jaw_width": "chin/chin-width-incr.target.gz",
-    "nose_width": "nose/nose-flaring-incr.target.gz",
-    "nose_bridge": "nose/nose-greek-incr.target.gz",
-    "lip_fullness": "mouth/mouth-lowerlip-volume-incr.target.gz",
-    "age_elder": "head/head-age-incr.target.gz",
+    "body_weight": ("macrodetails/universal-female-young-averagemuscle-maxweight.target.gz",),
+    "muscularity": ("macrodetails/universal-male-young-maxmuscle-averageweight.target.gz",),
+    "shoulder_width": ("torso/measure-shoulder-dist-incr.target.gz",),
+    "hip_width": ("hip/hip-scale-horiz-incr.target.gz",),
+    "face_roundness": ("head/head-round.target.gz",),
+    "jaw_width": ("chin/chin-width-incr.target.gz",),
+    "cheekbone_height": ("cheek/l-cheek-trans-up.target.gz", "cheek/r-cheek-trans-up.target.gz"),
+    "nose_width": ("nose/nose-flaring-incr.target.gz",),
+    "nose_bridge": ("nose/nose-greek-incr.target.gz",),
+    "lip_fullness": ("mouth/mouth-lowerlip-volume-incr.target.gz",),
+    "eye_size": ("eyes/l-eye-scale-incr.target.gz", "eyes/r-eye-scale-incr.target.gz"),
+    "age_elder": ("head/head-age-incr.target.gz",),
 }
+
+
+def _find_mpfb_asset(rel_path: str) -> Path | None:
+    """Cherche un fichier MPFB dans les donnees utilisateur puis dans celles de l'extension."""
+    for root in (LocationService.get_user_data(), LocationService.get_mpfb_data()):
+        if root and (Path(root) / rel_path).exists():
+            return Path(root) / rel_path
+    return None
+
+
+def _shape_key_coords(key_block: bpy.types.ShapeKey) -> list[float]:
+    coords = [0.0] * (len(key_block.data) * 3)
+    key_block.data.foreach_get("co", coords)
+    return coords
 
 
 def _load_morph_targets(basemesh: bpy.types.Object) -> None:
     targets_dir = Path(LocationService.get_mpfb_data("targets"))
-    for sk_name, rel_path in TARGET_MAP.items():
-        full_path = targets_dir / rel_path
-        if full_path.exists():
-            TargetService.load_target(basemesh, str(full_path), weight=0.0, name=sk_name)
+    for sk_name, rel_paths in TARGET_MAP.items():
+        paths = [targets_dir / rel for rel in rel_paths]
+        missing = [str(path) for path in paths if not path.exists()]
+        if missing:
+            print(f"[WARN] Target introuvable pour {sk_name} : {missing}")
+            continue
+        if len(paths) == 1:
+            TargetService.load_target(basemesh, str(paths[0]), weight=0.0, name=sk_name)
+            continue
+        # Plusieurs targets : on les charge, on additionne leurs deformations, puis on les retire.
+        parts = [
+            TargetService.load_target(basemesh, str(path), weight=0.0, name=f"{sk_name}_part{i}")
+            for i, path in enumerate(paths)
+        ]
+        basis = _shape_key_coords(basemesh.data.shape_keys.reference_key)
+        merged = sum_shape_offsets(basis, [_shape_key_coords(part) for part in parts])
+        key = basemesh.shape_key_add(name=sk_name, from_mix=False)
+        key.data.foreach_set("co", merged)
+        key.value = 0.0
+        for part in parts:
+            basemesh.shape_key_remove(part)
 
 
 def _load_mhclo(
@@ -60,9 +96,9 @@ def _load_mhclo(
     material_fn=None,
     hidden: bool = True,
 ) -> bpy.types.Object | None:
-    full_path = MPFB_DATA / rel_path
-    if not full_path.exists():
-        print(f"[WARN] Asset introuvable : {full_path}")
+    full_path = _find_mpfb_asset(rel_path)
+    if full_path is None:
+        print(f"[WARN] Asset introuvable : {rel_path}")
         return None
     obj = HumanService.add_mhclo_asset(
         str(full_path),
@@ -158,7 +194,8 @@ def _create_extra_hairstyles(armature: bpy.types.Object) -> None:
 
 
 def main() -> None:
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    # Scene vide sans reinitialiser les preferences (read_factory_settings desactiverait MPFB).
+    bpy.ops.wm.read_homefile(use_empty=True)
 
     macro = TargetService.get_default_macro_info_dict()
     macro["race"] = {"african": 1.0, "caucasian": 0.0, "asian": 0.0}
