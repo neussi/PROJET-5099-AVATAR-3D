@@ -4,10 +4,17 @@ import json
 
 import bpy  # type: ignore
 
+from blender_addon.properties import user_presets_dir
 from core.exporter import export_avatar
 from core.generator import build_avatar
 from core.nlp_parser import parse_description
-from core.presets_manager import config_from_ui, create_variant, load_preset, save_preset
+from core.presets_manager import (
+    config_from_ui,
+    create_variant,
+    find_preset,
+    load_preset,
+    save_preset,
+)
 from core.schema import AvatarConfig, ExportConfig
 
 
@@ -52,7 +59,7 @@ class MBOA_OT_LoadPreset(bpy.types.Operator):
 
     def execute(self, context):
         props = context.scene.mboa_avatar
-        cfg = load_preset(props.preset_choice)
+        cfg = load_preset(find_preset(props.preset_choice, user_presets_dir()))
         _apply_config_to_props(props, cfg)
         self.report({"INFO"}, f"Preset charge : {cfg.name}")
         return {"FINISHED"}
@@ -61,13 +68,13 @@ class MBOA_OT_LoadPreset(bpy.types.Operator):
 class MBOA_OT_SavePreset(bpy.types.Operator):
     bl_idname = "mboa.save_preset"
     bl_label = "Sauvegarder comme preset"
-    bl_description = "Enregistre la configuration actuelle dans presets/"
+    bl_description = "Enregistre la configuration actuelle dans vos presets personnels"
 
     def execute(self, context):
         props = context.scene.mboa_avatar
         cfg = config_from_ui(props)
-        path = save_preset(cfg)
-        self.report({"INFO"}, f"Preset sauvegarde : {path.name}")
+        path = save_preset(cfg, presets_dir=user_presets_dir())
+        self.report({"INFO"}, f"Preset sauvegarde : {path}")
         return {"FINISHED"}
 
 

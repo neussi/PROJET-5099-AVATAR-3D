@@ -67,6 +67,26 @@ def list_presets(presets_dir: str | Path = DEFAULT_PRESETS_DIR) -> list[Path]:
     return sorted(directory.glob("*.json"))
 
 
+def list_all_presets(user_dir: str | Path, presets_dir: str | Path = DEFAULT_PRESETS_DIR) -> list[Path]:
+    """Presets officiels + presets perso de l'artiste, tries par nom.
+
+    Les presets perso vivent hors du dossier de l'add-on (sinon une mise a jour ou une
+    desinstallation les ecrase). A nom egal, le preset perso remplace l'officiel.
+    """
+    by_stem = {path.stem: path for path in list_presets(presets_dir)}
+    by_stem.update({path.stem: path for path in list_presets(user_dir)})
+    return [by_stem[stem] for stem in sorted(by_stem)]
+
+
+def find_preset(name: str, user_dir: str | Path, presets_dir: str | Path = DEFAULT_PRESETS_DIR) -> Path:
+    """Chemin du preset `name`, cherche d'abord dans les presets perso puis les officiels."""
+    for directory in (user_dir, presets_dir):
+        candidate = Path(directory) / f"{name}.json"
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(f"Preset introuvable : {name}")
+
+
 def load_preset(name_or_path: str | Path, presets_dir: str | Path = DEFAULT_PRESETS_DIR) -> AvatarConfig:
     """Charge un preset par son nom (sans extension) ou son chemin complet."""
     candidate = Path(name_or_path)

@@ -1,13 +1,23 @@
 """Proprietes et curseurs de l'interface Blender pour Mboa Avatar 3D."""
 
+from pathlib import Path
+
 import bpy  # type: ignore
 
 from core.generator import apply_morphology, apply_skin_shader
-from core.presets_manager import config_from_ui, list_presets
+from core.presets_manager import config_from_ui, list_all_presets
+
+
+def user_presets_dir() -> Path:
+    """Dossier des presets perso, dans la configuration Blender de l'utilisateur.
+
+    Hors du dossier de l'add-on : une mise a jour ou une desinstallation ne les efface pas.
+    """
+    return Path(bpy.utils.user_resource("CONFIG", path="mboa_avatar_3d/presets", create=True))
 
 
 def _preset_items(self, context):
-    items = [(p.stem, p.stem.replace("_", " ").title(), "") for p in list_presets()]
+    items = [(p.stem, p.stem.replace("_", " ").title(), "") for p in list_all_presets(user_presets_dir())]
     return items or [("personnage_a", "Personnage A", "")]
 
 
