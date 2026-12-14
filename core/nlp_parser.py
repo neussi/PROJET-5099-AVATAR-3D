@@ -63,6 +63,13 @@ FACE_PART_PHRASE = re.compile(
 # Expressions ou "grand" ne decrit pas la taille du personnage.
 NON_HEIGHT_GRAND = re.compile(r"\bgrands?[- ](?:mere|pere|parents?|boubou)\b")
 
+# Un vetement ou la barbe suivi de sa longueur ("robe longue", "manches longues",
+# "barbe longue", "pantalon court") : ces mots ne decrivent pas les cheveux.
+NON_HAIR_LENGTH = re.compile(
+    r"\b(?:robes?|jupes?|pagnes?|boubous?|kabas?|tuniques?|manteaux?|manteau|vestes?|chemises?"
+    r"|pantalons?|shorts?|manches?|barbes?)\s+(?:tres\s+)?(?:longs?|longues?|courts?|courtes?)\b"
+)
+
 
 def _normalize(text: str) -> str:
     """Normalise le texte (minuscules, suppression des accents)."""
@@ -141,16 +148,18 @@ def _extract_skin(norm_text: str) -> SkinConfig:
 
 
 def _extract_hair(norm_text: str, gender: GenderPresentation) -> HairConfig:
-    is_long = bool(re.search(r"\b(long|longs|longue|longues|volumineux|volumineuse)\b", norm_text))
-    if re.search(r"\b(rase|rasee|chauve|crane rase|boule a zero|sans cheveux|ras|tondu|tondue|degarni)\b", norm_text):
+    # Ne garder que ce qui peut decrire les cheveux (voir NON_HAIR_LENGTH).
+    hair_text = NON_HAIR_LENGTH.sub(" ", norm_text)
+    is_long = bool(re.search(r"\b(long|longs|longue|longues|volumineux|volumineuse)\b", hair_text))
+    if re.search(r"\b(rase|rasee|chauve|crane rase|boule a zero|sans cheveux|ras|tondu|tondue|degarni)\b", hair_text):
         return HairConfig(style=HairStyleId.SHAVED)
-    if re.search(r"\b(locks|dreadlocks|dreads|locs|rasta|rastafari)\b", norm_text):
+    if re.search(r"\b(locks|dreadlocks|dreads|locs|rasta|rastafari)\b", hair_text):
         return HairConfig(style=HairStyleId.LOCKS_LONG if is_long else HairStyleId.LOCKS_SHORT)
-    if re.search(r"\b(tresse|tresses|natte|nattes|braids|vanilles|meches|tissage)\b", norm_text):
+    if re.search(r"\b(tresse|tresses|natte|nattes|braids|vanilles|meches|tissage)\b", hair_text):
         return HairConfig(style=HairStyleId.BRAIDS_LONG if is_long else HairStyleId.BRAIDS_SHORT)
-    if re.search(r"\b(afro|crepu|crepue|boucle|bouclee|boucles|touffe)\b", norm_text):
+    if re.search(r"\b(afro|crepu|crepue|boucle|bouclee|boucles|touffe)\b", hair_text):
         return HairConfig(style=HairStyleId.AFRO_LONG if is_long else HairStyleId.AFRO_SHORT)
-    if re.search(r"\b(degrade|coupe courte|cheveux courts|brosse|court|courts|taille basse)\b", norm_text):
+    if re.search(r"\b(degrade|coupe courte|cheveux courts|brosse|court|courts|taille basse)\b", hair_text):
         return HairConfig(style=HairStyleId.SHORT_FADE)
     if gender == GenderPresentation.FEMININE:
         return HairConfig(style=HairStyleId.BRAIDS_LONG if is_long else HairStyleId.BRAIDS_SHORT)
