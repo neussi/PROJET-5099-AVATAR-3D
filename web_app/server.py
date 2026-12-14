@@ -215,8 +215,11 @@ class StudioHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/preset":
             qs = parse_qs(parsed.query)
             name = qs.get("name", ["personnage_a"])[0]
-            cfg = load_preset(name)
-            self._send_json(cfg.to_dict())
+            # Seuls les presets de la liste sont servis (pas de chemin arbitraire sur le disque).
+            if name not in {p.stem for p in list_presets()}:
+                self._send_json({"error": f"Preset introuvable : {name}"}, status=HTTPStatus.NOT_FOUND)
+                return
+            self._send_json(load_preset(name).to_dict())
             return
 
         if parsed.path == "/api/job":
@@ -260,10 +263,21 @@ class StudioHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self) -> None:
         length = int(self.headers.get("Content-Length", "0"))
-        body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+        try:
+            body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            self._send_json({"error": "Corps de requete JSON invalide."}, status=HTTPStatus.BAD_REQUEST)
+            return
+        if not isinstance(body, dict):
+            self._send_json({"error": "Le corps doit etre un objet JSON."}, status=HTTPStatus.BAD_REQUEST)
+            return
 
         if self.path == "/api/parse":
-            cfg = parse_description(body.get("description", ""), name=body.get("name", "Studio_Web_Avatar"))
+            try:
+                cfg = parse_description(body.get("description", ""), name=body.get("name", "Studio_Web_Avatar"))
+            except ValueError as exc:  # ex. nom vide ou trop long refuse par le schema
+                self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+                return
             self._send_json(cfg.to_dict())
             return
 

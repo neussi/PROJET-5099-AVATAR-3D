@@ -1,5 +1,10 @@
 """Tests de la detection de l'executable Blender par le serveur web."""
 
+import json
+import threading
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -62,3 +67,44 @@ def test_fichiers_web_restent_dans_le_dossier_de_previsualisation(nom):
     dossier = server.EXPORTS_DIR / "web_previz"
     assert glb.parent == dossier and fbx.parent == dossier
     assert ":" not in glb.name and glb.suffix == ".glb" and fbx.suffix == ".fbx"
+
+
+@pytest.fixture
+def serveur():
+    """Lance le vrai serveur web sur un port libre (0 = choisi par le systeme)."""
+    httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), server.StudioHandler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{httpd.server_address[1]}"
+    httpd.shutdown()
+    httpd.server_close()
+
+
+def _requete(url: str, data: bytes | None = None) -> tuple[int, dict]:
+    """Envoie la requete et renvoie (code HTTP, JSON de la reponse), erreurs comprises."""
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as res:
+            return res.status, json.loads(res.read())
+    except urllib.error.HTTPError as err:
+        return err.code, json.loads(err.read())
+
+
+def test_preset_connu(serveur):
+    code, corps = _requete(f"{serveur}/api/preset?name=personnage_a")
+    assert code == 200 and corps["name"] == "Personnage_A_Boissons"
+
+
+@pytest.mark.parametrize("nom", ["inexistant", str(server.ROOT_DIR / "presets" / "personnage_a.json")])
+def test_preset_hors_liste_renvoie_404(serveur, nom):
+    code, corps = _requete(f"{serveur}/api/preset?name={urllib.parse.quote(nom)}")
+    assert code == 404 and "error" in corps
+
+
+@pytest.mark.parametrize(
+    "corps_envoye",
+    [b"pas du json", b"[1, 2]", json.dumps({"description": "Femme de 30 ans", "name": ""}).encode()],
+)
+def test_parse_requete_invalide_renvoie_400(serveur, corps_envoye):
+    code, corps = _requete(f"{serveur}/api/parse", data=corps_envoye)
+    assert code == 400 and corps["error"]
