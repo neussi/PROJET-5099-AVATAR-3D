@@ -210,7 +210,7 @@ def _build_macro_details(config: AvatarConfig) -> dict[str, Any]:
     elif "asiatique" in desc:
         race = {"african": 0.10, "caucasian": 0.15, "asian": 0.75}
     elif config.skin.melanin < 0.45:
-        race = {"african": 0.45, "caucasian": 0.45, "asian": 0.10}
+        race = {"african": 0.78, "caucasian": 0.15, "asian": 0.07}
     else:
         race = {"african": 0.85, "caucasian": 0.10, "asian": 0.05}
 

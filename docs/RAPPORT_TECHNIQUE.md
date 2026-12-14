@@ -47,5 +47,5 @@ Le dossier `presets/` regroupe 12 configurations JSON validees (dont les 3 cas t
 ## 4. Limites connues et perspectives
 
 1. **Hors perimetre respecte** : l'animation faciale avancee (lipsync), la simulation physique complexe de tissus/cheveux et la generation de decors ne sont pas incluses, conformement a la section 2.3 du cahier des charges.
-2. **Assets `.blend` finaux** : les scripts `scripts/build_base_assets.py` et `scripts/build_demo_scene.py` automatisent l'initialisation des scenes et materiaux dans Blender 4.x ; la sculpture fine des Shape Keys et des tenues detaillees reste a valider visuellement sous Blender par les artistes 3D lors de la recette.
-3. **Evolution NLP** : le parseur deterministe peut etre complete par un modele de langage local (via Ollama) si le studio souhaite traiter des descriptions tres nuancees.
+2. **Tenues et assets CC0** : les vetements de la bibliotheque reposent sur les bases CC0 MakeHuman adaptees par teinture et materiaux PBR dans Blender ; l'ajout ulterieur de modeles `.mhclo` sur mesure (boubou brode, pagne kaba) est facilite par l'architecture modulaire.
+3. **Analyseur NLP** : l'analyseur deterministe local couvre les descriptions francaises et synonymes usuels sans appel reseau ni dependance externe.
