@@ -1,5 +1,7 @@
 """Tests du parseur de descriptions physiques (Annexe 7.2 du cahier des charges)."""
 
+import pytest
+
 from core.nlp_parser import parse_description
 from core.schema import GenderPresentation, HairStyleId, OutfitStyleId
 
@@ -93,3 +95,28 @@ def test_grand_pere_et_grand_boubou_ne_grandissent_pas():
 def test_homme_aux_cheveux_longs_n_est_pas_rase():
     cfg = parse_description("Homme de 30 ans aux cheveux longs")
     assert cfg.hair.style == HairStyleId.AFRO_LONG
+
+
+@pytest.mark.parametrize(
+    ("description", "attendu"),
+    [
+        ("Femme de 30 ans, robe longue", HairStyleId.BRAIDS_SHORT),
+        ("Homme de 40 ans, chemise a manches longues", HairStyleId.SHAVED),
+        ("Homme de 60 ans a la barbe longue", HairStyleId.SHAVED),
+        ("Homme en pantalon court", HairStyleId.SHAVED),
+    ],
+)
+def test_la_longueur_d_un_vetement_ou_de_la_barbe_ne_concerne_pas_les_cheveux(description, attendu):
+    assert parse_description(description).hair.style == attendu
+
+
+@pytest.mark.parametrize(
+    ("description", "attendu"),
+    [
+        ("Femme aux cheveux longs en robe courte", HairStyleId.BRAIDS_LONG),
+        ("Homme aux locks longues et a la barbe courte", HairStyleId.LOCKS_LONG),
+        ("Femme aux tresses longues, jupe longue", HairStyleId.BRAIDS_LONG),
+    ],
+)
+def test_la_longueur_des_cheveux_reste_detectee(description, attendu):
+    assert parse_description(description).hair.style == attendu
