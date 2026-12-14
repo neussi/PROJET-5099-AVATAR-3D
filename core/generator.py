@@ -323,7 +323,7 @@ def find_mpfb_module(addon_names: Iterable[str], loaded_modules: Container[str])
     return None
 
 
-def _load_mpfb_services(blender: Any) -> tuple[Any, Any, Any] | None:
+def load_mpfb_services(blender: Any) -> tuple[Any, Any, Any] | None:
     """Charge HumanService, LocationService et TargetService de MPFB, ou None si absent."""
     module = find_mpfb_module(blender.context.preferences.addons.keys(), sys.modules)
     if module is None:
@@ -377,6 +377,19 @@ def facial_target_weights(facial: FacialTraitsConfig) -> dict[str, float]:
         for target in decr_targets if value < 0.5 else incr_targets:
             weights[target] = weight
     return weights
+
+
+def sum_shape_offsets(basis: list[float], shapes: list[list[float]]) -> list[float]:
+    """Additionne les deformations de plusieurs shape keys (coordonnees x, y, z a plat).
+
+    Sert a fusionner deux targets symetriques (cote gauche + cote droit) en une seule
+    shape key : resultat = base + somme des (forme - base).
+    """
+    result = list(basis)
+    for shape in shapes:
+        for i, (coord, base) in enumerate(zip(shape, basis)):
+            result[i] += coord - base
+    return result
 
 
 def remove_avatar_objects(blender: Any) -> int:
@@ -554,7 +567,7 @@ def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None
     """Construit ou met a jour l'avatar complet dans la scene Blender active."""
     blender = _require_blender()
 
-    mpfb_services = _load_mpfb_services(blender)
+    mpfb_services = load_mpfb_services(blender)
     if mpfb_services is not None:
         return _build_dynamic_mpfb_avatar(blender, config, *mpfb_services)
 
