@@ -5,11 +5,12 @@ from types import SimpleNamespace
 
 from core.generator import (
     FACE_TARGETS,
+    apply_morphology,
     facial_target_weights,
     find_mpfb_module,
     remove_avatar_objects,
 )
-from core.schema import FacialTraitsConfig
+from core.schema import AvatarConfig, FacialTraitsConfig
 
 
 class FakeObjects(list):
@@ -98,3 +99,21 @@ def test_facial_target_weights_applique_les_deux_cotes_du_visage():
 
 def test_face_targets_couvre_tous_les_curseurs_du_visage():
     assert set(FACE_TARGETS) == set(asdict(FacialTraitsConfig()))
+
+
+def _corps_mpfb(**valeurs) -> SimpleNamespace:
+    """Faux corps MPFB : des shape keys nommees comme les fichiers de targets."""
+    blocs = {nom: SimpleNamespace(value=valeur) for nom, valeur in valeurs.items()}
+    return SimpleNamespace(data=SimpleNamespace(shape_keys=SimpleNamespace(key_blocks=blocs)))
+
+
+def test_apply_morphology_regle_les_targets_mpfb_du_visage():
+    corps = _corps_mpfb(**{"nose-scale-horiz-incr": 0.1, "nose-scale-horiz-decr": 0.0})
+    cfg = AvatarConfig(facial_traits=_visage_neutre(nose_width=0.2))
+
+    apply_morphology(corps, cfg)
+
+    blocs = corps.data.shape_keys.key_blocks
+    assert blocs["nose-scale-horiz-decr"].value == 0.6
+    # L'ancien cote "incr" est remis a zero quand le curseur passe sous 0.5.
+    assert blocs["nose-scale-horiz-incr"].value == 0.0

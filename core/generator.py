@@ -74,6 +74,13 @@ def apply_morphology(body_obj: Any, config: AvatarConfig) -> None:
         if key_name in shape_keys.key_blocks:
             shape_keys.key_blocks[key_name].value = float(value)
 
+    # Corps MPFB : ses shape keys de visage portent le nom des fichiers de targets.
+    face_weights = facial_target_weights(config.facial_traits)
+    for target in _all_face_targets():
+        key_name = target.split("/")[-1]
+        if key_name in shape_keys.key_blocks:
+            shape_keys.key_blocks[key_name].value = face_weights.get(target, 0.0)
+
     scale = config.morphology.height_scale
     armature_obj = bpy.data.objects.get("Mboa_Armature_Mixamo") if bpy else None
     if armature_obj is not None:
@@ -342,6 +349,11 @@ FACE_TARGETS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 }
 
 
+def _all_face_targets() -> list[str]:
+    """Tous les targets du visage, cotes "decr" et "incr" confondus."""
+    return [target for sides in FACE_TARGETS.values() for side in sides for target in side]
+
+
 def facial_target_weights(facial: FacialTraitsConfig) -> dict[str, float]:
     """Convertit les curseurs du visage (0..1) en poids de morph targets MPFB.
 
@@ -389,9 +401,12 @@ def _build_dynamic_mpfb_avatar(
     basemesh.name = "Mboa_Base_Body"
 
     # Traits du visage : avant le rig et les vetements, pour qu'ils s'ajustent au visage deforme.
+    # Tous les targets sont charges (poids 0 si inutiles) pour que l'apercu temps reel les regle.
     targets_dir = LocationService.get_mpfb_data("targets")
-    for target, weight in facial_target_weights(config.facial_traits).items():
-        TargetService.load_target(basemesh, os.path.join(targets_dir, f"{target}.target.gz"), weight=weight)
+    face_weights = facial_target_weights(config.facial_traits)
+    for target in _all_face_targets():
+        full_path = os.path.join(targets_dir, f"{target}.target.gz")
+        TargetService.load_target(basemesh, full_path, weight=face_weights.get(target, 0.0))
 
     # Materiau de carnation PBR compatible glTF + Eevee/Cycles
     skin_mat = blender.data.materials.new(name="Mboa_Skin_Shader")
