@@ -14,7 +14,7 @@ Cette fiche technique decrit l'integration de l'outil **AVATAR 3D** dans le pipe
 
 ## 2. Initialisation de la scene de base
 
-Avant la premiere utilisation sur un nouveau poste de travail, generer le fichier de base `assets/base/base_humanoid.blend` si celui-ci n'est pas deja recupere via Git LFS :
+Avant la premiere utilisation sur un nouveau poste de travail, generer le fichier de base `assets/base/base_humanoid.blend` si celui-ci est absent du depot clone :
 
 ```bash
 blender --background --python scripts/build_base_assets.py

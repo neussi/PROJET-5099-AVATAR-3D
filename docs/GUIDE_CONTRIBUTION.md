@@ -30,7 +30,7 @@ Utiliser des messages clairs et concis en francais :
 
 ## 3. Regles pour les fichiers 3D (`.blend` et textures)
 
-1. **Toujours utiliser Git LFS** : ne jamais forcer le suivi Git classique sur des fichiers `.blend`, `.png` ou `.exr`.
+1. **Fichiers binaires suivis directement par Git** (pas de Git LFS) : garder les `.blend` legers et ne jamais committer un fichier de plus de 50 Mo (seuil d'avertissement de GitHub).
 2. **Nettoyage avant commit** : purger les donnees orphelines dans Blender (`File > Clean Up > Purge Unused Data`) avant de sauvegarder.
 3. **Echelle et orientation** : travailler en metres (`Unit Scale = 1.0`), personnage oriente face a `-Y`, pieds poses a `Z = 0`.
 4. **Nommage des objets** :

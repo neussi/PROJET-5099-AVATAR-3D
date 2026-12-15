@@ -74,7 +74,7 @@ AVATAR-3D/
 - **Validation et donnees** : `dataclasses` (bibliotheque standard Python, zero dependance externe dans Blender), JSON pour les presets.
 - **Analyse de description (NLP local)** : analyseur lexical/semantique deterministe en Python pur, extensible par modele local (Ollama) sans connexion externe requise.
 - **Exports** : FBX, OBJ, glTF 2.0 (`.glb` / `.gltf`), armature compatible Mixamo.
-- **Qualite et versioning** : Git, Git LFS (pour `.blend` et textures), `pytest`, `ruff`.
+- **Qualite et versioning** : Git (les `.blend` sont suivis directement, sans Git LFS), `pytest`, `ruff`.
 
 ---
 
@@ -85,7 +85,6 @@ AVATAR-3D/
 ```bash
 git clone <url-du-depot>
 cd AVATAR-3D
-git lfs install
 ```
 
 ### 2. Environnement Python (tests et outils hors Blender)

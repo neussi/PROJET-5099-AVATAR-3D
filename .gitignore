@@ -31,3 +31,6 @@ renders/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Cahier des charges du client : garde en local, pas dans le depot
+/Groupe*Cahier des Charges*.pdf
