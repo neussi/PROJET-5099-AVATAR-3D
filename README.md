@@ -69,10 +69,11 @@ AVATAR-3D/
 
 ## Stack technique
 
-- **3D et Rendu** : Blender 4.x, Eevee (previsualisation temps reel), Cycles (rendu final).
+- **3D et Rendu** : Blender 4.2 LTS, Eevee (previsualisation temps reel), Cycles (rendu final).
+- **Generation des humains** : extension MPFB 2 (MakeHuman pour Blender) et son pack `makehuman_system_assets`.
 - **Developpement** : Python 3.11+, API Blender (`bpy`, `bmesh`, `mathutils`).
 - **Validation et donnees** : `dataclasses` (bibliotheque standard Python, zero dependance externe dans Blender), JSON pour les presets.
-- **Analyse de description (NLP local)** : analyseur lexical/semantique deterministe en Python pur, extensible par modele local (Ollama) sans connexion externe requise.
+- **Analyse de description (NLP local)** : analyseur lexical/semantique deterministe en Python pur, sans connexion externe requise.
 - **Exports** : FBX, OBJ, glTF 2.0 (`.glb` / `.gltf`), armature compatible Mixamo.
 - **Qualite et versioning** : Git (les `.blend` sont suivis directement, sans Git LFS), `pytest`, `ruff`.
 
@@ -101,12 +102,14 @@ pip install -r requirements.txt
 pytest
 ```
 
-### 4. Installer l'add-on dans Blender 4.x
+### 4. Installer l'add-on dans Blender 4.2
 
-1. Compresser le dossier `blender_addon/` (ou creer un lien symbolique dans le dossier `scripts/addons/` de Blender).
-2. Copier ou rendre accessible le package `core/` dans l'environnement Python de Blender.
-3. Dans Blender : `Edit > Preferences > Add-ons > Install...` puis activer **Mboa Avatar 3D Generator**.
-4. Ouvrir le panneau lateral du Viewport 3D (touche `N`) sous l'onglet **Mboa Avatar**.
+Prerequis : **Blender 4.2 LTS**, l'extension **MPFB 2** et son pack `makehuman_system_assets`
+(procedure detaillee dans le [guide utilisateur](docs/GUIDE_UTILISATEUR.md)).
+
+1. Creer l'archive : `python -m core.cli package-addon` (resultat : `dist/mboa_avatar_3d_addon.zip`).
+2. Dans Blender : `Edit > Preferences > Add-ons`, menu deroulant, `Install from Disk...`, puis activer **Mboa Avatar 3D Generator**.
+3. Ouvrir le panneau lateral du Viewport 3D (touche `N`) sous l'onglet **Mboa Avatar**.
 
 ---
 
