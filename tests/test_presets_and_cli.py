@@ -1,5 +1,6 @@
 """Tests de couverture des presets de diversite, variantes, exports et packaging."""
 
+import ast
 import json
 import zipfile
 from copy import deepcopy
@@ -94,6 +95,34 @@ def test_package_blender_addon_inclut_les_presets(tmp_path: Path):
     assert presets
     for preset in presets:
         assert f"mboa_avatar_3d/presets/{preset.name}" in names
+
+
+def test_package_blender_addon_n_occupe_pas_les_noms_globaux(tmp_path: Path):
+    """L'add-on installe ne doit pas prendre les noms `core` ou `blender_addon` dans sys.modules.
+
+    Sinon, dans Blender, sa copie de `core` masque celle du depot pour le serveur web et les
+    scripts : tous leurs `from core... import` chargeraient l'ancienne version de l'add-on.
+    """
+    zip_file = package_blender_addon(tmp_path / "mboa_addon.zip")
+    imports_absolus = []
+    with zipfile.ZipFile(zip_file, "r") as zf:
+        root_init = zf.read("mboa_avatar_3d/__init__.py").decode("utf-8")
+        for name in zf.namelist():
+            if not name.endswith(".py"):
+                continue
+            tree = ast.parse(zf.read(name).decode("utf-8"), filename=name)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.level == 0:
+                    modules = [node.module or ""]
+                elif isinstance(node, ast.Import):
+                    modules = [alias.name for alias in node.names]
+                else:
+                    continue
+                for module in modules:
+                    if module.split(".")[0] in {"core", "blender_addon"}:
+                        imports_absolus.append(f"{name}:{node.lineno} {module}")
+    assert imports_absolus == []
+    assert "sys.path" not in root_init
 
 
 def test_apply_ui_overrides_conserve_les_champs_absents_de_l_interface():

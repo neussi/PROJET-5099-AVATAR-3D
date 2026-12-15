@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import sys
 import zipfile
 from pathlib import Path
@@ -12,6 +13,28 @@ from core.presets_manager import create_variant, list_presets, load_preset
 from core.schema import HairStyleId, OutfitStyleId
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+ADDON_PACKAGES = ("blender_addon", "core")
+
+
+def _make_imports_relative(source: str, depth: int) -> str:
+    """Transforme `from core.x import y` en `from ..core.x import y` pour la copie de l'add-on.
+
+    Dans le depot, `core` et `blender_addon` sont des paquets de premier niveau. Dans le zip, ils
+    deviennent `mboa_avatar_3d.core` et `mboa_avatar_3d.blender_addon`. Avec des imports relatifs,
+    l'add-on n'a plus besoin d'ajouter son dossier a sys.path et ne prend plus le nom global
+    `core` : sa copie ne masque donc plus celle du depot (serveur web, scripts).
+    `depth` est le nombre de parties du chemin du fichier (core/generator.py -> 2 -> `..`).
+    """
+    lines = source.splitlines(keepends=True)
+    for node in ast.walk(ast.parse(source)):
+        if (
+            isinstance(node, ast.ImportFrom)
+            and node.level == 0
+            and (node.module or "").split(".")[0] in ADDON_PACKAGES
+        ):
+            index, col = node.lineno - 1, node.col_offset
+            lines[index] = lines[index][:col] + lines[index][col:].replace("from ", "from " + "." * depth, 1)
+    return "".join(lines)
 
 
 def package_blender_addon(output_zip: str | Path | None = None) -> Path:
@@ -30,24 +53,20 @@ def package_blender_addon(output_zip: str | Path | None = None) -> Path:
         '    "description": "Generation parametrique et textuelle d\'avatars 3D",\n'
         '    "category": "Object",\n'
         "}\n\n"
-        "from pathlib import Path\n"
-        "import sys\n\n"
-        "_PKG_DIR = str(Path(__file__).resolve().parent)\n"
-        "if _PKG_DIR not in sys.path:\n"
-        "    sys.path.insert(0, _PKG_DIR)\n\n"
-        "from blender_addon import register, unregister\n\n"
+        "from .blender_addon import register, unregister\n\n"
         '__all__ = ["bl_info", "register", "unregister"]\n'
     )
 
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("mboa_avatar_3d/__init__.py", root_init)
-        for folder_name in ("blender_addon", "core"):
+        for folder_name in ADDON_PACKAGES:
             folder = ROOT_DIR / folder_name
             for file_path in folder.rglob("*.py"):
                 if "__pycache__" in file_path.parts:
                     continue
-                arcname = Path("mboa_avatar_3d") / file_path.relative_to(ROOT_DIR)
-                zf.write(file_path, arcname=str(arcname))
+                relative = file_path.relative_to(ROOT_DIR)
+                source = _make_imports_relative(file_path.read_text(encoding="utf-8"), depth=len(relative.parts))
+                zf.writestr(str(Path("mboa_avatar_3d") / relative), source)
         # Les presets JSON sont lus par core/presets_manager.py dans mboa_avatar_3d/presets/.
         for preset_path in list_presets():
             arcname = Path("mboa_avatar_3d") / "presets" / preset_path.name
