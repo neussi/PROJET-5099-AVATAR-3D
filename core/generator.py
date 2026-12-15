@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib
 import re
 import sys
-from collections.abc import Container, Iterable
+from collections.abc import Callable, Container, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -306,6 +306,37 @@ def _select_mpfb_assets(config: AvatarConfig) -> tuple[str | None, list[tuple[st
     return hair_rel, clothes
 
 
+Piece = tuple[str, str, str]  # (nom de l'objet, chemin relatif du .mhclo, type d'asset MPFB)
+
+
+def base_pack_outfit(config: AvatarConfig) -> list[Piece]:
+    """Tenue de repli tiree du pack d'assets de base MakeHuman (installe avec MPFB).
+
+    Les tenues traditionnelles viennent de packs communautaires separes : sans eux, l'avatar
+    serait genere nu. Ce survetement et ces chaussures font partie du pack de base.
+    """
+    suit = "female_casualsuit02" if config.gender_presentation.value == "feminine" else "male_casualsuit02"
+    return [
+        ("Outfit_Contemporary_Casual", f"clothes/{suit}/{suit}.mhclo", "Clothes"),
+        ("Mboa_Sneakers", "clothes/shoes02/shoes02.mhclo", "Clothes"),
+    ]
+
+
+def resolve_outfit(
+    preferred: list[Piece], fallback: list[Piece], exists: Callable[[str], bool]
+) -> tuple[list[Piece], list[str]]:
+    """Choisit les pieces a charger et renvoie aussi les assets manquants de la tenue voulue.
+
+    Si une seule piece de la tenue manque, toute la tenue est remplacee par `fallback` : une tenue
+    a moitie chargee (des chaussures sans robe) serait pire. Les accessoires (objets "Acc_") sont
+    a part : un accessoire absent est simplement ignore au chargement.
+    """
+    garments = [piece for piece in preferred if not piece[0].startswith("Acc_")]
+    accessories = [piece for piece in preferred if piece[0].startswith("Acc_")]
+    missing = [rel for _, rel, _ in garments if not exists(rel)]
+    return (fallback if missing else garments) + accessories, missing
+
+
 # MPFB est une extension Blender : son module s'appelle bl_ext.<depot>.mpfb, ou le depot
 # depend de l'installation (blender_org via "Get Extensions", user_default via un zip...).
 MPFB_MODULE_PATTERN = re.compile(r"^bl_ext\.[^.]+\.mpfb$")
@@ -485,7 +516,17 @@ def _build_dynamic_mpfb_avatar(
     _load_asset("Mboa_Eyes", "eyes/high-poly/high-poly.mhclo", "Eyes")
     _load_asset("Mboa_Eyebrows", "eyebrows/eyebrow001/eyebrow001.mhclo", "Eyebrows")
 
-    hair_rel, clothes = _select_mpfb_assets(config)
+    hair_rel, preferred = _select_mpfb_assets(config)
+    clothes, missing = resolve_outfit(
+        preferred, base_pack_outfit(config), exists=lambda rel: _resolve_asset_path(rel) is not None
+    )
+    if missing:
+        print(
+            f"[WARN] Tenue '{config.outfit.style.value}' indisponible, assets manquants : "
+            f"{', '.join(missing)}. Tenue de base utilisee a la place (installez le pack "
+            "d'assets MakeHuman qui les contient).",
+            flush=True,
+        )
     if hair_rel:
         _load_asset("Hair_Active", hair_rel, "Hair", is_hair=True)
     for obj_name, rel_path, asset_type in clothes:
