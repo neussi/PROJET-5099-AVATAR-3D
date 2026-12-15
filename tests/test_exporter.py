@@ -66,6 +66,23 @@ def test_export_avatar_refuse_une_scene_sans_avatar(monkeypatch, tmp_path):
     assert list(tmp_path.iterdir()) == []  # aucun fichier vide n'est cree
 
 
+def test_export_fbx_embarque_textures_et_animations(monkeypatch, tmp_path):
+    options: dict = {}
+    fake = _fake_bpy([FakeObject("Mboa_Base_Body"), FakeObject("Mboa_Armature_Mixamo")])
+    fake.ops = SimpleNamespace(export_scene=SimpleNamespace(fbx=lambda **kw: options.update(kw)))
+    monkeypatch.setattr(exporter, "bpy", fake)
+
+    exporter.export_avatar(load_preset("personnage_b"), ExportConfig(formats=["fbx"], output_dir=str(tmp_path)))
+
+    # Animations : une prise par piste NLA (Respiration_Studio, Marche_4D), pas toutes les actions.
+    assert options["bake_anim"] is True
+    assert options["bake_anim_use_nla_strips"] is True
+    assert options["bake_anim_use_all_actions"] is False
+    # Textures copiees dans le .fbx : le fichier reste complet sur un autre poste.
+    assert options["path_mode"] == "COPY"
+    assert options["embed_textures"] is True
+
+
 @pytest.mark.parametrize(
     ("nom", "attendu"),
     [

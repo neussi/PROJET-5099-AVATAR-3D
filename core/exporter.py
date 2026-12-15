@@ -92,7 +92,15 @@ def export_avatar(config: AvatarConfig, export_cfg: ExportConfig) -> list[Path]:
                     filepath=str(target),
                     use_selection=True,
                     add_leaf_bones=False,
-                    bake_anim=False,
+                    # Une prise d'animation par piste NLA (Respiration_Studio, Marche_4D),
+                    # sans les actions d'autres objets du fichier.
+                    bake_anim=True,
+                    bake_anim_use_nla_strips=True,
+                    bake_anim_use_all_actions=False,
+                    # Textures copiees dans le .fbx : sans cela il ne garde que des chemins
+                    # absolus vers ce poste, et les textures manquent chez le studio.
+                    path_mode="COPY",
+                    embed_textures=True,
                 )
             elif fmt == "obj":
                 bpy.ops.wm.obj_export(filepath=str(target), export_selected_objects=True)

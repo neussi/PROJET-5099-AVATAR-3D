@@ -54,6 +54,7 @@ Pour decliner rapidement une foule ou un meme personnage a un autre age :
 1. Choisir le format souhaite dans **Variantes et Export** :
    - **glTF (.glb)** : recommande pour le web, la previz rapide et les echanges legers.
    - **FBX (.fbx)** : recommande pour importer des animations Mixamo et l'integration Blender/Unity/Unreal.
+     Le fichier contient les textures et les deux animations (`Respiration_Studio`, `Marche_4D`).
    - **OBJ (.obj)** : maillage statique sans squelette.
 2. Cliquer sur **Exporter l'avatar**.
 3. Le fichier est automatiquement range et nomme dans `exports/<Nom_Personnage>/`.
