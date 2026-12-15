@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Personnages de démonstration - AVATAR 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="entete">
+  <div class="projet">AVATAR 3D · Livrable 3</div>
+  <h1>Personnages de démonstration</h1>
+  <div class="meta">{{NB_DEMO}} personnages · exports FBX, glTF et OBJ · scène Blender</div>
+</header>
+
+<p>Les trois cas tests de l'annexe 7.2 et deux tenues camerounaises ont été générés, exportés dans les trois
+formats, puis réunis dans une même scène Blender.</p>
+
+<figure>
+  <img src="../images/scene_demo.png" alt="">
+  <figcaption>De gauche à droite : cas A (femme, 28 ans, afro, tenue contemporaine) ; cas B (homme, 55 ans,
+  crâne rasé, grand boubou brodé) ; cas C (homme, 19 ans, tenue urbaine) ; femme en toghu ; femme en pagne et mayafi.</figcaption>
+</figure>
+
+<h2>Contrôle des exports</h2>
+<p>Chaque fichier FBX a été réimporté dans Blender pour compter son contenu. Les fichiers GLB et OBJ ont été lus directement.</p>
+{{TABLE_EXPORTS}}
+<p>Le squelette compte 52 os nommés selon la convention Mixamo (<code>mixamorig:Hips</code>, etc.).
+Les deux animations sont <code>Respiration_Studio</code> et <code>Marche_4D</code>. Les textures sont intégrées au FBX.</p>
+
+<h2>Fichiers remis</h2>
+<table>
+  <tr><th>Fichier</th><th>Contenu</th></tr>
+  <tr><td><code>dist/livrables/scene_demonstration.blend</code></td><td>Scène avec les {{NB_DEMO}} personnages, textures intégrées</td></tr>
+  <tr><td><code>dist/livrables/exports/&lt;Personnage&gt;/*.fbx</code></td><td>Maillages, squelette, 2 animations, textures</td></tr>
+  <tr><td><code>dist/livrables/exports/&lt;Personnage&gt;/*.glb</code></td><td>Maillages, squelette, 2 animations, textures</td></tr>
+  <tr><td><code>dist/livrables/exports/&lt;Personnage&gt;/*.obj</code></td><td>Maillages statiques et matériaux</td></tr>
+</table>
+
+<div class="pied">AVATAR 3D · Personnages de démonstration</div>
+</body>
+</html>

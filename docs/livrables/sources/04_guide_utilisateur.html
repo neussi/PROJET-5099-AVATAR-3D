@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Guide utilisateur - AVATAR 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="entete">
+  <div class="projet">AVATAR 3D · Livrable 4</div>
+  <h1>Guide utilisateur</h1>
+  <div class="meta">Pour les artistes du studio · Blender 4.2 LTS · aucune programmation requise</div>
+</header>
+
+<h2>1. Installer</h2>
+<p>À faire une seule fois par poste.</p>
+<ol>
+  <li>Installer <b>Blender 4.2 LTS</b> depuis blender.org.</li>
+  <li>Dans <b>Edit › Preferences › Get Extensions</b>, chercher <b>MPFB</b> et cliquer sur <b>Install</b>.</li>
+  <li>Télécharger le pack <code>makehuman_system_assets.zip</code> (static.makehumancommunity.org/assets/assetpacks.html).
+    Dans la vue 3D, touche <b>N</b>, onglet <b>MPFB</b>, <b>Apply assets › Library Settings › Load pack from zip file</b>.</li>
+  <li>Dans <b>Edit › Preferences › Add-ons</b>, menu en haut à droite, <b>Install from Disk</b>, choisir
+    <code>mboa_avatar_3d_addon.zip</code>, puis cocher <b>Mboa Avatar 3D Generator</b>.</li>
+</ol>
+<p class="note">Si un cadre « Generation impossible » s'affiche dans le panneau, il indique l'étape qui manque.</p>
+
+<h2>2. Ouvrir le panneau</h2>
+<p>Dans la vue 3D, touche <b>N</b>, onglet <b>Mboa Avatar</b>. Passer l'affichage en <b>Material Preview</b>
+pour voir la carnation et les tissus.</p>
+
+<figure class="cadre">
+  <img src="../images/panneau_addon.png" alt="">
+  <figcaption>Le panneau après la génération d'un personnage depuis une description.</figcaption>
+</figure>
+
+<h2 class="saut">3. Créer un personnage</h2>
+<div class="deux-colonnes">
+<div>
+<h3>Depuis une description</h3>
+<ol>
+  <li>Saisir un <b>Nom</b> et une phrase en français, par exemple :
+    « Un homme de 55 ans, carnation foncée, crâne rasé, corpulence forte, en grand boubou brodé ».</li>
+  <li>Cliquer sur <b>Générer en 1 clic</b>. Le bouton <b>Analyser la description</b> règle seulement les curseurs, sans générer.</li>
+</ol>
+<h3>Depuis un preset</h3>
+<ol>
+  <li>Choisir un modèle dans <b>Presets de diversité</b>.</li>
+  <li>Cliquer sur <b>Charger le preset</b>.</li>
+</ol>
+<h3>Ajuster</h3>
+<p>Les curseurs <b>Morphologie et Carnation</b> (âge, mélanine, sous-ton, taille, corpulence, musculature,
+visage, nez, lèvres) et les listes <b>Coiffure</b> et <b>Tenue</b> modifient le personnage.
+Cliquer ensuite sur <b>Générer l'avatar 3D</b>.</p>
+</div>
+<div>
+<h3>Tenues camerounaises</h3>
+<table>
+  <tr><th>Tenue</th><th>Exemple de phrase</th></tr>
+  <tr><td>Grand boubou</td><td>« homme en grand boubou brodé »</td></tr>
+  <tr><td>Kaba ngondo</td><td>« femme en kaba ngondo »</td></tr>
+  <tr><td>Sandja</td><td>« homme en sandja »</td></tr>
+  <tr><td>Toghu</td><td>« femme de 60 ans en toghu »</td></tr>
+  <tr><td>Obom</td><td>« homme en obom pour un mariage »</td></tr>
+  <tr><td>Ndop</td><td>« femme en robe ndop »</td></tr>
+  <tr><td>Pagne et mayafi</td><td>« femme du Grand-Nord avec un mayafi »</td></tr>
+  <tr><td>Wax</td><td>« jeune homme en chemise wax »</td></tr>
+  <tr><td>Boubou bamoun</td><td>« homme en boubou bamoun »</td></tr>
+</table>
+<p><b>Teinte principale</b> et <b>Teinte secondaire</b> (code couleur, par exemple <code>#8B1E2D</code>)
+recolorent le tissu en gardant les motifs. Le mayafi masque la coiffure.</p>
+</div>
+</div>
+
+<h2>4. Sauvegarder et décliner</h2>
+<ul>
+  <li><b>Sauvegarder comme preset</b> enregistre les réglages actuels dans <code>presets/</code>.</li>
+  <li><b>Créer une variante</b> génère une copie vieillie de 5 ans, suffixée <code>_var</code>, à ajuster.</li>
+</ul>
+
+<h2 class="saut">5. Exporter</h2>
+<div class="deux-colonnes">
+<div>
+<ol>
+  <li>Enregistrer le fichier <code>.blend</code> (<b>Ctrl+S</b>) : l'export se range à côté de lui.</li>
+  <li>Choisir le <b>Format</b> :
+    <ul>
+      <li><b>FBX</b> : pour l'animation, avec squelette, animations et textures ;</li>
+      <li><b>glTF (.glb)</b> : fichier unique et léger, avec squelette et animations ;</li>
+      <li><b>OBJ</b> : maillage statique.</li>
+    </ul>
+  </li>
+  <li>Cliquer sur <b>Exporter l'avatar</b>. Le fichier est créé dans
+    <code>exports/&lt;Nom&gt;/&lt;Nom&gt;_&lt;coiffure&gt;_&lt;date&gt;</code>.</li>
+</ol>
+</div>
+<figure class="cadre">
+  <img src="../images/panneau_addon_export.png" alt="">
+  <figcaption>Section Génération, Variantes et Export.</figcaption>
+</figure>
+</div>
+
+<h2>6. En cas de problème</h2>
+<table>
+  <tr><th>Symptôme</th><th>Solution</th></tr>
+  <tr><td>Cadre « Generation impossible »</td><td>Installer MPFB ou son pack d'assets (section 1)</td></tr>
+  <tr><td>Export refusé</td><td>Enregistrer d'abord le fichier <code>.blend</code></td></tr>
+  <tr><td>Couleurs grises dans la vue</td><td>Passer en <b>Material Preview</b> ou <b>Rendered</b></td></tr>
+  <tr><td>Personnage précédent remplacé</td><td>Normal : une génération remplace l'avatar en cours. Exporter avant d'en créer un autre.</td></tr>
+</table>
+
+<div class="pied">AVATAR 3D · Guide utilisateur</div>
+</body>
+</html>

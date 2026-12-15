@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Guide d'intégration - AVATAR 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="entete">
+  <div class="projet">AVATAR 3D · Livrable 5</div>
+  <h1>Guide d'intégration</h1>
+  <div class="meta">Fiche technique pour le pipeline Blender du studio</div>
+</header>
+
+<h2>1. Prérequis</h2>
+<table>
+  <tr><th>Élément</th><th>Valeur</th></tr>
+  <tr><td>Logiciel</td><td>Blender 4.2 LTS (version testée : {{BLENDER}})</td></tr>
+  <tr><td>Extension requise</td><td>MPFB 2 et son pack <code>makehuman_system_assets</code></td></tr>
+  <tr><td>Rendu</td><td>Eevee pour la prévisualisation, Cycles pour le rendu final</td></tr>
+  <tr><td>Réseau</td><td>Utile uniquement pour installer MPFB et le pack. Ensuite, tout fonctionne en local.</td></tr>
+  <tr><td>Dépendances Python</td><td>Aucune : le cœur n'utilise que la bibliothèque standard de Python</td></tr>
+</table>
+
+<h2>2. Contenu d'un personnage</h2>
+<table>
+  <tr><th>Objet Blender</th><th>Rôle</th></tr>
+  <tr><td><code>Mboa_Armature_Mixamo</code></td><td>Squelette de 52 os au nommage Mixamo (<code>mixamorig:Hips</code>, <code>mixamorig:Spine</code>…)</td></tr>
+  <tr><td><code>Mboa_Base_Body</code></td><td>Corps, matériau de carnation <code>Mboa_Skin_Shader</code></td></tr>
+  <tr><td><code>Mboa_Eyes</code>, <code>Mboa_Eyebrows</code></td><td>Yeux et sourcils</td></tr>
+  <tr><td><code>Hair_Active</code></td><td>Coiffure (absente pour un crâne rasé ou sous un voile)</td></tr>
+  <tr><td><code>Outfit_*</code>, <code>Mboa_Sneakers</code></td><td>Vêtements et chaussures, rattachés au squelette</td></tr>
+  <tr><td>Actions <code>Respiration_Studio</code>, <code>Marche_4D</code></td><td>Deux animations de démonstration, une piste NLA chacune</td></tr>
+</table>
+<p>Unités : mètres, axe Z vers le haut, pieds au sol à l'origine. Topologie : quads uniquement.
+Taille mesurée sur les presets : {{HAUTEUR_MIN}} à {{HAUTEUR_MAX}} m.</p>
+
+<h2>3. Formats d'export</h2>
+<table>
+  <tr><th>Format</th><th>Contenu</th><th>Usage conseillé</th></tr>
+  <tr><td>FBX</td><td>Maillages, squelette, 2 animations, textures intégrées</td><td>Animation, reprise d'animations Mixamo</td></tr>
+  <tr><td>glTF binaire (.glb)</td><td>Maillages, squelette, 2 animations, textures</td><td>Échange léger, fichier unique</td></tr>
+  <tr><td>OBJ</td><td>Maillages et matériaux, sans squelette</td><td>Modélisation, impression, retouche</td></tr>
+</table>
+<p>Nommage : <code>exports/&lt;Nom&gt;/&lt;Nom&gt;_&lt;coiffure&gt;_&lt;AAAAMMJJ&gt;.&lt;ext&gt;</code>, à côté du fichier
+<code>.blend</code>. Un dossier par personnage évite les écrasements entre versions.</p>
+
+<h2>4. Insertion dans le pipeline</h2>
+<ol>
+  <li><b>Création</b> : l'artiste génère le personnage dans son fichier de travail (guide utilisateur).</li>
+  <li><b>Validation</b> : contrôle visuel en Material Preview, ajustement des curseurs, sauvegarde en preset.</li>
+  <li><b>Export</b> : FBX pour l'équipe animation.</li>
+  <li><b>Animation</b> : import du FBX dans le fichier de plan (<b>File › Import › FBX</b>), ou application
+    d'une action Mixamo au squelette dans <b>Dope Sheet › Action Editor</b>.</li>
+  <li><b>Rendu</b> : Eevee ou Cycles, sans conversion de matériau.</li>
+</ol>
+<p class="note">Une génération remplace l'avatar en cours dans la scène. Pour réunir plusieurs personnages
+dans un plan, exporter chacun puis les importer, ou les ajouter depuis leur fichier <code>.blend</code>
+(<b>File › Append</b>).</p>
+
+<h2>5. Traitement par lot</h2>
+<p>Les configurations se préparent sans ouvrir l'interface, depuis le dossier du projet :</p>
+<pre>python -m core.cli parse "Femme de 28 ans, carnation ambrée, afro court" --name Perso_01 --out presets/perso_01.json
+python -m core.cli variant personnage_a --suffix senior --age-delta 25
+python -m core.cli package-addon</pre>
+<p>La génération et l'export complets se scriptent dans Blender sans fenêtre, comme le fait
+<code>scripts/build_livrables.py</code> :</p>
+<pre>from core.generator import build_avatar
+from core.exporter import export_avatar
+from core.presets_manager import load_preset
+from core.schema import ExportConfig
+
+config = load_preset("personnage_b")
+build_avatar(config)
+export_avatar(config, ExportConfig(formats=["fbx", "gltf"], output_dir="exports"))</pre>
+
+<h2>6. Ajouter une tenue</h2>
+<p>Une tenue est un vêtement MakeHuman (<code>.mhclo</code>, <code>.obj</code>, <code>.mhmat</code>, texture et masque de
+teinte) placé dans <code>assets/outfits/clothes/</code>, puis déclarée dans <code>core/outfits.py</code>. Les vêtements
+fournis sont produits par <code>scripts/clothes_builder.py</code> et <code>scripts/textures_builder.py</code>.</p>
+
+<div class="pied">AVATAR 3D · Guide d'intégration</div>
+</body>
+</html>

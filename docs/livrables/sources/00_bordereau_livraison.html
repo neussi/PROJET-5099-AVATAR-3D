@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bordereau de livraison - AVATAR 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="entete">
+  <div class="projet">AVATAR 3D · Studio Mboa Motion · ENSPY, UE ANI IA 5099</div>
+  <h1>Bordereau de livraison</h1>
+  <div class="meta">Groupe 1 · Décembre 2026 · Blender {{BLENDER}}</div>
+</header>
+
+<p>Ce bordereau recense les six livrables demandés à la section 5.1 du cahier des charges et indique
+où se trouve chacun d'eux dans le dépôt du projet.</p>
+
+<table>
+  <tr><th>N°</th><th>Livrable (cahier §5.1)</th><th>Contenu remis</th><th>Emplacement</th></tr>
+  <tr>
+    <td>1</td>
+    <td>Outil de génération</td>
+    <td>Add-on Blender « Mboa Avatar 3D » : description en français, curseurs, presets,
+      génération, variantes et export. Le cœur Python est livré avec ses tests automatisés.</td>
+    <td><code>blender_addon/</code>, <code>core/</code><br>
+      archive : <code>python -m core.cli package-addon</code></td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>Bibliothèque de presets</td>
+    <td>{{NB_PRESETS}} personnages de référence (au moins 10 demandés), avec un rendu et les paramètres de chacun.</td>
+    <td><code>presets/</code><br><code>02_bibliotheque_presets.pdf</code></td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>Personnages de démonstration</td>
+    <td>{{NB_DEMO}} personnages exportés en FBX, glTF et OBJ, puis réunis dans une scène Blender.</td>
+    <td><code>dist/livrables/</code><br><code>03_personnages_demonstration.pdf</code></td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td>Documentation utilisateur</td>
+    <td>Guide illustré pour les artistes, de l'installation à l'export.</td>
+    <td><code>04_guide_utilisateur.pdf</code></td>
+  </tr>
+  <tr>
+    <td>5</td>
+    <td>Guide d'intégration</td>
+    <td>Fiche technique : prérequis, contenu des fichiers, conventions et insertion dans le pipeline Blender.</td>
+    <td><code>05_guide_integration.pdf</code></td>
+  </tr>
+  <tr>
+    <td>6</td>
+    <td>Rapport technique</td>
+    <td>Choix de conception, architecture, mesures des critères d'acceptation et limites connues.</td>
+    <td><code>06_rapport_technique.pdf</code></td>
+  </tr>
+</table>
+
+<h2>Reproduire les livrables</h2>
+<p>Les mesures, les rendus, les exports et la scène sont produits par un script, sans intervention manuelle :</p>
+<pre>blender --background --factory-startup --python scripts/build_livrables.py
+python scripts/ecrire_livrables.py</pre>
+<p>Le premier script exige Blender 4.2 avec MPFB 2 et son pack d'assets de base. Le second assemble
+les documents PDF à partir de <code>docs/livrables/sources/</code> et de <code>docs/livrables/mesures.json</code>.</p>
+
+<h2>Recette</h2>
+<p>Le protocole de la section 5.3 du cahier des charges se déroule avec les documents 4 et 6 :
+installation, génération des trois cas de l'annexe 7.2, contrôle de la topologie, export puis import
+dans une scène Blender. Les résultats mesurés figurent dans le rapport technique.</p>
+
+<div class="pied">AVATAR 3D · Bordereau de livraison</div>
+</body>
+</html>
