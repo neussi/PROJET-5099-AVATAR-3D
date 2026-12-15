@@ -10,7 +10,7 @@ Projet realise dans le cadre de l'UE **ANI IA 5099 - Projets d'IA et d'Art Techn
 
 ---
 
-## Equipe projet (Groupe 1)
+## Equipe projet (Groupe 3)
 
 | N° | Nom et Prenoms | Matricule | Role principal |
 | :--- | :--- | :--- | :--- |

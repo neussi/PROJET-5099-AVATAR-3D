@@ -2,7 +2,7 @@
 
 bl_info = {
     "name": "Mboa Avatar 3D Generator",
-    "author": "Groupe 1 - ENSPY (UE ANI IA 5099)",
+    "author": "Groupe 3 - ENSPY (UE ANI IA 5099)",
     "version": (0, 2, 0),
     "blender": (4, 0, 0),
     "location": "View3D > Sidebar > Mboa Avatar",
