@@ -35,8 +35,7 @@ def _apply_config_to_props(props, cfg: AvatarConfig) -> None:
     props.hair_style = cfg.hair.style.value
     props.outfit_style = cfg.outfit.style.value
 
-    if bpy.data.objects.get("Mboa_Base_Body") is not None:
-        build_avatar(cfg)
+    build_avatar(cfg)
 
 
 class MBOA_OT_GenerateFromText(bpy.types.Operator):
