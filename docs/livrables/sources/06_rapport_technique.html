@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport technique - AVATAR 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="entete">
+  <div class="projet">AVATAR 3D · Livrable 6</div>
+  <h1>Rapport technique</h1>
+  <div class="meta">Choix de conception, architecture, résultats et limites · Blender {{BLENDER}}</div>
+</header>
+
+<h2>1. Besoin</h2>
+<p>Studio Mboa Motion veut ramener la création d'un personnage 3D africain prêt pour la production de plusieurs
+semaines à moins de 15 minutes, dans Blender, avec des exports FBX, OBJ et glTF sur un squelette standard,
+et une représentation fidèle des morphologies, carnations, coiffures et tenues.</p>
+
+<h2>2. Choix de conception</h2>
+<table>
+  <tr><th>Choix</th><th>Raison</th></tr>
+  <tr><td>Add-on Blender, sans application externe</td><td>Les artistes restent dans leur outil de production.</td></tr>
+  <tr><td>Corps, rig et ajustement des vêtements par MPFB 2</td><td>Base humaine open source, en quads, avec cibles de morphologie et squelette Mixamo déjà validés.</td></tr>
+  <tr><td>Cœur Python sans dépendance</td><td>Fonctionne dans le Python embarqué de Blender, sans installation de paquets.</td></tr>
+  <tr><td>Carnation continue (mélanine, sous-ton)</td><td>Évite des catégories figées et couvre toute la gamme des carnations.</td></tr>
+  <tr><td>Description en français analysée localement</td><td>Règles déterministes : résultat reproductible, aucune donnée envoyée hors du poste.</td></tr>
+  <tr><td>Tenues camerounaises créées pour le projet</td><td>9 tenues documentées par aire culturelle, 18 vêtements avec motifs originaux et masques de teinte.</td></tr>
+  <tr><td>Presets en JSON</td><td>Lisibles, versionnables, réutilisables d'un plan à l'autre.</td></tr>
+</table>
+
+<h2>3. Architecture</h2>
+<pre>Description (FR) ──► core/nlp_parser.py ──┐
+Curseurs du panneau ──────────────────────┼──► AvatarConfig (core/schema.py)
+Preset JSON ──► core/presets_manager.py ──┘            │
+                                                      ▼
+                       core/generator.py ──► MPFB 2 : corps, cibles du visage, rig Mixamo
+                         │                    vêtements (core/outfits.py, core/outfit_colors.py)
+                         │                    carnation (core/skin.py), 2 animations
+                         ▼
+                       core/exporter.py ──► FBX · glTF · OBJ</pre>
+<table>
+  <tr><th>Module</th><th>Rôle</th></tr>
+  <tr><td><code>blender_addon/</code></td><td>Panneau, propriétés et boutons de l'onglet Mboa Avatar</td></tr>
+  <tr><td><code>core/schema.py</code></td><td>Configuration d'un personnage et validation des plages</td></tr>
+  <tr><td><code>core/nlp_parser.py</code></td><td>Âge, genre, carnation, coiffure, morphologie et tenue extraits du texte</td></tr>
+  <tr><td><code>core/generator.py</code></td><td>Construction du personnage avec MPFB, vérification des prérequis</td></tr>
+  <tr><td><code>core/outfits.py</code>, <code>core/outfit_colors.py</code></td><td>Table des tenues et recoloration par masque</td></tr>
+  <tr><td><code>core/exporter.py</code></td><td>Sélection de l'avatar, nommage et export</td></tr>
+  <tr><td><code>core/cli.py</code></td><td>Commandes en ligne : analyse, variantes, archive de l'add-on</td></tr>
+</table>
+
+<h2>4. Critères d'acceptation (cahier §5.2)</h2>
+<table>
+  <tr><th>Critère</th><th>Exigence</th><th>Résultat mesuré</th><th>Statut</th></tr>
+  <tr><td>Topologie</td><td>Majoritairement en quads</td><td>{{QUADS_MIN}} % de quads au minimum, {{NGONES_MAX}} n-gone, {{TRI_MIN}} à {{TRI_MAX}} triangles équivalents</td><td>Atteint</td></tr>
+  <tr><td>Diversité</td><td>Grille de contrôle</td><td>{{NB_PRESETS}} presets, âges {{AGE_MIN}} à {{AGE_MAX}} ans, mélanine {{MELANINE_MIN}} à {{MELANINE_MAX}}, {{NB_COIFFURES}} coiffures, {{NB_TENUES}} tenues (livrable 2)</td><td>Atteint, coiffures à enrichir</td></tr>
+  <tr><td>Performance</td><td>Moins de 15 minutes</td><td>Génération {{GEN_MIN}} à {{GEN_MAX}} s, export 3 formats {{EXPORT_MAX}} s au plus : environ {{TOTAL_MAX}} s par personnage</td><td>Atteint</td></tr>
+  <tr><td>Export</td><td>Sans correction manuelle bloquante</td><td>FBX réimporté : 52 os, 2 animations, textures présentes (livrable 3)</td><td>Atteint</td></tr>
+  <tr><td>Validation artistique</td><td>Avis du studio</td><td>Planches des livrables 2 et 3 soumises à l'équipe artistique</td><td>À valider par le client</td></tr>
+</table>
+
+<h2>5. Mesures par preset</h2>
+<p>Poste Windows 11, Blender {{BLENDER}}, mesures produites par <code>scripts/build_livrables.py</code>.
+Les faces sont comptées après modificateurs sur tout l'avatar (corps, yeux, cheveux, vêtements).</p>
+{{TABLE_MESURES}}
+
+<h2>6. Tests</h2>
+<p>208 tests automatisés (<code>pytest</code>) couvrent le schéma, l'analyse du texte, les presets, la carnation,
+les noms d'export, les prérequis MPFB et les vêtements. Ils passent sur la branche principale et en intégration
+continue. La chaîne complète dans Blender est vérifiée par <code>scripts/verify_integration.py</code>
+(18 vêtements) et <code>scripts/build_livrables.py</code>.</p>
+
+<h2>7. Limites connues</h2>
+<ol>
+  <li><b>Coiffures</b> : le pack MPFB ne fournit qu'une coiffure afro et une coiffure tressée. Locks et tresses
+    longues reprennent donc la même coiffure ; des coiffures dédiées restent à modéliser.</li>
+  <li><b>Recoloration</b> : la teinte principale s'applique à toutes les pièces d'une tenue (tunique et pantalon).
+    La robe en obom n'a pas de zone de teinte principale.</li>
+  <li><b>Un avatar à la fois</b> : chaque génération remplace l'avatar en cours ; plusieurs personnages se
+    réunissent par import ou par ajout depuis un autre fichier.</li>
+  <li><b>Matériaux à l'import</b> : les matériaux MakeHuman passent par des nœuds de mélange que les exportateurs
+    FBX et glTF simplifient. Après réimport, certains vêtements et l'œil peuvent demander un réglage de matériau.</li>
+  <li><b>Hors périmètre</b> (cahier §2.3) : animation faciale, simulation de tissus et de cheveux, décors.</li>
+</ol>
+
+<h2>8. Perspectives</h2>
+<ul>
+  <li>Coiffures dédiées : locks, tresses longues, coiffes des Grassfields.</li>
+  <li>Preset « chef » avec ndop riche et insignes, accessoires.</li>
+  <li>Teinte séparée par pièce de vêtement.</li>
+  <li>Plusieurs avatars simultanés dans une même scène.</li>
+</ul>
+
+<div class="pied">AVATAR 3D · Rapport technique</div>
+</body>
+</html>

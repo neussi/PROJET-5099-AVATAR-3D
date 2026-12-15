@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bibliothèque de presets - AVATAR 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="entete">
+  <div class="projet">AVATAR 3D · Livrable 2</div>
+  <h1>Bibliothèque de presets</h1>
+  <div class="meta">{{NB_PRESETS}} personnages de référence · rendus Eevee, Blender {{BLENDER}}</div>
+</header>
+
+<p>La bibliothèque compte {{NB_PRESETS}} presets ({{NB_FEMININS}} féminins, {{NB_MASCULINS}} masculins), pour 10 demandés.
+Elle couvre des âges de {{AGE_MIN}} à {{AGE_MAX}} ans, une mélanine de {{MELANINE_MIN}} à {{MELANINE_MAX}},
+{{NB_COIFFURES}} coiffures et {{NB_TENUES}} tenues. Les trois premiers sont les cas tests de l'annexe 7.2 du cahier des charges.</p>
+
+<p>Chaque preset est un fichier JSON du dossier <code>presets/</code>. Dans Blender, il se charge depuis
+l'onglet <b>Mboa Avatar</b>, liste <b>Presets de diversité</b>, puis <b>Charger le preset</b>.</p>
+
+<h2>Grille de contrôle</h2>
+{{GRILLE_PRESETS}}
+
+<h2 class="saut">Paramètres</h2>
+<p>Mélanine et corpulence varient de 0 à 1. La taille est mesurée sur le personnage généré.</p>
+{{TABLE_PRESETS}}
+
+<div class="pied">AVATAR 3D · Bibliothèque de presets · rendus produits par <code>scripts/build_livrables.py</code></div>
+</body>
+</html>
