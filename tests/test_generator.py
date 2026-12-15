@@ -7,6 +7,7 @@ import pytest
 
 from core.generator import (
     FACE_TARGETS,
+    MPFB_BASE_ASSETS,
     MPFB_NEUTRAL_HEIGHT,
     _apply_height_scale,
     _build_macro_details,
@@ -15,6 +16,7 @@ from core.generator import (
     base_pack_outfit,
     facial_target_weights,
     find_mpfb_module,
+    mpfb_prerequisites_problem,
     remove_avatar_objects,
     resolve_outfit,
     sum_shape_offsets,
@@ -86,6 +88,29 @@ def test_find_mpfb_module_ignore_une_entree_perimee():
 def test_find_mpfb_module_renvoie_none_sans_mpfb_active():
     noms = ["cycles", "mboa_avatar_3d", "bl_ext.blender_org.mpfb_tools"]
     assert find_mpfb_module(noms, loaded_modules=set(noms)) is None
+
+
+def test_prerequis_mpfb_ok_quand_mpfb_et_pack_presents():
+    assert mpfb_prerequisites_problem(mpfb_active=True, asset_exists=lambda rel: True) is None
+
+
+def test_prerequis_mpfb_explique_comment_installer_mpfb():
+    message = mpfb_prerequisites_problem(mpfb_active=False, asset_exists=lambda rel: True)
+    assert message is not None
+    assert "MPFB" in message and "Get Extensions" in message
+
+
+def test_prerequis_mpfb_signale_le_pack_d_assets_manquant():
+    message = mpfb_prerequisites_problem(mpfb_active=True, asset_exists=lambda rel: False)
+    assert message is not None
+    assert "makehuman_system_assets" in message
+
+
+def test_prerequis_mpfb_cherche_les_assets_de_base():
+    demandes: list[str] = []
+    mpfb_prerequisites_problem(mpfb_active=True, asset_exists=lambda rel: demandes.append(rel) or True)
+    assert set(demandes) == set(MPFB_BASE_ASSETS)
+    assert "eyes/high-poly/high-poly.mhclo" in demandes
 
 
 def _visage_neutre(**curseurs) -> FacialTraitsConfig:

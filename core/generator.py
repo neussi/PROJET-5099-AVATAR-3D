@@ -365,6 +365,48 @@ def load_mpfb_services(blender: Any) -> tuple[Any, Any, Any] | None:
     return human_service, location_service, target_service
 
 
+# MPFB seul ne fournit que le corps : les yeux, les sourcils, les cheveux et la tenue de repli
+# viennent du pack "makehuman_system_assets". Sans lui, l'avatar serait genere nu et sans yeux.
+MPFB_BASE_ASSETS = (
+    "eyes/high-poly/high-poly.mhclo",
+    "clothes/male_casualsuit02/male_casualsuit02.mhclo",
+)
+
+MPFB_MISSING_MESSAGE = (
+    "MPFB 2 n'est pas active. Installez-le via Edition > Preferences > Get Extensions "
+    "(chercher 'MPFB'), activez-le, puis relancez la generation."
+)
+
+ASSET_PACK_MISSING_MESSAGE = (
+    "Pack d'assets MPFB manquant. Telechargez makehuman_system_assets.zip "
+    "(static.makehumancommunity.org/assets/assetpacks.html), puis chargez-le via l'onglet "
+    "MPFB > Apply assets > Library Settings > Load pack from zip file."
+)
+
+
+def mpfb_prerequisites_problem(mpfb_active: bool, asset_exists: Callable[[str], bool]) -> str | None:
+    """Retourne None si la generation peut se lancer, sinon le message a montrer a l'artiste."""
+    if not mpfb_active:
+        return MPFB_MISSING_MESSAGE
+    if not all(asset_exists(rel) for rel in MPFB_BASE_ASSETS):
+        return ASSET_PACK_MISSING_MESSAGE
+    return None
+
+
+def check_mpfb_prerequisites(blender: Any) -> str | None:
+    """Version Blender de mpfb_prerequisites_problem : interroge MPFB reellement installe."""
+    services = load_mpfb_services(blender)
+    if services is None:
+        return mpfb_prerequisites_problem(False, lambda rel: False)
+    location_service = services[1]
+    roots = [root for root in (location_service.get_user_data(), location_service.get_mpfb_data()) if root]
+
+    def exists(rel: str) -> bool:
+        return any(Path(root, rel).exists() for root in roots)
+
+    return mpfb_prerequisites_problem(True, exists)
+
+
 # Curseur du visage -> morph targets MPFB (dossier data/targets), sous la forme
 # (targets si curseur < 0.5, targets si curseur > 0.5). 0.5 = visage neutre.
 FACE_TARGETS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
@@ -619,6 +661,9 @@ def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None
 
     body_obj = blender.data.objects.get("Mboa_Base_Body")
     if body_obj is None:
+        if base_blend_path is None:
+            # Cas de l'add-on : il n'embarque pas de scene de base, MPFB est donc indispensable.
+            raise RuntimeError(MPFB_MISSING_MESSAGE)
         raise ValueError("Objet 'Mboa_Base_Body' introuvable dans la scene Blender.")
 
     armature_obj = blender.data.objects.get("Mboa_Armature_Mixamo")

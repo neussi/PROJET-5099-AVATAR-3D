@@ -6,7 +6,7 @@ import bpy  # type: ignore
 
 from blender_addon.properties import user_presets_dir
 from core.exporter import export_avatar
-from core.generator import build_avatar
+from core.generator import build_avatar, check_mpfb_prerequisites
 from core.nlp_parser import parse_description
 from core.presets_manager import (
     config_from_ui,
@@ -18,7 +18,7 @@ from core.presets_manager import (
 from core.schema import AvatarConfig, ExportConfig
 
 
-def _apply_config_to_props(props, cfg: AvatarConfig, build: bool = True) -> None:
+def _apply_config_to_props(props, cfg: AvatarConfig) -> None:
     # Memorise la configuration complete, y compris les champs absents du panneau.
     props.config_json = json.dumps(cfg.to_dict())
     props.avatar_name = cfg.name
@@ -38,8 +38,15 @@ def _apply_config_to_props(props, cfg: AvatarConfig, build: bool = True) -> None
         f"{cfg.gender_presentation.value} | {cfg.age} ans | {cfg.hair.style.value} | {cfg.outfit.style.value}"
     )
 
-    if build:
-        build_avatar(cfg)
+
+def _build_or_report(operator, cfg: AvatarConfig) -> bool:
+    """Genere l'avatar, ou affiche pourquoi c'est impossible (MPFB ou son pack d'assets absent)."""
+    problem = check_mpfb_prerequisites(bpy)
+    if problem is not None:
+        operator.report({"ERROR"}, problem)
+        return False
+    build_avatar(cfg)
+    return True
 
 
 class MBOA_OT_AnalyzeText(bpy.types.Operator):
@@ -50,7 +57,7 @@ class MBOA_OT_AnalyzeText(bpy.types.Operator):
     def execute(self, context):
         props = context.scene.mboa_avatar
         cfg = parse_description(props.description_text, name=props.avatar_name)
-        _apply_config_to_props(props, cfg, build=False)
+        _apply_config_to_props(props, cfg)
         self.report({"INFO"}, f"Analyse terminee : {props.analysis_summary}")
         return {"FINISHED"}
 
@@ -63,7 +70,8 @@ class MBOA_OT_GenerateAvatar(bpy.types.Operator):
     def execute(self, context):
         props = context.scene.mboa_avatar
         cfg = config_from_ui(props)
-        build_avatar(cfg)
+        if not _build_or_report(self, cfg):
+            return {"CANCELLED"}
         self.report({"INFO"}, f"Avatar 3D genere : {cfg.name}")
         return {"FINISHED"}
 
@@ -76,7 +84,9 @@ class MBOA_OT_GenerateFromText(bpy.types.Operator):
     def execute(self, context):
         props = context.scene.mboa_avatar
         cfg = parse_description(props.description_text, name=props.avatar_name)
-        _apply_config_to_props(props, cfg, build=True)
+        _apply_config_to_props(props, cfg)
+        if not _build_or_report(self, cfg):
+            return {"CANCELLED"}
         self.report({"INFO"}, f"Avatar 3D genere : {cfg.name}")
         return {"FINISHED"}
 
@@ -90,6 +100,8 @@ class MBOA_OT_LoadPreset(bpy.types.Operator):
         props = context.scene.mboa_avatar
         cfg = load_preset(find_preset(props.preset_choice, user_presets_dir()))
         _apply_config_to_props(props, cfg)
+        if not _build_or_report(self, cfg):
+            return {"CANCELLED"}
         self.report({"INFO"}, f"Preset charge : {cfg.name}")
         return {"FINISHED"}
 
@@ -117,6 +129,8 @@ class MBOA_OT_CreateVariant(bpy.types.Operator):
         base = config_from_ui(props)
         variant = create_variant(base, variant_suffix="var", age_delta=5)
         _apply_config_to_props(props, variant)
+        if not _build_or_report(self, variant):
+            return {"CANCELLED"}
         self.report({"INFO"}, f"Variante creee : {variant.name}")
         return {"FINISHED"}
 
