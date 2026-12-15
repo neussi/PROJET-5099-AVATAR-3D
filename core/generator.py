@@ -465,11 +465,20 @@ def sum_shape_offsets(basis: list[float], shapes: list[list[float]]) -> list[flo
     return result
 
 
+# Actions creees par _add_4d_animations, avec le suffixe ".001", ".002"... que Blender ajoute
+# quand le nom est deja pris.
+AVATAR_ACTION_PATTERN = re.compile(r"^(Respiration_Studio|Marche_4D)(\.\d{3})?$")
+
+
 def remove_avatar_objects(blender: Any) -> int:
-    """Supprime les objets de l'avatar precedent sans toucher au reste de la scene."""
+    """Supprime les objets et les animations de l'avatar precedent, sans toucher au reste."""
     old_objects = [obj for obj in blender.data.objects if is_avatar_name(obj.name)]
     for obj in old_objects:
         blender.data.objects.remove(obj, do_unlink=True)
+    # Sans cela, les animations des avatars precedents restaient dans le fichier et partaient
+    # dans les exports GLB.
+    for action in [a for a in blender.data.actions if AVATAR_ACTION_PATTERN.match(a.name)]:
+        blender.data.actions.remove(action)
     return len(old_objects)
 
 

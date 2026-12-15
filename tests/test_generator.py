@@ -38,9 +38,10 @@ class FakeObjects(list):
         super().remove(obj)
 
 
-def _fake_blender(*names: str) -> SimpleNamespace:
+def _fake_blender(*names: str, actions: tuple[str, ...] = ()) -> SimpleNamespace:
     objects = FakeObjects(SimpleNamespace(name=name) for name in names)
-    return SimpleNamespace(data=SimpleNamespace(objects=objects))
+    anims = FakeObjects(SimpleNamespace(name=name) for name in actions)
+    return SimpleNamespace(data=SimpleNamespace(objects=objects, actions=anims))
 
 
 def test_remove_avatar_objects_supprime_seulement_l_avatar():
@@ -68,6 +69,19 @@ def test_remove_avatar_objects_supprime_aussi_les_objets_caches():
     remove_avatar_objects(blender)
 
     assert list(blender.data.objects) == []
+
+
+def test_remove_avatar_objects_supprime_les_animations_de_l_ancien_avatar():
+    # Sans cela, chaque generation ajoutait "Respiration_Studio.001", ".002"... au fichier,
+    # et l'export GLB les emportait toutes.
+    blender = _fake_blender(
+        "Mboa_Armature_Mixamo",
+        actions=("Respiration_Studio", "Marche_4D.001", "Marche_Artiste", "Respiration_Studio_v2"),
+    )
+
+    remove_avatar_objects(blender)
+
+    assert [a.name for a in blender.data.actions] == ["Marche_Artiste", "Respiration_Studio_v2"]
 
 
 def test_find_mpfb_module_quel_que_soit_le_depot():
