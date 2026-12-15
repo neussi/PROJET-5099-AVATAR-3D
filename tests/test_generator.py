@@ -10,13 +10,23 @@ from core.generator import (
     MPFB_NEUTRAL_HEIGHT,
     _apply_height_scale,
     _build_macro_details,
+    _select_mpfb_assets,
     apply_morphology,
+    base_pack_outfit,
     facial_target_weights,
     find_mpfb_module,
     remove_avatar_objects,
+    resolve_outfit,
     sum_shape_offsets,
 )
-from core.schema import AvatarConfig, FacialTraitsConfig, MorphologyConfig
+from core.schema import (
+    AvatarConfig,
+    FacialTraitsConfig,
+    GenderPresentation,
+    MorphologyConfig,
+    OutfitConfig,
+    OutfitStyleId,
+)
 
 
 class FakeObjects(list):
@@ -155,3 +165,59 @@ def test_sum_shape_offsets_additionne_les_deformations():
     gauche = [0.1, 0.0, 0.0, 1.0, 1.0, 1.0]
     droite = [0.0, 0.0, 0.0, 1.0, 1.0, 1.3]
     assert sum_shape_offsets(base, [gauche, droite]) == pytest.approx([0.1, 0.0, 0.0, 1.0, 1.0, 1.3])
+
+
+# --- Tenue de repli quand un asset MakeHuman manque (mode MPFB) ---
+
+KIMONO = ("Outfit_Traditional_Boubou", "clothes/mindfront_kimono/mindfront_kimono.mhclo", "Clothes")
+CHAUSSURES_TOILE = ("Mboa_Sneakers", "clothes/toigo_mj_cloth_shoes/toigo_mj_cloth_shoes.mhclo", "Clothes")
+CHAPEAU = ("Acc_Hat", "clothes/fedora01/fedora01.mhclo", "Clothes")
+REPLI = [("Outfit_Contemporary_Casual", "clothes/male_casualsuit02/male_casualsuit02.mhclo", "Clothes")]
+
+
+def test_resolve_outfit_garde_la_tenue_complete():
+    choisis, manquants = resolve_outfit([KIMONO, CHAUSSURES_TOILE], REPLI, exists=lambda rel: True)
+    assert choisis == [KIMONO, CHAUSSURES_TOILE]
+    assert manquants == []
+
+
+def test_resolve_outfit_remplace_toute_la_tenue_si_une_piece_manque():
+    """Une tenue a moitie chargee (chaussures sans robe) serait pire : on prend toute la tenue de repli."""
+    present = {CHAUSSURES_TOILE[1]}
+    choisis, manquants = resolve_outfit([KIMONO, CHAUSSURES_TOILE], REPLI, exists=present.__contains__)
+    assert choisis == REPLI
+    assert manquants == [KIMONO[1]]
+
+
+def test_resolve_outfit_un_accessoire_manquant_ne_remplace_pas_la_tenue():
+    present = {KIMONO[1], CHAUSSURES_TOILE[1]}
+    choisis, manquants = resolve_outfit([KIMONO, CHAUSSURES_TOILE, CHAPEAU], REPLI, exists=present.__contains__)
+    assert choisis == [KIMONO, CHAUSSURES_TOILE, CHAPEAU]  # le chapeau absent sera juste ignore au chargement
+    assert manquants == []
+
+
+def test_resolve_outfit_garde_les_accessoires_avec_la_tenue_de_repli():
+    present = {CHAPEAU[1]}
+    choisis, _ = resolve_outfit([KIMONO, CHAPEAU], REPLI, exists=present.__contains__)
+    assert choisis == REPLI + [CHAPEAU]
+
+
+@pytest.mark.parametrize(
+    ("genre", "survetement"),
+    [("feminine", "female_casualsuit02"), ("masculine", "male_casualsuit02"), ("neutral", "male_casualsuit02")],
+)
+def test_base_pack_outfit_habille_selon_le_genre(genre, survetement):
+    tenue = base_pack_outfit(AvatarConfig(gender_presentation=GenderPresentation(genre)))
+    chemins = [rel for _, rel, _ in tenue]
+    assert chemins == [f"clothes/{survetement}/{survetement}.mhclo", "clothes/shoes02/shoes02.mhclo"]
+
+
+@pytest.mark.parametrize("style", list(OutfitStyleId))
+@pytest.mark.parametrize("genre", list(GenderPresentation))
+def test_la_tenue_de_repli_est_toujours_complete(style, genre):
+    """Meme si TOUS les assets hors pack de base manquent, l'avatar n'est jamais nu."""
+    cfg = AvatarConfig(gender_presentation=genre, outfit=OutfitConfig(style=style))
+    _, preferee = _select_mpfb_assets(cfg)
+    pack_de_base = {rel for _, rel, _ in base_pack_outfit(cfg)}
+    choisis, _ = resolve_outfit(preferee, base_pack_outfit(cfg), exists=pack_de_base.__contains__)
+    assert any(nom.startswith("Outfit_") for nom, _, _ in choisis)
