@@ -1,0 +1,217 @@
+{
+  "mboa_grand_boubou": {
+    "tenue": "traditional_boubou",
+    "genre": "H",
+    "textures": [
+      "bazin_damasse",
+      "broderie_plastron_boubou",
+      "broderie_bordure_boubou"
+    ],
+    "porte_avec": [
+      "mboa_pantalon_droit"
+    ],
+    "partage": false,
+    "pan_long": true
+  },
+  "mboa_pantalon_droit": {
+    "tenue": "traditional_boubou",
+    "genre": "H",
+    "textures": [
+      "bazin_damasse"
+    ],
+    "porte_avec": [
+      "mboa_grand_boubou"
+    ],
+    "partage": false,
+    "pan_long": false
+  },
+  "mboa_kaba_ngondo": {
+    "tenue": "traditional_pagne",
+    "genre": "F",
+    "textures": [
+      "wax_kaba_01"
+    ],
+    "porte_avec": [],
+    "partage": false,
+    "pan_long": true
+  },
+  "mboa_sandja_pagne": {
+    "tenue": "traditional_sandja",
+    "genre": "H",
+    "textures": [
+      "sandja_pagne_noir"
+    ],
+    "porte_avec": [
+      "mboa_chemise_sandja"
+    ],
+    "partage": false,
+    "pan_long": true
+  },
+  "mboa_chemise_sandja": {
+    "tenue": "traditional_sandja",
+    "genre": "H",
+    "textures": [
+      "chemise_coton_blanc"
+    ],
+    "porte_avec": [
+      "mboa_sandja_pagne"
+    ],
+    "partage": false,
+    "pan_long": false
+  },
+  "mboa_pantalon_sombre": {
+    "tenue": "traditional_sandja",
+    "genre": "H",
+    "textures": [
+      "sandja_pagne_noir"
+    ],
+    "porte_avec": [],
+    "partage": true,
+    "pan_long": false
+  },
+  "mboa_toghu_tunique": {
+    "tenue": "traditional_toghu",
+    "genre": "H",
+    "textures": [
+      "toghu_velours_noir",
+      "toghu_bordure"
+    ],
+    "porte_avec": [
+      "mboa_pantalon_sombre"
+    ],
+    "partage": false,
+    "pan_long": false
+  },
+  "mboa_toghu_kaba": {
+    "tenue": "traditional_toghu",
+    "genre": "F",
+    "textures": [
+      "toghu_velours_noir",
+      "toghu_bordure"
+    ],
+    "porte_avec": [],
+    "partage": false,
+    "pan_long": true
+  },
+  "mboa_obom_robe": {
+    "tenue": "traditional_obom_ceremonie",
+    "genre": "F",
+    "textures": [
+      "imprime_leopard",
+      "obom_bordure_cauris",
+      "obom_ecorce"
+    ],
+    "porte_avec": [],
+    "partage": false,
+    "pan_long": true
+  },
+  "mboa_obom_tunique": {
+    "tenue": "traditional_obom_ceremonie",
+    "genre": "H",
+    "textures": [
+      "imprime_leopard",
+      "obom_bordure_cauris",
+      "obom_ecorce"
+    ],
+    "porte_avec": [
+      "mboa_pantalon_sombre"
+    ],
+    "partage": false,
+    "pan_long": false
+  },
+  "mboa_ndop_demi_boubou": {
+    "tenue": "traditional_ndop_moderne",
+    "genre": "H",
+    "textures": [
+      "ndop_moderne"
+    ],
+    "porte_avec": [
+      "mboa_pantalon_sombre"
+    ],
+    "partage": false,
+    "pan_long": false
+  },
+  "mboa_ndop_robe": {
+    "tenue": "traditional_ndop_moderne",
+    "genre": "F",
+    "textures": [
+      "ndop_moderne"
+    ],
+    "porte_avec": [],
+    "partage": false,
+    "pan_long": true
+  },
+  "mboa_pagne_nord": {
+    "tenue": "traditional_pagne_mayafi",
+    "genre": "F",
+    "textures": [
+      "pagne_nord_01"
+    ],
+    "porte_avec": [
+      "mboa_haut_nord",
+      "mboa_voile_mayafi"
+    ],
+    "partage": false,
+    "pan_long": true
+  },
+  "mboa_haut_nord": {
+    "tenue": "traditional_pagne_mayafi",
+    "genre": "F",
+    "textures": [
+      "voile_leger"
+    ],
+    "porte_avec": [
+      "mboa_pagne_nord",
+      "mboa_voile_mayafi"
+    ],
+    "partage": false,
+    "pan_long": false
+  },
+  "mboa_voile_mayafi": {
+    "tenue": "traditional_pagne_mayafi",
+    "genre": "F",
+    "textures": [
+      "voile_leger"
+    ],
+    "porte_avec": [
+      "mboa_pagne_nord",
+      "mboa_haut_nord"
+    ],
+    "partage": false,
+    "pan_long": false
+  },
+  "mboa_wax_ensemble": {
+    "tenue": "contemporary_wax",
+    "genre": "F",
+    "textures": [
+      "wax_urbain_01"
+    ],
+    "porte_avec": [],
+    "partage": false,
+    "pan_long": true
+  },
+  "mboa_chemise_wax": {
+    "tenue": "contemporary_wax",
+    "genre": "H",
+    "textures": [
+      "wax_urbain_02"
+    ],
+    "porte_avec": [
+      "mboa_pantalon_sombre"
+    ],
+    "partage": false,
+    "pan_long": false
+  },
+  "mboa_boubou_bamoun": {
+    "tenue": "traditional_bamoun",
+    "genre": "H",
+    "textures": [
+      "tie_yaa_bamoun"
+    ],
+    "porte_avec": [
+      "mboa_pantalon_sombre"
+    ],
+    "partage": false,
+    "pan_long": true
+  }
+}
