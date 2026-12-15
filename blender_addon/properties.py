@@ -42,6 +42,10 @@ class MboaAvatarProperties(bpy.types.PropertyGroup):
         name="Nom",
         default="Avatar_Mboa_01",
     )
+    analysis_summary: bpy.props.StringProperty(
+        name="Resume analyse",
+        default="Cliquez sur Analyser pour extraire les parametres",
+    )
     config_json: bpy.props.StringProperty(
         name="Configuration complete",
         description="Derniere configuration chargee (JSON), pour ne perdre aucun champ a la sauvegarde",

@@ -18,7 +18,7 @@ from core.presets_manager import (
 from core.schema import AvatarConfig, ExportConfig
 
 
-def _apply_config_to_props(props, cfg: AvatarConfig) -> None:
+def _apply_config_to_props(props, cfg: AvatarConfig, build: bool = True) -> None:
     # Memorise la configuration complete, y compris les champs absents du panneau.
     props.config_json = json.dumps(cfg.to_dict())
     props.avatar_name = cfg.name
@@ -34,20 +34,50 @@ def _apply_config_to_props(props, cfg: AvatarConfig) -> None:
     props.lip_fullness = cfg.facial_traits.lip_fullness
     props.hair_style = cfg.hair.style.value
     props.outfit_style = cfg.outfit.style.value
+    props.analysis_summary = (
+        f"{cfg.gender_presentation.value} | {cfg.age} ans | {cfg.hair.style.value} | {cfg.outfit.style.value}"
+    )
 
-    build_avatar(cfg)
+    if build:
+        build_avatar(cfg)
 
 
-class MBOA_OT_GenerateFromText(bpy.types.Operator):
-    bl_idname = "mboa.generate_from_text"
-    bl_label = "Generer depuis la description"
-    bl_description = "Analyse la description et met a jour les curseurs et l'avatar"
+class MBOA_OT_AnalyzeText(bpy.types.Operator):
+    bl_idname = "mboa.analyze_text"
+    bl_label = "1. Analyser la description"
+    bl_description = "Analyse la description et remplit les curseurs avant generation"
 
     def execute(self, context):
         props = context.scene.mboa_avatar
         cfg = parse_description(props.description_text, name=props.avatar_name)
-        _apply_config_to_props(props, cfg)
-        self.report({"INFO"}, f"Parametres appliques pour {cfg.name}")
+        _apply_config_to_props(props, cfg, build=False)
+        self.report({"INFO"}, f"Analyse terminee : {props.analysis_summary}")
+        return {"FINISHED"}
+
+
+class MBOA_OT_GenerateAvatar(bpy.types.Operator):
+    bl_idname = "mboa.generate_avatar"
+    bl_label = "2. Generer l'avatar 3D"
+    bl_description = "Genere ou met a jour le personnage 3D avec les reglages actuels"
+
+    def execute(self, context):
+        props = context.scene.mboa_avatar
+        cfg = config_from_ui(props)
+        build_avatar(cfg)
+        self.report({"INFO"}, f"Avatar 3D genere : {cfg.name}")
+        return {"FINISHED"}
+
+
+class MBOA_OT_GenerateFromText(bpy.types.Operator):
+    bl_idname = "mboa.generate_from_text"
+    bl_label = "Generer en 1 clic"
+    bl_description = "Analyse la description et genere immediatement l'avatar 3D"
+
+    def execute(self, context):
+        props = context.scene.mboa_avatar
+        cfg = parse_description(props.description_text, name=props.avatar_name)
+        _apply_config_to_props(props, cfg, build=True)
+        self.report({"INFO"}, f"Avatar 3D genere : {cfg.name}")
         return {"FINISHED"}
 
 

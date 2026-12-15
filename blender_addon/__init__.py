@@ -13,8 +13,10 @@ bl_info = {
 import bpy  # type: ignore
 
 from blender_addon.operators import (
+    MBOA_OT_AnalyzeText,
     MBOA_OT_CreateVariant,
     MBOA_OT_ExportAvatar,
+    MBOA_OT_GenerateAvatar,
     MBOA_OT_GenerateFromText,
     MBOA_OT_LoadPreset,
     MBOA_OT_SavePreset,
@@ -24,6 +26,8 @@ from blender_addon.properties import MboaAvatarProperties
 
 CLASSES = (
     MboaAvatarProperties,
+    MBOA_OT_AnalyzeText,
+    MBOA_OT_GenerateAvatar,
     MBOA_OT_GenerateFromText,
     MBOA_OT_LoadPreset,
     MBOA_OT_SavePreset,

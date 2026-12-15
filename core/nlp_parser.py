@@ -90,7 +90,7 @@ def _extract_age(norm_text: str) -> int:
     if re.search(r"\b(octogenaire|tres vieux|tres vieille|arriere grand-mere|arriere grand-pere)\b", norm_text):
         return 82
     if re.search(
-        r"\b(grand-mere|mamie|meme|grand-pere|papi|pepe|patriarche|matriarche|doyen|doyenne)\b",
+        r"\b(grand-mere|mamie|meme|grand-pere|papi|pepe|patriarche|matriarche|doyen|doyenne|lamido|fon|mbombog)\b",
         norm_text,
     ):
         return 74
@@ -121,7 +121,7 @@ def _extract_gender(norm_text: str) -> GenderPresentation:
     ):
         return GenderPresentation.FEMININE
     if re.search(
-        r"\b(homme|garcon|garconnet|monsieur|patriarche|il|masculin|pere|papa|tonton|oncle|grand-pere|papi|pepe|frere|cousin|epoux|marie|etudiant|lyceen|ecolier|collegien|roi|prince|acteur|chanteur|danseur|musicien|footballeur|boxeur|ouvrier|vendeur|commercant|enseignant|doyen|notable|sportif|benjamin|cadet)\b",
+        r"\b(homme|garcon|garconnet|monsieur|patriarche|il|masculin|pere|papa|tonton|oncle|grand-pere|papi|pepe|frere|cousin|epoux|marie|etudiant|lyceen|ecolier|collegien|roi|prince|acteur|chanteur|danseur|musicien|footballeur|boxeur|ouvrier|vendeur|commercant|enseignant|doyen|notable|lamido|fon|mbombog|sportif|benjamin|cadet)\b",
         norm_text,
     ):
         return GenderPresentation.MASCULINE
@@ -221,7 +221,7 @@ def _extract_morphology(norm_text: str, gender: GenderPresentation, age: int) ->
     )
 
 
-def _extract_outfit(norm_text: str) -> OutfitConfig:
+def _extract_outfit(norm_text: str, gender: GenderPresentation = GenderPresentation.NEUTRAL) -> OutfitConfig:
     accessories: list[str] = []
     if re.search(r"\b(sneakers|baskets|chaussures)\b", norm_text):
         accessories.append("sneakers")
@@ -244,15 +244,26 @@ def _extract_outfit(norm_text: str) -> OutfitConfig:
             primary_color = hex_val
             break
 
-    if re.search(r"\b(boubou|brode|brodee|grand boubou|agbada|gandoura|tunique|chefferie|toghu)\b", norm_text):
+    if re.search(r"\b(boubou|brode|brodee|grand boubou|agbada|gandoura|bazin|dashiki|danshiki|tunique|chefferie|toghu|obom)\b", norm_text):
         return OutfitConfig(
             style=OutfitStyleId.TRADITIONAL_BOUBOU,
             primary_color_hex=primary_color,
             accessories=accessories,
         )
-    if re.search(r"\b(pagne|wax|robe|kaba|jupe|ndop|traditionnel|traditionnelle)\b", norm_text):
+    if re.search(r"\b(pagne|wax|robe|kaba|jupe|ndop|sandja|sanja)\b", norm_text):
         return OutfitConfig(
             style=OutfitStyleId.TRADITIONAL_PAGNE,
+            primary_color_hex=primary_color,
+            accessories=accessories,
+        )
+    if re.search(r"\b(traditionnel|traditionnelle|tradition)\b", norm_text):
+        trad_style = (
+            OutfitStyleId.TRADITIONAL_BOUBOU
+            if gender == GenderPresentation.MASCULINE
+            else OutfitStyleId.TRADITIONAL_PAGNE
+        )
+        return OutfitConfig(
+            style=trad_style,
             primary_color_hex=primary_color,
             accessories=accessories,
         )
@@ -287,7 +298,7 @@ def parse_description(description: str, name: str = "Avatar_Mboa") -> AvatarConf
     elif age <= 2 and not re.search(r"\b(afro|tresse|tresses|natte|nattes|locks|cheveux)\b", norm_text):
         hair.style = HairStyleId.SHAVED
     morphology = _extract_morphology(norm_text, gender, age)
-    outfit = _extract_outfit(norm_text)
+    outfit = _extract_outfit(norm_text, gender)
 
     facial_traits = FacialTraitsConfig()
     if morphology.body_weight >= 0.7:

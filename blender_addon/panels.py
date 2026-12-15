@@ -15,10 +15,13 @@ class MBOA_PT_MainPanel(bpy.types.Panel):
         props = context.scene.mboa_avatar
 
         box_text = layout.box()
-        box_text.label(text="Description physique (FR)")
+        box_text.label(text="1. Description & Analyse (FR)")
         box_text.prop(props, "avatar_name")
         box_text.prop(props, "description_text", text="")
-        box_text.operator("mboa.generate_from_text", icon="PLAY")
+        row_text = box_text.row(align=True)
+        row_text.operator("mboa.analyze_text", icon="VIEWZOOM")
+        row_text.operator("mboa.generate_from_text", icon="PLAY")
+        box_text.label(text=props.analysis_summary)
 
         box_preset = layout.box()
         box_preset.label(text="Presets de diversite")
@@ -45,7 +48,8 @@ class MBOA_PT_MainPanel(bpy.types.Panel):
         box_style.prop(props, "outfit_style")
 
         box_actions = layout.box()
-        box_actions.label(text="Variantes et Export")
+        box_actions.label(text="3. Generation, Variantes & Export")
+        box_actions.operator("mboa.generate_avatar", icon="OUTLINER_OB_ARMATURE")
         box_actions.operator("mboa.create_variant", icon="DUPLICATE")
         box_actions.prop(props, "export_format")
         box_actions.operator("mboa.export_avatar", icon="EXPORT")
