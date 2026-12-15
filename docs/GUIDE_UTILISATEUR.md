@@ -4,13 +4,27 @@ Ce guide explique comment utiliser l'outil **Mboa Avatar 3D** dans Blender 4.x s
 
 ---
 
-## 1. Installation de l'add-on dans Blender 4.x
+## 1. Installation de l'add-on dans Blender 4.2
 
-1. Generer ou recuperer l'archive `mboa_avatar_3d_addon.zip` (via `python -m core.cli package-addon`).
-2. Ouvrir Blender 4.x.
-3. Aller dans `Edit > Preferences > Add-ons`.
-4. Cliquer sur `Install...` et selectionner `mboa_avatar_3d_addon.zip`.
-5. Cocher la case **Mboa Avatar 3D Generator** pour l'activer.
+L'outil s'appuie sur **MPFB 2** (le modeleur d'humains de MakeHuman pour Blender) et sur son
+pack d'assets de base : sans eux, la generation est refusee avec un message explicatif.
+
+1. **Blender 4.2 LTS** : installer la version de blender.org (c'est la version testee).
+2. **MPFB 2** : dans `Edit > Preferences > Get Extensions`, autoriser l'acces en ligne
+   (*Allow Online Access*) si Blender le demande, chercher **MPFB**, cliquer sur `Install`.
+3. **Pack d'assets de base** :
+   - telecharger `makehuman_system_assets.zip` depuis
+     `http://static.makehumancommunity.org/assets/assetpacks.html` ;
+   - dans la vue 3D, touche `N`, onglet **MPFB**, panneau `Apply assets > Library Settings`,
+     cliquer sur `Load pack from zip file` et choisir le zip (une seule fois par poste).
+4. **Archive de l'add-on** : depuis le dossier du depot, lancer
+   `python -m core.cli package-addon` ; l'archive est creee dans `dist/mboa_avatar_3d_addon.zip`.
+5. Dans `Edit > Preferences > Add-ons`, menu deroulant en haut a droite, `Install from Disk...`,
+   choisir `mboa_avatar_3d_addon.zip`, puis cocher **Mboa Avatar 3D Generator**.
+6. **Verification** : dans l'onglet **Mboa Avatar** (touche `N`), aucun cadre rouge
+   « Generation impossible » ne doit s'afficher. S'il apparait, il indique l'etape manquante.
+
+Pour mettre l'add-on a jour, refaire les etapes 4 et 5 : `Install from Disk` remplace l'ancienne version.
 
 ---
 
@@ -55,8 +69,9 @@ Pour decliner rapidement une foule ou un meme personnage a un autre age :
    - **glTF (.glb)** : recommande pour le web, la previz rapide et les echanges legers.
    - **FBX (.fbx)** : recommande pour importer des animations Mixamo et l'integration Blender/Unity/Unreal.
    - **OBJ (.obj)** : maillage statique sans squelette.
-2. Cliquer sur **Exporter l'avatar**.
-3. Le fichier est automatiquement range et nomme dans `exports/<Nom_Personnage>/`.
+2. Enregistrer le fichier `.blend` (`Ctrl+S`) : l'export se fait a cote de lui et est refuse tant qu'il n'a pas de nom.
+3. Cliquer sur **Exporter l'avatar**.
+4. Le fichier est automatiquement range et nomme dans `exports/<Nom_Personnage>/`, a cote du `.blend`.
 
 ---
 

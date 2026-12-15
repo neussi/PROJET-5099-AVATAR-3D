@@ -6,15 +6,18 @@ Cette fiche technique decrit l'integration de l'outil **AVATAR 3D** dans le pipe
 
 ## 1. Prerequis poste de travail
 
-- **Logiciel** : Blender 4.0 ou superieur (Eevee Next pour la previz, Cycles pour le rendu final).
+- **Logiciel** : Blender 4.2 LTS (Eevee Next pour la previz, Cycles pour le rendu final).
+- **Extension MPFB 2** et son pack `makehuman_system_assets` : l'add-on genere le corps, le rig et
+  les vetements avec MPFB et refuse de generer sans eux (installation : `docs/GUIDE_UTILISATEUR.md`, section 1).
 - **Materiel recommande** : carte graphique dediee (CUDA/OptiX/HIP/Vulkan selon le poste) et 16 Go de RAM.
-- **Reseau et confidentialite** : aucun acces Internet requis en production. Tous les presets, textures et scripts s'executent en local.
+- **Reseau et confidentialite** : Internet n'est utile qu'a l'installation de MPFB et du pack. Ensuite, les presets, textures et scripts s'executent en local.
 
 ---
 
-## 2. Initialisation de la scene de base
+## 2. Scripts hors add-on (scene de base, demo)
 
-Avant la premiere utilisation sur un nouveau poste de travail, generer le fichier de base `assets/base/base_humanoid.blend` si celui-ci est absent du depot clone :
+L'add-on n'a pas besoin de ces fichiers. Les scripts de verification et de demonstration du depot
+utilisent une scene de base `assets/base/base_humanoid.blend` ; pour la regenerer si elle est absente :
 
 ```bash
 blender --background --python scripts/build_base_assets.py
