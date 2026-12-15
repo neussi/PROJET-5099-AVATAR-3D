@@ -1,0 +1,58 @@
+# Ndop (nze dop, mdze ndouop, nji ndop, tiè-yàa, ntieya)
+
+## Identité
+- Aire culturelle / région / peuples : aire culturelle des Grassfields, régions de l'Ouest et du Nord-Ouest du Cameroun (peuples Bamiléké, Bamoun et chefferies du Nord-Ouest). La chaîne de fabrication traditionnelle associe historiquement le Nord-Cameroun (filage, tissage et teinture à l'indigo autour de Garoua) et l'Ouest (sur-couture au raphia à Bandjoun, Baham, Foumban).
+- Porté par : mixte (historiquement surtout chefs, princes initiés, notables et danseurs masculins, aujourd'hui aussi femmes de cour, reines et grand public pour les versions modernes) ; âges : adultes principalement, parfois jeunes lors de cérémonies familiales.
+- Occasions : cérémonies royales et d'intronisation, funérailles et deuils (rites funéraires bamilékés), festival du Nguon chez les Bamoun, danses de sociétés initiatiques, mariages et événements officiels. En pays bamiléké, le ndop reste une tenue circonstancielle et non un vêtement ordinaire du quotidien.
+- Restrictions et respect : le ndop artisanal authentique (pièces lourdes cousues en bandes, et plus encore les étoffes rituelles chargées de cauris, plumes, écorces ou poils d'animaux) est traditionnellement réservé aux rois (Fô / Fon), princes initiés, notables (Nji) et membres de sociétés secrètes ; il sert aussi de linceul funéraire pour les chefs et notables et de tenture de loges royales. Il est déconseillé et mal perçu d'habiller un personnage ordinaire avec un ndop rituel muni d'attributs sacrés. Le grand public porte majoritairement des copies industrielles ou semi-artisanales (« style ndop »). Le ndop a été classé au patrimoine national du Cameroun en février 2020 par le ministère des Arts et de la Culture.
+- Statut aujourd'hui : cohabitation entre un usage traditionnel strict (ndop originel artisanal réservé à la chefferie et aux rites) et une large démocratisation en version moderne (imprimés industriels type CICAM « Collection Bantou » ou créations de couture contemporaine).
+
+## Coupe (pour la modélisation 3D)
+- Pièces qui composent la tenue : selon l'usage, (1) grand boubou ou demi-boubou ample en ndop porté sur un pantalon droit assorti ou uni (bleu marine ou noir), (2) jupe ou pagne cérémoniel de danse noué à la taille (parfois plissé), ou (3) grand coupon drapé sur l'épaule ou noué aux reins lors des deuils.
+- Pour chaque pièce :
+  - Demi-boubou / tunique en ndop : longueur mi-cuisse à genou (grand boubou jusqu'aux mollets ou chevilles), coupe ample à très ample, manches larges mi-longues (coude à avant-bras) ou longues droites, encolure ronde ou en V peu profonde, souvent bordée de franges brutes issues des fils de chaîne sur le ndop artisanal, enfilé par la tête sans fermeture apparente.
+  - Pantalon de dessous (version complète masculine) : longueur cheville, coupe droite à légèrement ample, taille élastiquée ou à cordon, discret sous la tunique.
+  - Jupe / pagne rituel : longueur genou à mi-mollet, volume froncé ou plissé à la taille, noué ou retenu par une ceinture.
+- Comment le vêtement est porté : enfilé (tunique ou boubou) ou noué autour de la taille (pagne rituel et de danse, parfois passé entre les jambes selon certains usages historiques). Pour les pièces de parure de deuil, un coupon peut être drapé autour du cou ou des reins.
+- Variante homme / femme si différente : chez l'homme, tunique ample (demi-boubou ou grand boubou) avec pantalon assorti, ou pagne noué à la taille lors des danses rituelles ; chez la femme, robe longue droite ou évasée, ensemble pagne et chemisier, kaba en imprimé style ndop, ou étole drapée sur l'épaule.
+
+## Tissu (pour la texture)
+- Matière :
+  - Ndop originel : coton filé à la main, tissé en rubans étroits et épais (environ 5 cm de large, appelés *gabaga* dans le Nord), assemblés bord à bord (15 à 20 bandes pour des pièces de 3 à 15 m).
+  - Ndop semi-artisanal : toile de coton industrielle plus légère, teinte artisanalement avec réserve à la cire ou pâte de manioc.
+  - Ndop industriel (« style ndop ») : coton fin imprimé industriellement (procédé proche du wax ou impression rotative/numérique, par exemple la « Collection Bantou » de la CICAM).
+- Technique : teinture à réserve par sur-couture serrée au fil de raphia (méthode dite de ligature puis coloration) pour l'originel : les motifs sont tracés sur coton écru, cousus très serré au raphia, mordancés, plongés dans le bain d'indigo, oxydés au soleil puis décousus pour révéler le motif blanc en négatif. Les copies modernes sont imprimées.
+- Couleurs dominantes, avec une approximation hexadécimale :
+  - Fond bleu indigo profond (originel) : `#182C4A` à `#213B63`
+  - Bleu indigo délavé / zones d'oxydation : `#34527A`
+  - Motifs en réserve (écru / blanc cassé) : `#EAE6DC` à `#F4F2EC`
+  - Variantes industrielles contemporaines (CICAM Collection Bantou, autres fonds documentés) : fond noir `#1B1D21`, vert foncé `#1E4D3B` ou marron `#5C3824` avec motifs blancs `#F2F0EA`.
+- Motifs : formes géométriques et figuratives stylisées organisées en panneaux ou registres rectangulaires séparés par des filets blancs : losanges concentriques ou quadrillés, croix dans un cercle (croisement des routes, centre du monde, protection), spirales (solidarité), triangles, carrés, lignes ondulées et motifs animaliers stylisés (serpent à deux têtes pour la sagesse et la force royale, araignée pour la divination, lézard, dos de tortue, cauris, fer de lance, peaux de léopard).
+  - Taille approximative en cm : largeur de chaque bande cousue de **5 cm** sur l'originel (source : Harter 1986 cité par Awounang Sonkeng et Kouosseu 2020) ; la taille des panneaux de motifs (losanges allongés, médaillons circulaires) varie d'environ **10 à 35 cm** de hauteur selon les pièces observées sur les exemplaires de musée (**à vérifier** sur des pièces mesurées en atelier pour la texture exacte de phase 2).
+  - Répétition et emplacement : motifs répétés en grands registres sur toute la surface du tissu (all-over structuré en grilles), avec coutures visibles des bandes sur l'originel ; sur les tenues contemporaines mixtes, souvent placé en empiècements (plastron, bordures, manches).
+
+## Accessoires associés
+- Chapeaux et coiffes bamilékées ou bamoun (bonnet tricoté/brodé pour le commun, coiffe perlée ou à plumes réservée aux notables : voir la fiche `coiffes_grassfields.md`).
+- Queue de cheval décorée de cauris (*sé leng koko*), symbole de victoire, de prospérité et de notabilité dans le Grassland (à réserver aux personnages de danseurs ou notables).
+- Sac en raphia porté en bandoulière (parfois perlé), colliers de perles ou de cauris, jambières et écharpes colorées lors des cérémonies.
+
+## Références visuelles
+| # | Lien | Ce que montre l'image | Auteur | Licence | Téléchargée ? |
+|---|---|---|---|---|---|
+| 1 | [Wikimedia Commons : Tissu ndop de Batié](https://commons.wikimedia.org/wiki/File:Tissu_ndop_de_Bati%C3%A9.jpg) | Pièce complète de tissu ndop authentique de la chefferie de Batié (exposé au musée du quai Branly), organisation des panneaux de losanges et médaillons à croix | Ji-Elle | CC BY-SA 4.0 | Oui (`images/ndop_batie_tissu.jpg`) |
+| 2 | [Wikimedia Commons : Tissu ndop de Batié (détail)](https://commons.wikimedia.org/wiki/File:Tissu_ndop_de_Bati%C3%A9_(d%C3%A9tail).jpg) | Gros plan sur les motifs en réserve blancs, le grain du coton tissé et les coutures verticales entre bandes d'environ 5 cm | Ji-Elle | CC BY-SA 4.0 | Oui (`images/ndop_batie_detail.jpg`) |
+| 3 | [Wikimedia Commons : Boubou en ndop](https://commons.wikimedia.org/wiki/File:Boubou_en_ndop.jpg) | Détail d'un vêtement (boubou) confectionné en ndop artisanal bleu indigo avec franges au bas | serieminou | CC BY-SA 4.0 | Oui (`images/ndop_boubou.jpg`) |
+| 4 | [Wikimedia Commons : Initiation d'un successeur Bafoussam](https://commons.wikimedia.org/wiki/File:INITIATION_D%27UN_SUCESSEUR_BAFOUSSAM.jpg) | Hommes portant le tissu ndop noué autour de la taille lors d'un rite coutumier à Bafoussam | Destiny DEFFO | CC BY-SA 4.0 | Non (lien seul) |
+
+## Sources
+- [Awounang Sonkeng F. U. et Kouosseu J. (2020), « Le tissu ndop. Un processus de fabrication entre tradition et modernité, dans l'Ouest Cameroun », e-Phaïstos, VIII-1](https://journals.openedition.org/ephaistos/7739) : dimensions des bandes (5 cm, appelées *gabaga*, 15 à 20 bandes sur 3 à 15 m), chaîne opératoire Garoua / Ouest-Cameroun, signification des motifs (croix, serpent à deux têtes, araignée, spirale, tortue, fer de lance), distinction entre ndop originel, semi-artisanal et industriel (CICAM « Collection Bantou »), et mise en garde contre le port du ndop rituel par des non-notables.
+- [Atoukam Tchefenjem L. D. (2022), « Expression des identités culturelles du peuple camerounais : diversité vestimentaire (1961 - 2020) », revue Échanges, n° 19, Université de Ngaoundéré](https://www.ajol.info/index.php/echanges/article/view/249200/235642) : dénominations locales (*nze dop*, *mdze ndouop*, *nji ndop*, *tiè-yàa*), débats sur l'origine (plaine de Ndop vs commerce de la cola et teinturiers du Nord), réservation des pièces originales lourdes à la notabilité et diffusion nationale des copies industrielles.
+- [Africanews (2021), « The Cameroonians poised to protect traditional Ndop fabric »](https://www.africanews.com/2021/02/04/cameroonian-poised-to-protect-traditional-ndop-fabric/) : statut traditionnel réservé aux chefs, princes et dignitaires, et travail artisanal de la famille Kamwa Simo à Baham.
+- [Africanews (2022), « Ndop fabric tears Cameroonians between tradition and modernity »](https://www.africanews.com/2022/06/24/ndop-fabric-tears-cameroonians-between-tradition-and-modernity/) : classement au patrimoine national en février 2020 par le ministère des Arts et de la Culture, témoignage d'un prince sur le passage d'un tissu réservé aux princes initiés à une diffusion sur les marchés, coût artisanal élevé (jusqu'à environ 150 euros).
+- [Le360 Afrique (2026), « Cameroun : les tissus traditionnels, vitrine de tous les peuples »](https://afrique.le360.ma/culture/cameroun-les-tissus-traditionnels-vitrine-de-tous-les-peuples_6PGNGSDJK5E5NHDI2QJ5IEX4NI/) : démocratisation urbaine à Yaoundé et concurrence des contrefaçons industrielles importées.
+- [Wikipédia (fr), « Ndop (textile) »](https://fr.wikipedia.org/wiki/Ndop_(textile)) : synthèse historique sur le ndop de Wukari, la production camerounaise au début du XXe siècle et la différence entre réserve au raphia et impression moderne.
+
+## Points à vérifier / contradictions
+- **Origine historique du ndop** : les sources présentent plusieurs thèses non tranchées (importation précoloniale depuis Wukari au Nigeria, localité de Ndop dans le Nord-Ouest, commerce de la cola Bamiléké avec les tisserands de Garoua, ou impulsion du roi bamoun Ibrahim Njoya au début du XXe siècle). Les sources universitaires s'accordent en revanche sur la coexistence du ndop de Wukari et d'une production camerounaise structurée entre le Nord et l'Ouest vers 1920.
+- **Usage du mot « batik »** : Atoukam Tchefenjem (2022) emploie le terme « batik » pour regrouper *ndop*, *tiè-yàa* et *toghu*, alors que les études techniques (Awounang Sonkeng et Kouosseu 2020) rappellent que le ndop originel n'utilise pas de cire mais une réserve par couture de raphia (la cire n'apparaissant que dans le ndop semi-artisanal plus récent).
+- **Motifs utilisables en 3D sans atteinte aux interdits** : à faire valider avec les membres camerounais du groupe pour choisir en phase 2 un répertoire de motifs géométriques « style ndop » respectueux, sans reproduire des motifs réservés à une société initiatique particulière.
