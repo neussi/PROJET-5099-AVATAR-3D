@@ -1,6 +1,6 @@
 # Organisation du projet et repartition des taches
 
-Ce document definit la repartition des responsabilites entre les 6 membres du Groupe 1 et le suivi des jalons sur les 6 semaines prevues par le cahier des charges.
+Ce document definit la repartition des responsabilites entre les 6 membres du Groupe 3 et le suivi des jalons sur les 6 semaines prevues par le cahier des charges.
 
 ---
 

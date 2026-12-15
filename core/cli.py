@@ -47,7 +47,7 @@ def package_blender_addon(output_zip: str | Path | None = None) -> Path:
         '"""Point d\'entree de l\'add-on Blender Mboa Avatar 3D."""\n\n'
         "bl_info = {\n"
         '    "name": "Mboa Avatar 3D Generator",\n'
-        '    "author": "Groupe 1 - ENSPY (UE ANI IA 5099)",\n'
+        '    "author": "Groupe 3 - ENSPY (UE ANI IA 5099)",\n'
         '    "version": (0, 2, 0),\n'
         '    "blender": (4, 0, 0),\n'
         '    "location": "View3D > Sidebar > Mboa Avatar",\n'
