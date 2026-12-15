@@ -6,6 +6,7 @@ import sys
 import zipfile
 from pathlib import Path
 
+from core.outfits import ASSETS_DIR, OUTFITS_DIR
 from core.presets_manager import load_preset
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -63,7 +64,34 @@ def test_package_addon_cree_un_zip_installable(tmp_path: Path):
     res = _cli("package-addon", "--out", str(cible))
     assert res.returncode == 0
     with zipfile.ZipFile(cible) as zf:
-        assert "mboa_avatar_3d/__init__.py" in zf.namelist()
+        fichiers = set(zf.namelist())
+        assert "mboa_avatar_3d/__init__.py" in fichiers
+        assert "mboa_avatar_3d/assets/textures/textures.json" in fichiers
+        for fichier in OUTFITS_DIR.rglob("*"):
+            if fichier.is_file() and fichier.name != ".gitkeep":
+                attendu = (Path("mboa_avatar_3d/assets") / fichier.relative_to(ASSETS_DIR)).as_posix()
+                assert attendu in fichiers
+        zf.extractall(tmp_path / "installe")
+    paquet = tmp_path / "installe" / "mboa_avatar_3d"
+    controle = """
+import sys
+from pathlib import Path
+from types import ModuleType
+paquet = Path(sys.argv[1])
+module = ModuleType("mboa_avatar_3d")
+module.__path__ = [str(paquet)]
+sys.modules[module.__name__] = module
+from mboa_avatar_3d.core.outfits import OUTFITS_DIR, palettes_mboa
+assert OUTFITS_DIR == paquet / "assets" / "outfits"
+assert len(palettes_mboa()) == 18
+"""
+    subprocess.run([sys.executable, "-c", controle, str(paquet)], check=True, timeout=30)
+
+
+def test_variant_accepte_une_nouvelle_tenue():
+    res = _cli("variant", "personnage_a", "--outfit", "traditional_toghu")
+    assert res.returncode == 0
+    assert json.loads(res.stdout)["outfit"]["style"] == "traditional_toghu"
 
 
 def test_sans_commande_affiche_l_usage():

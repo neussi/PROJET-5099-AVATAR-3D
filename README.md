@@ -76,6 +76,27 @@ AVATAR-3D/
 - **Exports** : FBX, OBJ, glTF 2.0 (`.glb` / `.gltf`), armature compatible Mixamo.
 - **Qualite et versioning** : Git (les `.blend` sont suivis directement, sans Git LFS), `pytest`, `ruff`.
 
+## Tenues camerounaises
+
+L’add-on Blender propose neuf tenues, également accessibles en ligne de commande
+avec `variant --outfit` et depuis une description en français.
+
+| Tenue | Identifiant |
+| --- | --- |
+| Grand boubou (gandoura) | `traditional_boubou` |
+| Kaba ngondo / pagne | `traditional_pagne` |
+| Sandja | `traditional_sandja` |
+| Toghu | `traditional_toghu` |
+| Obom (cérémonie Fang-Beti) | `traditional_obom_ceremonie` |
+| Ndop (imprimé moderne) | `traditional_ndop_moderne` |
+| Pagne et mayafi (Grand-Nord) | `traditional_pagne_mayafi` |
+| Wax contemporain | `contemporary_wax` |
+| Boubou bamoun (tiè-yàa) | `traditional_bamoun` |
+
+Les vêtements sont fournis dans le dépôt et dans le ZIP de l’add-on. Leur ajustement au corps
+utilise MPFB 2 et son pack d’assets de base. Le guide détaille les coupes, les couleurs et le mode
+de secours. [Guide utilisateur](docs/GUIDE_UTILISATEUR.md#choisir-une-tenue-camerounaise)
+
 ---
 
 ## Installation et demarrage rapide

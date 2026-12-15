@@ -9,6 +9,7 @@ import zipfile
 from pathlib import Path
 
 from core.nlp_parser import parse_description
+from core.outfits import ASSETS_DIR, OUTFITS_DIR
 from core.presets_manager import create_variant, list_presets, load_preset
 from core.schema import HairStyleId, OutfitStyleId
 
@@ -71,6 +72,11 @@ def package_blender_addon(output_zip: str | Path | None = None) -> Path:
         for preset_path in list_presets():
             arcname = Path("mboa_avatar_3d") / "presets" / preset_path.name
             zf.write(preset_path, arcname=str(arcname))
+        fichiers = sorted(p for p in OUTFITS_DIR.rglob("*") if p.is_file() and not p.name.startswith("."))
+        fichiers.append(ASSETS_DIR / "textures" / "textures.json")
+        for fichier in fichiers:
+            arcname = Path("mboa_avatar_3d") / fichier.relative_to(ASSETS_DIR.parent)
+            zf.write(fichier, arcname=arcname.as_posix())
     return target
 
 

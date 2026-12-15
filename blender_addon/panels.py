@@ -46,6 +46,8 @@ class MBOA_PT_MainPanel(bpy.types.Panel):
         box_style.label(text="Coiffure et Tenue")
         box_style.prop(props, "hair_style")
         box_style.prop(props, "outfit_style")
+        box_style.prop(props, "outfit_primary_color")
+        box_style.prop(props, "outfit_secondary_color")
 
         box_actions = layout.box()
         box_actions.label(text="3. Generation, Variantes & Export")

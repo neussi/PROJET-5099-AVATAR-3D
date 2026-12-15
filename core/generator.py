@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any
 
 from core.exporter import is_avatar_name
+from core.outfit_colors import appliquer_teintes
+from core.outfits import OUTFITS_DIR, TENUES_MBOA, couleurs_defaut
 from core.rigging import transfer_weights_to_outfit
 from core.schema import AvatarConfig, FacialTraitsConfig, HairStyleId, OutfitStyleId
 from core.skin import ensure_skin_nodes
@@ -36,6 +38,13 @@ OUTFIT_OBJECT_MAP = {
     OutfitStyleId.CONTEMPORARY_SPORT: "Outfit_Contemporary_Sport",
     OutfitStyleId.TRADITIONAL_BOUBOU: "Outfit_Traditional_Boubou",
     OutfitStyleId.TRADITIONAL_PAGNE: "Outfit_Traditional_Pagne",
+    OutfitStyleId.TRADITIONAL_SANDJA: "Outfit_Traditional_Pagne",
+    OutfitStyleId.TRADITIONAL_TOGHU: "Outfit_Traditional_Boubou",
+    OutfitStyleId.TRADITIONAL_OBOM_CEREMONIE: "Outfit_Traditional_Boubou",
+    OutfitStyleId.TRADITIONAL_NDOP_MODERNE: "Outfit_Traditional_Boubou",
+    OutfitStyleId.TRADITIONAL_PAGNE_MAYAFI: "Outfit_Traditional_Pagne",
+    OutfitStyleId.CONTEMPORARY_WAX: "Outfit_Contemporary_Casual",
+    OutfitStyleId.TRADITIONAL_BAMOUN: "Outfit_Traditional_Boubou",
 }
 
 
@@ -157,7 +166,7 @@ def _toggle_modular_assets(
 ) -> None:
     """Affiche uniquement l'asset modulaire choisi et transfere les poids si besoin."""
     target_name = asset_map.get(selected_key)
-    for obj_name in asset_map.values():
+    for obj_name in dict.fromkeys(asset_map.values()):
         if obj_name is None:
             continue
         obj = blender.data.objects.get(obj_name)
@@ -262,21 +271,12 @@ def _select_mpfb_assets(config: AvatarConfig) -> tuple[str | None, list[tuple[st
 
     clothes: list[tuple[str, str, str]] = []
     style = config.outfit.style
-    if style == OutfitStyleId.TRADITIONAL_BOUBOU:
-        clothes.append(("Outfit_Traditional_Boubou", "clothes/mindfront_kimono/mindfront_kimono.mhclo", "Clothes"))
-        clothes.append(("Mboa_Sneakers", "clothes/toigo_mj_cloth_shoes/toigo_mj_cloth_shoes.mhclo", "Clothes"))
-    elif style == OutfitStyleId.TRADITIONAL_PAGNE:
-        if is_fem:
-            dress = (
-                "clothes/toigo_dress_with_tiered_skirt/toigo_dress_with_tiered_skirt.mhclo"
-                if "jupe" in desc or "pagne" in desc
-                else "clothes/toigo_shift_dress/toigo_shift_dress.mhclo"
-            )
-            clothes.append(("Outfit_Traditional_Pagne", dress, "Clothes"))
-            clothes.append(("Mboa_Sneakers", "clothes/toigo_flats/toigo_flats.mhclo", "Clothes"))
-        else:
-            clothes.append(("Outfit_Traditional_Pagne", "clothes/wdg_mycenaean_tunic/wdg_mycenaean_tunic.mhclo", "Clothes"))
-            clothes.append(("Mboa_Sneakers", "clothes/shoes02/shoes02.mhclo", "Clothes"))
+    if style in TENUES_MBOA:
+        tenue = TENUES_MBOA[style][is_fem]
+        clothes.extend((f"Outfit_{nom}", f"clothes/{nom}/{nom}.mhclo", "Clothes")
+                       for nom in tenue.pieces)
+        paire = tenue.chaussures
+        clothes.append(("Mboa_Sneakers", f"clothes/{paire}/{paire}.mhclo", "Clothes"))
     elif style == OutfitStyleId.CONTEMPORARY_URBAN:
         if is_fem:
             clothes.append(("Outfit_Contemporary_Urban", "clothes/female_elegantsuit01/female_elegantsuit01.mhclo", "Clothes"))
@@ -300,7 +300,7 @@ def _select_mpfb_assets(config: AvatarConfig) -> tuple[str | None, list[tuple[st
             clothes.append(("Outfit_Contemporary_Casual", "clothes/male_casualsuit02/male_casualsuit02.mhclo", "Clothes"))
         clothes.append(("Mboa_Sneakers", "clothes/shoes02/shoes02.mhclo", "Clothes"))
 
-    if "chapeau" in config.outfit.accessories:
+    if style not in TENUES_MBOA and "chapeau" in config.outfit.accessories:
         clothes.append(("Acc_Hat", "clothes/fedora01/fedora01.mhclo", "Clothes"))
 
     return hair_rel, clothes
@@ -472,6 +472,7 @@ def _build_dynamic_mpfb_avatar(
         armature.name = "Mboa_Armature_Mixamo"
 
     data_roots = [
+        OUTFITS_DIR,
         LocationService.get_user_data(),
         LocationService.get_mpfb_data(),
     ]
@@ -501,7 +502,14 @@ def _build_dynamic_mpfb_avatar(
         )
         if obj is not None:
             obj.name = obj_name
-            if is_outfit:
+            if obj_name.startswith("Outfit_mboa_"):
+                dossier = Path(full_path)
+                appliquer_teintes(
+                    obj, dossier.with_name(f"{dossier.stem}_masque.png"),
+                    (config.outfit.primary_color_hex, config.outfit.secondary_color_hex),
+                    couleurs_defaut(config.outfit.style, config.gender_presentation),
+                )
+            elif is_outfit:
                 _apply_outfit_color(obj, config)
             if is_hair and obj.active_material and obj.active_material.use_nodes:
                 hair_rgba = _hex_to_rgba(config.hair.color_hex)
@@ -527,6 +535,9 @@ def _build_dynamic_mpfb_avatar(
             "d'assets MakeHuman qui les contient).",
             flush=True,
         )
+    if any(nom == "Outfit_mboa_voile_mayafi" for nom, _, _ in clothes):
+        print("[INFO] Coiffure masquée sous le voile mayafi.", flush=True)
+        hair_rel = None
     if hair_rel:
         _load_asset("Hair_Active", hair_rel, "Hair", is_hair=True)
     for obj_name, rel_path, asset_type in clothes:
@@ -626,7 +637,18 @@ def build_avatar(config: AvatarConfig, base_blend_path: str | Path | None = None
     apply_morphology(body_obj, config)
     apply_skin_shader(body_obj, config)
     _toggle_modular_assets(blender, HAIR_OBJECT_MAP, config.hair.style, body_obj, armature_obj, config)
-    _toggle_modular_assets(blender, OUTFIT_OBJECT_MAP, config.outfit.style, body_obj, armature_obj, config)
+    style = config.outfit.style
+    if style in TENUES_MBOA:
+        print(f"[WARN] La tenue {style.value} demande MPFB. "
+              "Une tenue de secours est affichée.", flush=True)
+        if config.gender_presentation.value == "feminine" and style in {
+            OutfitStyleId.TRADITIONAL_TOGHU, OutfitStyleId.TRADITIONAL_OBOM_CEREMONIE,
+            OutfitStyleId.TRADITIONAL_NDOP_MODERNE,
+        }:
+            style = OutfitStyleId.TRADITIONAL_PAGNE
+        elif style == OutfitStyleId.TRADITIONAL_PAGNE_MAYAFI and config.gender_presentation.value != "feminine":
+            style = OutfitStyleId.TRADITIONAL_BOUBOU
+    _toggle_modular_assets(blender, OUTFIT_OBJECT_MAP, style, body_obj, armature_obj, config)
 
     glasses = blender.data.objects.get("Acc_Glasses")
     if glasses is not None:

@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
+from core.outfit_colors import textures_exportables
 from core.schema import AvatarConfig, ExportConfig
 from core.skin import flat_skin_materials
 
@@ -76,14 +77,17 @@ def export_avatar(config: AvatarConfig, export_cfg: ExportConfig) -> list[Path]:
     if bpy is None:
         raise RuntimeError("Execution requise dans Blender 4.x.")
 
-    if not select_avatar_objects():
+    selection = select_avatar_objects()
+    if not selection:
         raise RuntimeError(
             "Aucun objet d'avatar dans la scene : generez l'avatar avant d'exporter."
         )
 
     generated_files: list[Path] = []
 
-    with flat_skin_materials():
+    dossier_obj = (build_export_path(config, export_cfg, "obj").parent
+                   if "obj" in export_cfg.formats else None)
+    with flat_skin_materials(), textures_exportables(selection, dossier_obj):
         for fmt in export_cfg.formats:
             target = build_export_path(config, export_cfg, fmt)
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -92,10 +96,20 @@ def export_avatar(config: AvatarConfig, export_cfg: ExportConfig) -> list[Path]:
                     filepath=str(target),
                     use_selection=True,
                     add_leaf_bones=False,
-                    bake_anim=False,
+                    # Une prise d'animation par piste NLA (Respiration_Studio, Marche_4D),
+                    # sans les actions d'autres objets du fichier.
+                    bake_anim=True,
+                    bake_anim_use_nla_strips=True,
+                    bake_anim_use_all_actions=False,
+                    # Textures copiees dans le .fbx : sans cela il ne garde que des chemins
+                    # absolus vers ce poste, et les textures manquent chez le studio.
+                    path_mode="COPY",
+                    embed_textures=True,
                 )
             elif fmt == "obj":
-                bpy.ops.wm.obj_export(filepath=str(target), export_selected_objects=True)
+                bpy.ops.wm.obj_export(
+                    filepath=str(target), export_selected_objects=True, path_mode="RELATIVE",
+                )
             elif fmt == "gltf":
                 bpy.ops.export_scene.gltf(
                     filepath=str(target),

@@ -1,0 +1,26 @@
+{
+  "name": "Preset_17_Pagne_Mayafi",
+  "description": "Femme de 53 ans, peau brune et silhouette ronde, en pagne du Grand-Nord et mayafi.",
+  "gender_presentation": "feminine",
+  "age": 53,
+  "skin": {
+    "melanin": 0.52,
+    "undertone": 0.19
+  },
+  "morphology": {
+    "height_scale": 1.01,
+    "body_weight": 0.72,
+    "muscularity": 0.27,
+    "shoulder_width": 0.49,
+    "hip_width": 0.71
+  },
+  "hair": {
+    "style": "braids_long",
+    "color_hex": "#231C19"
+  },
+  "outfit": {
+    "style": "traditional_pagne_mayafi",
+    "primary_color_hex": "#171C2B",
+    "secondary_color_hex": "#9E5327"
+  }
+}

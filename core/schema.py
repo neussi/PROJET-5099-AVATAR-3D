@@ -37,6 +37,13 @@ class OutfitStyleId(str, Enum):
     CONTEMPORARY_SPORT = "contemporary_sport"
     TRADITIONAL_BOUBOU = "traditional_boubou"
     TRADITIONAL_PAGNE = "traditional_pagne"
+    TRADITIONAL_SANDJA = "traditional_sandja"
+    TRADITIONAL_TOGHU = "traditional_toghu"
+    TRADITIONAL_OBOM_CEREMONIE = "traditional_obom_ceremonie"
+    TRADITIONAL_NDOP_MODERNE = "traditional_ndop_moderne"
+    TRADITIONAL_PAGNE_MAYAFI = "traditional_pagne_mayafi"
+    CONTEMPORARY_WAX = "contemporary_wax"
+    TRADITIONAL_BAMOUN = "traditional_bamoun"
 
 
 def _check_range(name: str, value: float, low: float, high: float) -> None:
@@ -186,18 +193,24 @@ class AvatarConfig:
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> AvatarConfig:
         """Construit une configuration validee depuis un dictionnaire."""
+        from core.outfits import couleurs_defaut
+
+        genre = GenderPresentation(raw.get("gender_presentation", GenderPresentation.NEUTRAL))
+        tenue = dict(raw.get("outfit", {}))
+        style = OutfitStyleId(tenue.get("style", OutfitStyleId.CONTEMPORARY_CASUAL))
+        principale, secondaire = couleurs_defaut(style, genre)
+        tenue.setdefault("primary_color_hex", principale)
+        tenue.setdefault("secondary_color_hex", secondaire)
         return cls(
             name=raw.get("name", "Avatar_Mboa_01"),
             description=raw.get("description", ""),
-            gender_presentation=GenderPresentation(
-                raw.get("gender_presentation", GenderPresentation.NEUTRAL)
-            ),
+            gender_presentation=genre,
             age=int(raw.get("age", 28)),
             skin=SkinConfig(**raw.get("skin", {})),
             morphology=MorphologyConfig(**raw.get("morphology", {})),
             facial_traits=FacialTraitsConfig(**raw.get("facial_traits", {})),
             hair=HairConfig(**raw.get("hair", {})),
-            outfit=OutfitConfig(**raw.get("outfit", {})),
+            outfit=OutfitConfig(**tenue),
         )
 
     @classmethod
