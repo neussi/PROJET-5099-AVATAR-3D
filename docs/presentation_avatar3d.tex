@@ -24,7 +24,7 @@
 \logo{\includegraphics[height=0.72cm]{enspy_logo.png}}
 
 \title[AVATAR 3D - Studio Mboa Motion]{AVATAR 3D}
-\subtitle{G\'en\'eration Param\'etrique et Textuelle d'Avatars 3D pour Studio Mboa Motion}
+\subtitle{Cr\'eation Automatique de Personnages 3D Africains pour Studio Mboa Motion}
 \author[Groupe 1 - AIA5]{Groupe 1 (ENSPY - UE ANI IA 5099)\\Encadrant : Dr. TCHAGNA KOUANOU AURELLE}
 \institute[ENSPY]{Ecole Nationale Sup\'erieure Polytechnique de Yaound\'e}
 \date{15 D\'ecembre 2026}
@@ -36,19 +36,19 @@
     \titlepage
 \end{frame}
 
-% Slide 2 : Equipe Projet
-\begin{frame}{Equipe Projet (Groupe 1 - AIA5)}
+% Slide 2 : Equipe Projet (sans roles)
+\begin{frame}{Membres du Groupe 1 - AIA5}
     \small
-    \begin{tabular}{@{}lll@{}}
+    \begin{tabular}{@{}clc@{}}
         \toprule
-        \textbf{Nom et Pr\'enoms} & \textbf{Matricule} & \textbf{R\^ole principal} \\
+        \textbf{N$^\circ$} & \textbf{Nom et Pr\'enoms} & \textbf{Matricule} \\
         \midrule
-        NEUSSI NJIETCHEU PATRICE EUGENE & 24P820 & Architecture, Python, NLP \& Web \\
-        TAMBA MBE YOHAN MIGUEL & 22P005 & Base Mesh, quads, Shape Keys \& tests \\
-        ESSOUCK IRIS CLARA & 22P031 & Rigging Mixamo \& pipeline d'export \\
-        KENNE TAKOUDJOU FRANCK MANUEL & 24P817 & Carnation continue, coiffures \& presets \\
-        GOUFAN A ETONG ARMEL KEVIN & 22P015 & Add-on Blender 4.x (UI N-Panel) \\
-        NDOMKEU NZONLIE CHARLES BENZOLIES & 21P553 & Tenues, textures camerounaises \& doc \\
+        1 & NEUSSI NJIETCHEU PATRICE EUGENE & 24P820 \\
+        2 & TAMBA MBE YOHAN MIGUEL & 22P005 \\
+        3 & ESSOUCK IRIS CLARA & 22P031 \\
+        4 & KENNE TAKOUDJOU FRANCK MANUEL & 24P817 \\
+        5 & GOUFAN A ETONG ARMEL KEVIN & 22P015 \\
+        6 & NDOMKEU NZONLIE CHARLES BENZOLIES & 21P553 \\
         \bottomrule
     \end{tabular}
     \vspace{0.35cm}
@@ -58,123 +58,123 @@
     \end{itemize}
 \end{frame}
 
-% Slide 3 : Sommaire
+% Slide 3 : Plan
 \begin{frame}{Plan de la Pr\'esentation}
     \begin{enumerate}
-        \item Contexte, Probl\'ematique et Cahier des Charges
-        \item Architecture Globale et Sch\'ema de Donn\'ees
-        \item Analyseur S\'emantique Fran\c{c}ais (100 \% Local)
-        \item Moteur 3D/4D MPFB2, Carnation et Textures Camerounaises
-        \item Guide Pas \`a Pas : Test dans Blender, Studio Web et Import
-        \item R\'esultats Visuels, 165 Tests Automatis\'es et Limites
+        \item Contexte, Probl\'ematique et Besoins de Studio Mboa Motion
+        \item Comment fonctionne la solution ?
+        \item Lecture intelligente du fran\c{c}ais et appellations africaines
+        \item Peaux, Coiffures, Motifs camerounais et Mod\`eles de d\'epart
+        \item Guide simple : Tester dans Blender, sur le Web et Importer
+        \item R\'esultats visuels, V\'erifications et Perspectives d'am\'elioration
     \end{enumerate}
 \end{frame}
 
-% Slide 4 : Contexte et Publics Cibles
-\begin{frame}{Contexte : Studio Mboa Motion}
+% Slide 4 : Contexte
+\begin{frame}{Contexte : Les besoins de Studio Mboa Motion}
     \begin{itemize}
-        \item \textbf{Objectif industriel} : produire rapidement des personnages 3D africains pr\^ets \`a animer pour courts-m\'etrages, pubs et jeux.
-        \item \textbf{Trois publics vis\'es} :
+        \item \textbf{But du projet} : fabriquer vite et bien des personnages 3D africains pr\^ets \`a bouger dans des films ou jeux vid\'eo.
+        \item \textbf{Trois utilisateurs cibl\'es} :
         \begin{itemize}
-            \item \textbf{Artistes 3D} : ajustement en direct et export dans Blender 4.2 ;
-            \item \textbf{R\'ealisateurs} : prototypage par description en fran\c{c}ais ou presets ;
-            \item \textbf{Equipe commerciale} : pr\'evisualisation 3D/4D rapide pour les clients.
+            \item \textbf{Artistes 3D} : modifient le personnage en direct dans Blender ;
+            \item \textbf{R\'ealisateurs} : d\'ecrivent le personnage en fran\c{c}ais pour voir le r\'esultat ;
+            \item \textbf{Commerciaux} : montrent un aper\c{c}u 3D/4D simple aux clients sur une page Web.
         \end{itemize}
     \end{itemize}
 \end{frame}
 
 % Slide 5 : Problematique
-\begin{frame}{Probl\'ematique et Limites des Outils Existants}
+\begin{frame}{Pourquoi les outils actuels ne suffisent pas ?}
     \begin{itemize}
-        \item \textbf{Temps de production} : plusieurs semaines de sculpture et de rigging manuel pour un seul personnage.
-        \item \textbf{Sous-repr\'esentation} : carnations r\'eduites, coiffures cr\'epues/tress\'ees rares ou st\'er\'eotyp\'ees, morphologies peu adapt\'ees.
-        \item \textbf{D\'ependance cloud} : beaucoup d'outils en ligne n\'ecessitent internet et exposent les donn\'ees du studio.
+        \item \textbf{Trop lent} : cr\'eer un seul personnage \`a la main prend plusieurs semaines.
+        \item \textbf{Manque de diversit\'e} : peu de choix pour les peaux fonc\'ees, les coiffures cr\'epues/tress\'ees et les morphologies africaines.
+        \item \textbf{Besoin d'internet} : beaucoup d'outils en ligne ne marchent pas hors connexion.
     \end{itemize}
 \end{frame}
 
-% Slide 6 : Cahier des Charges (MoSCoW)
-\begin{frame}{Exigences du Cahier des Charges (MoSCoW)}
+% Slide 6 : Cahier des Charges
+\begin{frame}{Ce que demandait le cahier des charges}
     \small
     \begin{tabular}{@{}ll@{}}
         \toprule
-        \textbf{Exigence} & \textbf{R\'ealisation} \\
+        \textbf{Demande du studio} & \textbf{Notre r\'eponse} \\
         \midrule
-        Cha\^ine int\'egr\'ee \`a Blender 4.x & Add-on \texttt{blender\_addon/} (N-Panel) \\
-        Texte fran\c{c}ais + curseurs temps r\'eel & \texttt{nlp\_parser.py} + \texttt{properties.py} \\
-        Carnation continue \& coiffures africaines & Shader m\'elanine + 8 styles de coiffure \\
-        Squelette standard Mixamo & \texttt{Mboa\_Armature\_Mixamo} (52 os) \\
-        Exports FBX, OBJ et glTF (.glb) & Auto-s\'election dans \texttt{core/exporter.py} \\
-        100 \% local sans internet & Z\'ero appel r\'eseau, \texttt{model-viewer} local \\
-        10+ presets de diversit\'e & 12 presets valid\'es dans \texttt{presets/} \\
+        Outil int\'egr\'e dans Blender & Extension (add-on) installable en 1 clic \\
+        Cr\'eation par texte ou curseurs & Phrase en fran\c{c}ais + curseurs en direct \\
+        Diversit\'e africaine authentique & Peau continue + 8 coiffures + \^ages 0--95 ans \\
+        Personnage pr\^et \`a animer & Squelette standard (52 articulations) \\
+        Exports standards & Fichiers FBX, OBJ et glTF (.glb) \\
+        100 \% local sans internet & Fonctionne enti\`erement sur le poste \\
+        Au moins 10 mod\`eles de d\'epart & 12 mod\`eles vari\'es inclus \\
         \bottomrule
     \end{tabular}
 \end{frame}
 
-% Slide 7 : Architecture Globale
-\begin{frame}{Architecture Modulaire du Syst\`eme}
+% Slide 7 : Organisation simple
+\begin{frame}{Comment fonctionne notre outil ?}
     \begin{itemize}
-        \item \textbf{C\oe ur Python (\texttt{core/})} : sch\'ema, parseur NLP, g\'en\'erateur, exportateur, rigging, textures, CLI.
-        \item \textbf{Add-on Blender (\texttt{blender\_addon/})} : archive installable \texttt{mboa\_avatar\_3d\_addon.zip} avec copie isol\'ee de \texttt{core/} et des 12 presets.
-        \item \textbf{Sc\`enes (\texttt{scripts/}, \texttt{scenes/})} : \texttt{demo\_mboa.blend} et \texttt{court\_metrage\_pilote.blend} (Eevee 4.x/5.x et Cycles).
-        \item \textbf{Bonus Studio Web (\texttt{web\_app/})} : serveur Python local + interface 3D/4D hors-ligne.
+        \item \textbf{1. On d\'ecrit ou on choisit} : soit une phrase en fran\c{c}ais, soit un mod\`ele de d\'epart (\textit{preset}).
+        \item \textbf{2. On ajuste} : l'\^age, la couleur de peau, la taille, les muscles, les cheveux et la tenue.
+        \item \textbf{3. Blender fabrique le personnage} : corps complet, v\^etements ajust\'es sans trous et squelette pr\^et \`a bouger.
+        \item \textbf{4. On exporte ou on pr\'evisualise} : directement dans Blender ou sur le Studio Web local.
     \end{itemize}
 \end{frame}
 
-% Slide 8 : Schema Unifie AvatarConfig
-\begin{frame}{Sch\'ema de Donn\'ees Unifi\'e (\texttt{AvatarConfig})}
+% Slide 8 : Fiche du personnage
+\begin{frame}{Ce que l'on peut r\'egler sur un personnage}
     \begin{itemize}
-        \item \textbf{Identit\'e} : \texttt{name}, \texttt{gender\_presentation}, \texttt{age} (0 \`a 95 ans).
-        \item \textbf{Peau (\texttt{SkinConfig})} : \texttt{melanin} ($[0,1]$), \texttt{undertone} ($[-1,1]$), \texttt{roughness}.
-        \item \textbf{Morphologie \& Visage} : taille, poids, musculature, rondeur, nez, l\`evres, pommettes, yeux.
-        \item \textbf{Style} : 8 coiffures + 5 cat\'egories vestimentaires + couleurs hex + accessoires.
+        \item \textbf{Identit\'e} : nom, genre (femme, homme, neutre) et \^age de \textbf{0 \`a 95 ans}.
+        \item \textbf{Peau} : teinte continue du clair \`a l'\'eb\`ene fonc\'e.
+        \item \textbf{Corps et Visage} : taille, poids, muscles, rondeur du visage, nez, l\`evres.
+        \item \textbf{Style} : 8 coiffures (ras\'e, afro, nattes, locks, court) et 5 styles de tenues + couleurs.
     \end{itemize}
 \end{frame}
 
-% Slide 9 : Analyseur Semantique Francais
-\begin{frame}{Analyseur S\'emantique Fran\c{c}ais (\texttt{core/nlp\_parser.py})}
+% Slide 9 : Lecture du francais
+\begin{frame}{Lecture Intelligente du Fran\c{c}ais (Hors-Ligne)}
     \begin{itemize}
-        \item \textbf{100 \% d\'eterministe et local} : ex\'ecution en moins de 50 ms, sans GPU ni serveur cloud.
-        \item \textbf{Normalisation et mots entiers} : gestion des accents et filtrage des pi\`eges (\textit{visage rond, l\`evres fines, grand-m\`ere, grand boubou}).
-        \item \textbf{Synonymes et appellations africaines} : \textit{m\`ere/maman, p\`ere/papa, mamie, papi, notable, lamido, fon, mbombog, toghu, ndop, kaba, sandja, gandoura, bazin}.
-        \item \textbf{Routage intelligent par genre} : \textit{``homme en tenue traditionnelle''} $\rightarrow$ boubou ; \textit{``femme en tenue traditionnelle''} $\rightarrow$ pagne/robe.
+        \item \textbf{Rapide et local} : transforme la phrase en r\'eglages en moins d'un dixi\`eme de seconde, sans internet.
+        \item \textbf{\'Evite les confusions} : sait que \textit{``visage rond''} ne veut pas dire gros, et que \textit{``grand boubou''} ne rend pas g\'eant.
+        \item \textbf{Synonymes et mots camerounais} : comprend \textit{maman, papa, mamie, papi, notable, lamido, fon, mbombog, toghu, ndop, kaba, sandja, gandoura, bazin}.
+        \item \textbf{Tenue traditionnelle intelligente} : met un boubou pour un homme et un pagne/robe pour une femme.
     \end{itemize}
 \end{frame}
 
-% Slide 10 : Exemples d'Analyse
-\begin{frame}{Exemples Concrets d'Analyse Textuelle}
+% Slide 10 : Exemples concrets
+\begin{frame}{Exemples Concrets de Phrases Comprises}
     \small
     \begin{tabular}{@{}llll@{}}
         \toprule
-        \textbf{Description} & \textbf{Genre / \^Age} & \textbf{Coiffure} & \textbf{Tenue} \\
+        \textbf{Ce que l'utilisateur \'ecrit} & \textbf{Genre / \^Age} & \textbf{Coiffure} & \textbf{Tenue} \\
         \midrule
-        \textit{B\'eb\'e de 2 ans, tenue casual} & Neutre / 2 & \texttt{shaved} & \texttt{casual} \\
-        \textit{Gar\c{c}on de 15 ans, cr\^ane ras\'e} & Masculin / 15 & \texttt{shaved} & \texttt{casual} \\
-        \textit{Femme en robe rouge, nattes} & F\'eminin / 28 & \texttt{braids\_short} & \texttt{pagne} (\#B83227) \\
-        \textit{Un homme en tenue traditionnelle} & Masculin / 28 & \texttt{shaved} & \texttt{boubou} \\
-        \textit{Un lamido en toghu bleu} & Masculin / 74 & \texttt{shaved} & \texttt{boubou} (\#1E4E8C) \\
-        \textit{Grand-m\`ere de 78 ans, pagne bleu} & F\'eminin / 78 & \texttt{braids\_short} & \texttt{pagne} (\#1E4E8C) \\
+        \textit{B\'eb\'e de 2 ans, tenue casual} & Neutre / 2 ans & Ras\'e & Casual \\
+        \textit{Gar\c{c}on de 15 ans, cr\^ane ras\'e} & Homme / 15 ans & Ras\'e & Casual \\
+        \textit{Femme en robe rouge, nattes} & Femme / 28 ans & Nattes & Robe rouge \\
+        \textit{Un homme en tenue traditionnelle} & Homme / 28 ans & Ras\'e & Boubou \\
+        \textit{Un lamido en toghu bleu} & Homme / 74 ans & Ras\'e & Boubou bleu \\
+        \textit{Grand-m\`ere de 78 ans, pagne bleu} & Femme / 78 ans & Nattes & Pagne bleu \\
         \bottomrule
     \end{tabular}
 \end{frame}
 
-% Slide 11 : Moteur 3D/4D MPFB2
-\begin{frame}{Moteur 3D/4D Dynamique (MPFB2 + Mixamo)}
+% Slide 11 : Corps 3D et animations 4D
+\begin{frame}{Des Proportions R\'eelles de 0 \`a 95 ans + Animations 4D}
     \begin{itemize}
-        \item \textbf{Anatomie param\'etrique (0--95 ans)} : proportions r\'eelles de b\'eb\'e, adolescent, adulte et senior (\texttt{firmness} adapt\'ee \`a l'\^age).
-        \item \textbf{Origine africaine par d\'efaut} : conserv\'ee m\^eme pour les carnations claires/m\'etiss\'ees.
-        \item \textbf{Rigging Mixamo (52 os)} : transfert automatique des poids sur v\^etements et chaussures sans clipping.
-        \item \textbf{Animations 4D int\'egr\'ees} : \texttt{Respiration\_Studio} et \texttt{Marche\_4D}.
+        \item \textbf{Du b\'eb\'e au senior} : un b\'eb\'e de 2 ans a de vraies proportions de tout-petit, et une personne de 78 ans a des traits marqu\'es par l'\^age.
+        \item \textbf{Identit\'e africaine pr\'eserv\'ee} : m\^eme avec une peau claire, le visage garde des proportions africaines par d\'efaut.
+        \item \textbf{Z\'ero trou dans les habits} : les v\^etements et chaussures s'ajustent automatiquement au corps.
+        \item \textbf{Mouvements int\'egr\'es (4D)} : respiration naturelle et marche pr\^etes \`a jouer.
     \end{itemize}
 \end{frame}
 
-% Slide 12 : Carnation et Textures Camerounaises
-\begin{frame}{Carnation Continue et Textures Camerounaises}
+% Slide 12 : Couleurs de peau & Tissus camerounais
+\begin{frame}{Couleurs de Peau et Motifs Camerounais Originaux}
     \begin{columns}
         \begin{column}{0.52\textwidth}
             \begin{itemize}
-                \item \textbf{Carnation PBR continue} : m\'elanine + sous-tons directement sur \texttt{Principled BSDF} (compatible Blender \& glTF).
-                \item \textbf{Teinture non-destructive} : \texttt{ShaderNodeMix} conservant les plis des tissus.
-                \item \textbf{Textures originales} : \textit{bazin, toghu, obom, ndop, wax kaba, sandja, tie-yaa bamoun}.
+                \item \textbf{Peau naturelle} : d\'egrad\'e continu visible dans Blender et sur le Web.
+                \item \textbf{Couleurs des v\^etements} : on peut choisir la couleur exacte tout en gardant les plis du tissu.
+                \item \textbf{Motifs camerounais} : \textit{bazin, toghu, obom, ndop, wax kaba, sandja, tie-yaa bamoun}.
             \end{itemize}
         \end{column}
         \begin{column}{0.45\textwidth}
@@ -184,47 +184,52 @@
     \end{columns}
 \end{frame}
 
-% Slide 13 : 12 Presets de Diversite
-\begin{frame}{Biblioth\`eque des 12 Presets Officiels}
+% Slide 13 : 12 modeles de depart
+\begin{frame}{12 Mod\`eles de D\'epart (Presets) Pr\^ets \`a l'Emploi}
     \begin{itemize}
-        \item \textbf{Diversit\'e d'\^ages} : lyc\'een (16 ans), \'etudiante (21 ans), danseuse (26 ans), ing\'enieur (35 ans), cheffe d'entreprise (42 ans), patriarche (55 ans), grand-m\`ere (72 ans).
-        \item \textbf{Diversit\'e de styles} : afro court/long, tresses courtes/longues, locks courtes/longues, cr\^ane ras\'e, d\'egrad\'e.
-        \item \textbf{Sauvegarde compl\`ete} : pr\'eservation de tous les champs dans les presets utilisateur.
+        \item \textbf{Tous les \^ages} : lyc\'een (16 ans), \'etudiante (21 ans), danseuse (26 ans), ing\'enieur (35 ans), cheffe d'entreprise (42 ans), patriarche (55 ans), grand-m\`ere (72 ans).
+        \item \textbf{Toutes les coiffures} : afro court et long, nattes courtes et longues, locks courtes et longues, cr\^ane ras\'e, d\'egrad\'e.
+        \item \textbf{Sauvegarde facile} : on peut enregistrer ses propres mod\`eles sans perdre aucun r\'eglage.
     \end{itemize}
 \end{frame}
 
 % Slide 14 : Tester dans Blender
-\begin{frame}{Guide Pratique : Tester dans Blender 4.2}
+\begin{frame}{Comment Tester Directement dans Blender ?}
     \begin{enumerate}
-        \item \textbf{Installer l'add-on} : \texttt{Edit > Preferences > Add-ons > Install...} sur \texttt{dist/mboa\_avatar\_3d\_addon.zip}.
-        \item \textbf{Ouvrir le panneau} : touche \textbf{\texttt{N}} $\rightarrow$ onglet \textbf{Mboa Avatar}, puis \textbf{\texttt{Z}} $\rightarrow$ \textbf{Material Preview}.
-        \item \textbf{\'Etape 1} : saisir une description et cliquer sur \textbf{1. Analyser la description}.
-        \item \textbf{\'Etape 2} : ajuster les curseurs (modifications en temps r\'eel).
-        \item \textbf{\'Etape 3} : cliquer sur \textbf{2. G\'en\'erer l'avatar 3D}, puis \textbf{Exporter l'avatar} (\texttt{.glb}, \texttt{.fbx}, \texttt{.obj}).
+        \item \textbf{Installer l'extension} : dans Blender, \texttt{Edit > Preferences > Add-ons > Install...} et choisir \texttt{dist/mboa\_avatar\_3d\_addon.zip}.
+        \item \textbf{Ouvrir le panneau} : appuyer sur \textbf{\texttt{N}} $\rightarrow$ onglet \textbf{Mboa Avatar}, puis \textbf{\texttt{Z}} $\rightarrow$ \textbf{Material Preview} pour les couleurs.
+        \item \textbf{Analyser} : \'ecrire sa phrase et cliquer sur \textbf{1. Analyser la description}.
+        \item \textbf{Ajuster} : modifier les curseurs si besoin (les changements se voient en direct).
+        \item \textbf{G\'en\'erer \& Exporter} : cliquer sur \textbf{2. G\'en\'erer l'avatar 3D}, puis \textbf{Exporter l'avatar}.
     \end{enumerate}
 \end{frame}
 
-% Slide 15 : Bonus Studio Web 3D/4D
-\begin{frame}{Bonus : Studio Web 3D/4D (100 \% Hors-Ligne)}
+% Slide 15 : Tester sur le site Web
+\begin{frame}{Comment Tester sur l'Interface Web Locale ?}
     \begin{itemize}
-        \item \textbf{Lancement} : \texttt{python3 -m web\_app.server} puis \texttt{http://127.0.0.1:8088}.
-        \item \textbf{Workflow en 3 pages} : D\'ecrire (analyse anim\'ee) $\rightarrow$ Ajuster $\rightarrow$ G\'en\'erer \& Exporter.
-        \item \textbf{Sc\`ene 3D/4D interactive} : 4 environnements 360 (\textbf{Sc\`ene Blanche} par d\'efaut, Studio Sombre, Cyber Studio, Coucher Soleil), animations \textbf{Respiration} / \textbf{Marche 4D} et t\'el\'echargement direct \texttt{.GLB} / \texttt{.FBX}.
+        \item \textbf{D\'emarrer} : lancer \texttt{python3 -m web\_app.server} puis ouvrir \texttt{http://127.0.0.1:8088} (sans internet).
+        \item \textbf{3 \'etapes simples} :
+        \begin{enumerate}
+            \item \textbf{D\'ecrire} : \'ecrire sa phrase et voir l'analyse pas \`a pas ;
+            \item \textbf{Ajuster} : r\'egler l'\^age, la peau, les cheveux, la tenue et sa couleur ;
+            \item \textbf{G\'en\'erer} : suivre l'avancement jusqu'\`a 100 \%.
+        \end{enumerate}
+        \item \textbf{Sc\`ene 3D/4D} : changer le d\'ecor (\textbf{Sc\`ene Blanche} par d\'efaut), lancer la marche 4D et t\'el\'echarger le fichier \texttt{.glb} ou \texttt{.fbx}.
     \end{itemize}
 \end{frame}
 
-% Slide 16 : Importer un Avatar Web dans Blender
-\begin{frame}{Comment Importer un Avatar T\'el\'echarg\'e dans Blender}
+% Slide 16 : Importer dans Blender
+\begin{frame}{Comment Importer un Fichier T\'el\'echarg\'e dans Blender ?}
     \begin{enumerate}
         \item Ouvrir Blender $\rightarrow$ \textbf{File > Import > glTF 2.0 (.glb/.gltf)} (ou \textbf{FBX}).
-        \item S\'electionner le fichier dans \textbf{T\'el\'echargements}.
-        \item \textbf{Astuce visuelle} : les petites boules grises sont les 52 os du squelette Mixamo ; appuyer sur \textbf{\texttt{Alt + Shift + Z}} pour les masquer proprement.
-        \item Appuyer sur \textbf{\texttt{Z}} $\rightarrow$ \textbf{Material Preview} et \textbf{\texttt{Espace}} pour lire l'animation 4D.
+        \item Choisir le fichier dans le dossier \textbf{T\'el\'echargements}.
+        \item \textbf{Masquer les boules grises} : ce sont juste les articulations du squelette d'animation ; appuyer sur \textbf{\texttt{Alt + Shift + Z}} pour les cacher proprement.
+        \item Appuyer sur \textbf{\texttt{Z}} $\rightarrow$ \textbf{Material Preview} pour les couleurs, et \textbf{\texttt{Espace}} pour voir l'animation.
     \end{enumerate}
 \end{frame}
 
 % Slide 17 : Resultats Visuels
-\begin{frame}{R\'esultats Visuels : De 2 ans \`a 78 ans}
+\begin{frame}{R\'esultats Visuels : Du B\'eb\'e au Senior}
     \begin{columns}
         \begin{column}{0.24\textwidth}
             \centering
@@ -249,30 +254,34 @@
     \end{columns}
 \end{frame}
 
-% Slide 18 : Validation et Tests
-\begin{frame}{Validation Technique : 165 Tests \& CI GitHub}
+% Slide 18 : Tests et Fiabilite
+\begin{frame}{V\'erifications et Fiabilit\'e : 165 Tests R\'eussis}
     \begin{itemize}
-        \item \textbf{Suite \texttt{pytest}} : \textbf{165 tests r\'eussis} (1 ignor\'e) en moins de 10 secondes.
-        \item \textbf{Couverture compl\`ete} : sch\'ema, NLP (cas Annexe 7.2 et mots ambigus), g\'en\'erateur MPFB2, exportateur, CLI, textures camerounaises et serveur Web.
-        \item \textbf{Int\'egration continue} : workflow GitHub Actions (\texttt{ruff} + \texttt{pytest}) sur \texttt{main}.
+        \item \textbf{165 tests automatiques} v\'erifient en moins de 10 secondes que tout fonctionne : lecture du fran\c{c}ais, 12 mod\`eles, moteurs 3D, textures camerounaises, export et serveur Web.
+        \item \textbf{Contr\^ole continu sur GitHub} : chaque mise \`a jour du code est v\'erifi\'ee automatiquement.
+        \item \textbf{Archive autonome} : tout est inclus dans \texttt{mboa\_avatar\_3d\_addon.zip}.
     \end{itemize}
 \end{frame}
 
-% Slide 19 : Limites et Perspectives
-\begin{frame}{Limites Assumees et Perspectives}
+% Slide 19 : Limites et Perspectives d'Amelioration
+\begin{frame}{Limites Actuelles et Am\'eliorations Futures}
     \begin{itemize}
-        \item \textbf{Tenues traditionnelles} : aujourd'hui bas\'ees sur des coupes CC0 MakeHuman habill\'ees par textures et couleurs ; mod\'elisation de mod\`eles \texttt{.mhclo} sur mesure (\textit{toghu, kaba ngondo, sandja}) pr\'evue avec MakeClothes.
-        \item \textbf{Mode de secours} : g\'eom\'etrie par Shape Keys sans animations 4D int\'egr\'ees.
-        \item \textbf{Perspectives} : enrichissement des biblioth\`eques de coiffures africaines et animation faciale.
+        \item \textbf{Limites assumees} : les coupes 3D des habits traditionnels utilisent encore des formes de base adapt\'ees par nos motifs camerounais ; le mode de secours n'a pas d'animations int\'egr\'ees.
+        \item \textbf{Perspectives et am\'eliorations} :
+        \begin{itemize}
+            \item Mod\'eliser de vraies coupes 3D sur mesure de \textit{toghu, kaba ngondo, sandja} et \textit{gandoura} ;
+            \item Ajouter les expressions du visage et le mouvement des l\`evres pour les dialogues ;
+            \item Enrichir les coiffures, accessoires (chapeaux, bijoux) et cr\'eer des foules en 1 clic.
+        \end{itemize}
     \end{itemize}
 \end{frame}
 
-% Slide 20 : Conclusion et Demo
+% Slide 20 : Conclusion
 \begin{frame}
     \centering
     {\Huge\bfseries\color{enspyorange} Merci pour votre attention !}\\[0.6cm]
     {\Large Place \`a la d\'emonstration en direct}\\[0.35cm]
-    {\normalsize Blender 4.2 (Add-on Mboa Avatar) + Studio Web Local + Import glTF}\\[0.5cm]
+    {\normalsize Blender (Add-on Mboa Avatar) + Studio Web Local + Import dans Blender}\\[0.5cm]
     {\small D\'ep\^ot GitHub : \texttt{neussi/PROJET-5099-AVATAR-3D}}
 \end{frame}
 
