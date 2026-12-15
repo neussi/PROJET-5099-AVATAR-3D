@@ -24,6 +24,8 @@ renders/
 *.mtl
 *.glb
 *.gltf
+# Exception : les maillages des vetements MakeClothes sont des assets du depot, pas des exports.
+!assets/outfits/clothes/*/*.obj
 
 # Logs et IDE
 *.log
