@@ -1,0 +1,421 @@
+[
+  {
+    "id": "bazin_damasse",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "bazin_damasse/bazin_damasse_diffuse.png",
+      "masque": "bazin_damasse/bazin_damasse_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      40,
+      40
+    ],
+    "couleurs_defaut": [
+      "#2B4C7E"
+    ],
+    "tenue": "traditional_boubou",
+    "fiche": "docs/references_tenues/gandoura_grand_boubou.md",
+    "rugosite_suggeree": 0.29,
+    "brillance_suggeree": 0.4
+  },
+  {
+    "id": "broderie_plastron_boubou",
+    "type": "medaillon",
+    "fichiers": {
+      "diffuse": "broderie_plastron_boubou/broderie_plastron_boubou_diffuse.png",
+      "masque": "broderie_plastron_boubou/broderie_plastron_boubou_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      50,
+      54
+    ],
+    "couleurs_defaut": [
+      "#D9A441"
+    ],
+    "tenue": "traditional_boubou",
+    "fiche": "docs/references_tenues/gandoura_grand_boubou.md",
+    "rugosite_suggeree": 0.4,
+    "brillance_suggeree": 0.45
+  },
+  {
+    "id": "broderie_bordure_boubou",
+    "type": "frise",
+    "fichiers": {
+      "diffuse": "broderie_bordure_boubou/broderie_bordure_boubou_diffuse.png",
+      "masque": "broderie_bordure_boubou/broderie_bordure_boubou_masque.png"
+    },
+    "taille_px": [
+      1024,
+      256
+    ],
+    "taille_reelle_cm": [
+      24,
+      5
+    ],
+    "couleurs_defaut": [
+      "#D9A441"
+    ],
+    "tenue": "traditional_boubou",
+    "fiche": "docs/references_tenues/gandoura_grand_boubou.md",
+    "rugosite_suggeree": 0.4,
+    "brillance_suggeree": 0.45
+  },
+  {
+    "id": "wax_kaba_01",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "wax_kaba_01/wax_kaba_01_diffuse.png",
+      "masque": "wax_kaba_01/wax_kaba_01_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      44,
+      44
+    ],
+    "couleurs_defaut": [
+      "#1E3F73",
+      "#38A3C7",
+      "#E2B532"
+    ],
+    "tenue": "traditional_pagne",
+    "fiche": "docs/references_tenues/kaba_ngondo.md",
+    "rugosite_suggeree": 0.54,
+    "brillance_suggeree": 0.15
+  },
+  {
+    "id": "sandja_pagne_noir",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "sandja_pagne_noir/sandja_pagne_noir_diffuse.png",
+      "masque": "sandja_pagne_noir/sandja_pagne_noir_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      20,
+      20
+    ],
+    "couleurs_defaut": [
+      "#18191C"
+    ],
+    "tenue": "traditional_sandja",
+    "fiche": "docs/references_tenues/sandja.md",
+    "rugosite_suggeree": 0.82,
+    "brillance_suggeree": 0.11
+  },
+  {
+    "id": "chemise_coton_blanc",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "chemise_coton_blanc/chemise_coton_blanc_diffuse.png",
+      "masque": "chemise_coton_blanc/chemise_coton_blanc_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      20,
+      20
+    ],
+    "couleurs_defaut": [
+      "#F6F7F9"
+    ],
+    "tenue": "traditional_sandja",
+    "fiche": "docs/references_tenues/sandja.md",
+    "rugosite_suggeree": 0.69,
+    "brillance_suggeree": 0.16
+  },
+  {
+    "id": "toghu_velours_noir",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "toghu_velours_noir/toghu_velours_noir_diffuse.png",
+      "masque": "toghu_velours_noir/toghu_velours_noir_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      44,
+      44
+    ],
+    "couleurs_defaut": [
+      "#141518",
+      "#E5A924",
+      "#C82822",
+      "#DF5A1E",
+      "#F2EFE8"
+    ],
+    "tenue": "traditional_toghu",
+    "fiche": "docs/references_tenues/toghu.md",
+    "rugosite_suggeree": 0.76,
+    "brillance_suggeree": 0.68
+  },
+  {
+    "id": "toghu_bordure",
+    "type": "frise",
+    "fichiers": {
+      "diffuse": "toghu_bordure/toghu_bordure_diffuse.png",
+      "masque": "toghu_bordure/toghu_bordure_masque.png"
+    },
+    "taille_px": [
+      1024,
+      256
+    ],
+    "taille_reelle_cm": [
+      24,
+      7
+    ],
+    "couleurs_defaut": [
+      "#E5A924",
+      "#C82822",
+      "#DF5A1E",
+      "#F2EFE8"
+    ],
+    "tenue": "traditional_toghu",
+    "fiche": "docs/references_tenues/toghu.md",
+    "rugosite_suggeree": 0.54,
+    "brillance_suggeree": 0.48
+  },
+  {
+    "id": "obom_ecorce",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "obom_ecorce/obom_ecorce_diffuse.png",
+      "masque": "obom_ecorce/obom_ecorce_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      24,
+      24
+    ],
+    "couleurs_defaut": [
+      "#C8A25B",
+      "#7E472A"
+    ],
+    "tenue": "traditional_obom_ceremonie",
+    "fiche": "docs/references_tenues/obom_fang_beti.md",
+    "rugosite_suggeree": 0.91,
+    "brillance_suggeree": 0.04
+  },
+  {
+    "id": "obom_bordure_cauris",
+    "type": "frise",
+    "fichiers": {
+      "diffuse": "obom_bordure_cauris/obom_bordure_cauris_diffuse.png",
+      "masque": "obom_bordure_cauris/obom_bordure_cauris_masque.png"
+    },
+    "taille_px": [
+      1024,
+      256
+    ],
+    "taille_reelle_cm": [
+      24,
+      6
+    ],
+    "couleurs_defaut": [
+      "#EFE8D8",
+      "#B82E24",
+      "#8B8A86"
+    ],
+    "tenue": "traditional_obom_ceremonie",
+    "fiche": "docs/references_tenues/obom_fang_beti.md",
+    "rugosite_suggeree": 0.47,
+    "brillance_suggeree": 0.08
+  },
+  {
+    "id": "imprime_leopard",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "imprime_leopard/imprime_leopard_diffuse.png",
+      "masque": "imprime_leopard/imprime_leopard_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      40,
+      40
+    ],
+    "couleurs_defaut": [
+      "#D4A762",
+      "#9B562F",
+      "#2B201D"
+    ],
+    "tenue": "traditional_obom_ceremonie",
+    "fiche": "docs/references_tenues/obom_fang_beti.md",
+    "rugosite_suggeree": 0.65,
+    "brillance_suggeree": 0.12
+  },
+  {
+    "id": "ndop_moderne",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "ndop_moderne/ndop_moderne_diffuse.png",
+      "masque": "ndop_moderne/ndop_moderne_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      40,
+      40
+    ],
+    "couleurs_defaut": [
+      "#1B355C",
+      "#EFECE4"
+    ],
+    "tenue": "traditional_ndop_moderne",
+    "fiche": "docs/references_tenues/ndop.md",
+    "rugosite_suggeree": 0.74,
+    "brillance_suggeree": 0.12
+  },
+  {
+    "id": "pagne_nord_01",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "pagne_nord_01/pagne_nord_01_diffuse.png",
+      "masque": "pagne_nord_01/pagne_nord_01_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      48,
+      48
+    ],
+    "couleurs_defaut": [
+      "#171C2B",
+      "#9E5327",
+      "#DFB228",
+      "#24633E",
+      "#F2EFE9"
+    ],
+    "tenue": "traditional_pagne_mayafi",
+    "fiche": "docs/references_tenues/tenues_feminines_nord.md",
+    "rugosite_suggeree": 0.62,
+    "brillance_suggeree": 0.13
+  },
+  {
+    "id": "voile_leger",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "voile_leger/voile_leger_diffuse.png",
+      "masque": "voile_leger/voile_leger_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      16,
+      16
+    ],
+    "couleurs_defaut": [
+      "#F5F4EE"
+    ],
+    "tenue": "traditional_pagne_mayafi",
+    "fiche": "docs/references_tenues/tenues_feminines_nord.md",
+    "rugosite_suggeree": 0.62,
+    "brillance_suggeree": 0.24
+  },
+  {
+    "id": "wax_urbain_01",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "wax_urbain_01/wax_urbain_01_diffuse.png",
+      "masque": "wax_urbain_01/wax_urbain_01_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      48,
+      48
+    ],
+    "couleurs_defaut": [
+      "#1D4B8F",
+      "#E8B824",
+      "#F3EFE2",
+      "#C93228"
+    ],
+    "tenue": "contemporary_wax",
+    "fiche": "docs/references_tenues/pagne_wax_national.md",
+    "rugosite_suggeree": 0.55,
+    "brillance_suggeree": 0.16
+  },
+  {
+    "id": "wax_urbain_02",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "wax_urbain_02/wax_urbain_02_diffuse.png",
+      "masque": "wax_urbain_02/wax_urbain_02_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      48,
+      48
+    ],
+    "couleurs_defaut": [
+      "#1F7A47",
+      "#C93228",
+      "#F3EFE2",
+      "#181A1E"
+    ],
+    "tenue": "contemporary_wax",
+    "fiche": "docs/references_tenues/pagne_wax_national.md",
+    "rugosite_suggeree": 0.57,
+    "brillance_suggeree": 0.15
+  },
+  {
+    "id": "tie_yaa_bamoun",
+    "type": "tuile",
+    "fichiers": {
+      "diffuse": "tie_yaa_bamoun/tie_yaa_bamoun_diffuse.png",
+      "masque": "tie_yaa_bamoun/tie_yaa_bamoun_masque.png"
+    },
+    "taille_px": [
+      1024,
+      1024
+    ],
+    "taille_reelle_cm": [
+      40,
+      40
+    ],
+    "couleurs_defaut": [
+      "#1B3256",
+      "#EFECE4",
+      "#191A1E",
+      "#C92420"
+    ],
+    "tenue": "traditional_bamoun",
+    "fiche": "docs/references_tenues/tenue_bamoun.md",
+    "rugosite_suggeree": 0.7,
+    "brillance_suggeree": 0.14
+  }
+]
