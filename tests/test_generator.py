@@ -1,5 +1,6 @@
 """Tests du generateur : nettoyage de scene, detection de MPFB, traits du visage."""
 
+import json
 from dataclasses import asdict
 from types import SimpleNamespace
 
@@ -21,6 +22,7 @@ from core.generator import (
     resolve_outfit,
     sum_shape_offsets,
 )
+from core.outfits import ASSETS_DIR, OUTFITS_DIR, TENUES_MBOA, palettes_mboa
 from core.schema import (
     AvatarConfig,
     FacialTraitsConfig,
@@ -260,3 +262,57 @@ def test_la_tenue_de_repli_est_toujours_complete(style, genre):
     pack_de_base = {rel for _, rel, _ in base_pack_outfit(cfg)}
     choisis, _ = resolve_outfit(preferee, base_pack_outfit(cfg), exists=pack_de_base.__contains__)
     assert any(nom.startswith("Outfit_") for nom, _, _ in choisis)
+    if style in TENUES_MBOA:
+        def disponible(rel):
+            return (OUTFITS_DIR / rel).is_file() or rel.split("/")[1] in {
+                f"shoes{i:02}" for i in range(1, 7)
+            }
+
+        choisis, manquants = resolve_outfit(preferee, base_pack_outfit(cfg), exists=disponible)
+        variante = TENUES_MBOA[style][genre == GenderPresentation.FEMININE]
+        assert not manquants
+        assert choisis == [
+            (f"Outfit_{nom}", f"clothes/{nom}/{nom}.mhclo", "Clothes")
+            for nom in variante.pieces
+        ] + [("Mboa_Sneakers", f"clothes/{variante.chaussures}/{variante.chaussures}.mhclo", "Clothes")]
+
+
+def test_catalogue_des_tenues_correspond_au_manifeste():
+    assert OUTFITS_DIR == ASSETS_DIR / "outfits"
+    assert len(TENUES_MBOA) == 9
+    assert all(len(variantes) == 2 for variantes in TENUES_MBOA.values())
+    manifeste = json.loads((OUTFITS_DIR / "vetements.json").read_text(encoding="utf-8"))
+    assert {piece for variantes in TENUES_MBOA.values() for tenue in variantes
+            for piece in tenue.pieces} == manifeste.keys() == palettes_mboa().keys()
+    equivalents = {
+        ("traditional_pagne", "H"): ("traditional_sandja", "H"),
+        ("traditional_sandja", "F"): ("traditional_pagne", "F"),
+        ("traditional_pagne_mayafi", "H"): ("traditional_boubou", "H"),
+        ("traditional_boubou", "F"): ("traditional_boubou", "H"),
+        ("traditional_bamoun", "F"): ("traditional_bamoun", "H"),
+    }
+    for style, variantes in TENUES_MBOA.items():
+        for genre, tenue in zip(("H", "F"), variantes, strict=True):
+            assert tenue.chaussures in {f"shoes{i:02}" for i in range(1, 7)}
+            membres = set(tenue.pieces)
+            for piece in membres:
+                entree = manifeste[piece]
+                assert (OUTFITS_DIR / "clothes" / piece / f"{piece}.mhclo").is_file()
+                if entree["partage"]:
+                    assert any(piece in manifeste[nom]["porte_avec"] for nom in membres)
+                    assert entree["genre"] == genre
+                    continue
+                cle = (style.value, genre)
+                assert (entree["tenue"], entree["genre"]) == equivalents.get(cle, cle)
+                if (entree["genre"], genre) != ("H", "F"):
+                    assert set(entree["porte_avec"]) <= membres
+
+
+@pytest.mark.parametrize("style", [
+    "contemporary_casual", "contemporary_urban", "contemporary_sport",
+    "traditional_boubou", "traditional_pagne",
+])
+def test_anciennes_valeurs_de_tenue_chargent(style):
+    config = AvatarConfig.from_dict({"outfit": {"style": style, "primary_color_hex": "#123456"}})
+    assert config.outfit.style.value == style
+    assert config.outfit.primary_color_hex == "#123456"

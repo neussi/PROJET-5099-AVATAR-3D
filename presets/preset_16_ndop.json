@@ -1,0 +1,26 @@
+{
+  "name": "Preset_16_Ndop",
+  "description": "Femme de 28 ans, peau acajou et tresses, en robe à imprimé ndop moderne.",
+  "gender_presentation": "feminine",
+  "age": 28,
+  "skin": {
+    "melanin": 0.64,
+    "undertone": 0.15
+  },
+  "morphology": {
+    "height_scale": 1.03,
+    "body_weight": 0.39,
+    "muscularity": 0.52,
+    "shoulder_width": 0.51,
+    "hip_width": 0.55
+  },
+  "hair": {
+    "style": "braids_long",
+    "color_hex": "#231C19"
+  },
+  "outfit": {
+    "style": "traditional_ndop_moderne",
+    "primary_color_hex": "#1B355C",
+    "secondary_color_hex": "#EFECE4"
+  }
+}

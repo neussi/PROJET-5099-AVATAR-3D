@@ -45,6 +45,8 @@ UI_FIELDS = {
     "lip_fullness": "facial_traits.lip_fullness",
     "hair_style": "hair.style",
     "outfit_style": "outfit.style",
+    "outfit_primary_color": "outfit.primary_color_hex",
+    "outfit_secondary_color": "outfit.secondary_color_hex",
 }
 
 

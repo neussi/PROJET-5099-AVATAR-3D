@@ -34,6 +34,8 @@ def _apply_config_to_props(props, cfg: AvatarConfig) -> None:
     props.lip_fullness = cfg.facial_traits.lip_fullness
     props.hair_style = cfg.hair.style.value
     props.outfit_style = cfg.outfit.style.value
+    props.outfit_primary_color = cfg.outfit.primary_color_hex
+    props.outfit_secondary_color = cfg.outfit.secondary_color_hex
     props.analysis_summary = (
         f"{cfg.gender_presentation.value} | {cfg.age} ans | {cfg.hair.style.value} | {cfg.outfit.style.value}"
     )

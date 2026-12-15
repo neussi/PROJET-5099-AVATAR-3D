@@ -120,3 +120,36 @@ def test_la_longueur_d_un_vetement_ou_de_la_barbe_ne_concerne_pas_les_cheveux(de
 )
 def test_la_longueur_des_cheveux_reste_detectee(description, attendu):
     assert parse_description(description).hair.style == attendu
+
+
+@pytest.mark.parametrize(
+    ("description", "attendu"),
+    [
+        ("Homme de 40 ans en boubou toghu", "traditional_toghu"),
+        ("Femme en robe atoghu pour la fête", "traditional_toghu"),
+        ("Homme en tunique d'obom brodée", "traditional_obom_ceremonie"),
+        ("Homme en demi-boubou imprimé ndop", "traditional_ndop_moderne"),
+        ("Homme portant un sandja et une chemise", "traditional_sandja"),
+        ("Homme de 33 ans en sanja", "traditional_sandja"),
+        ("Femme aux tresses longues en pagne et mayafi", "traditional_pagne_mayafi"),
+        ("Femme en robe à motifs et lafaya", "traditional_pagne_mayafi"),
+        ("Femme de 50 ans avec un voile", "traditional_pagne_mayafi"),
+        ("Homme en boubou bamoun", "traditional_bamoun"),
+        ("Homme en grand boubou de tiè-yàa", "traditional_bamoun"),
+        ("Femme en boubou pour le Nguon", "traditional_bamoun"),
+        ("Femme en kaba de wax", "traditional_pagne"),
+        ("Femme en ngondo bleu", "traditional_pagne"),
+        ("Homme de 50 ans en gandoura", "traditional_boubou"),
+        ("Homme de 60 ans en grand boubou brodé", "traditional_boubou"),
+        ("Femme en bazin teint pour la cérémonie", "traditional_boubou"),
+        ("Homme en agbada au marché", "traditional_boubou"),
+        ("Homme en pagne de wax", "traditional_sandja"),
+        ("Femme en pagne imprimé", "traditional_pagne"),
+        ("Homme en chemise de wax", "contemporary_wax"),
+        ("Femme de 25 ans en robe de wax", "traditional_pagne"),
+        ("Homme de 43 ans en tenue traditionnelle", "traditional_boubou"),
+        ("Femme de 37 ans en tenue traditionnelle", "traditional_pagne"),
+    ],
+)
+def test_les_mots_de_tenue_precis_priment(description, attendu):
+    assert parse_description(description).outfit.style.value == attendu

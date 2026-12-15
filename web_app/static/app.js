@@ -45,8 +45,15 @@
     contemporary_casual: "Casual contemporain",
     contemporary_urban: "Urbain / Costume",
     contemporary_sport: "Tenue de sport",
-    traditional_boubou: "Boubou brodé",
-    traditional_pagne: "Robe / Pagne",
+    traditional_boubou: "Grand boubou (gandoura)",
+    traditional_pagne: "Kaba ngondo / pagne",
+    traditional_sandja: "Sandja",
+    traditional_toghu: "Toghu",
+    traditional_obom_ceremonie: "Obom (cérémonie Fang-Beti)",
+    traditional_ndop_moderne: "Ndop (imprimé moderne)",
+    traditional_pagne_mayafi: "Pagne et mayafi (Grand-Nord)",
+    contemporary_wax: "Wax contemporain",
+    traditional_bamoun: "Boubou bamoun (tiè-yàa)",
   };
 
   // cheekbone_height et eye_size n'ont pas de curseur : sans effet en mode de secours tant que
@@ -313,12 +320,21 @@
     $("hair-select").value = cfg.hair.style;
 
     $("outfit-select").value = cfg.outfit.style;
-    const outfitHex = (cfg.outfit.primary_color_hex || "#2B4C7E").toUpperCase();
-    $("outfit-color").value = outfitHex;
-    $("outfit-color-hex").textContent = outfitHex;
-    highlightOutfitSwatch(outfitHex);
+    applyOutfitColors(cfg.outfit.primary_color_hex || "#2B4C7E",
+                      cfg.outfit.secondary_color_hex || "#D9A441");
 
     syncReadoutsFromConfig(currentConfig);
+  }
+
+  let outfitDefaults = {};
+
+  function applyOutfitColors(primary, secondary) {
+    const outfitHex = primary.toUpperCase();
+    $("outfit-color").value = outfitHex;
+    $("outfit-color-hex").textContent = outfitHex;
+    $("outfit-secondary-color").value = secondary.toUpperCase();
+    $("outfit-secondary-hex").textContent = secondary.toUpperCase();
+    highlightOutfitSwatch(outfitHex);
   }
 
   function collectConfigFromForm() {
@@ -359,7 +375,7 @@
       outfit: {
         style: $("outfit-select").value,
         primary_color_hex: $("outfit-color").value.toUpperCase(),
-        secondary_color_hex: currentConfig.outfit?.secondary_color_hex || "#D9A441",
+        secondary_color_hex: $("outfit-secondary-color").value.toUpperCase(),
         accessories: [...(currentConfig.outfit?.accessories || [])],
       },
     };
@@ -911,11 +927,16 @@
 
     // Mise à jour en direct des curseurs principaux
     const liveSync = () => syncReadoutsFromConfig(collectConfigFromForm());
+    const resetOutfitColors = () => {
+      const defaults = outfitDefaults[$("outfit-select").value]?.[$("gender-select").value];
+      if (defaults) applyOutfitColors(...defaults);
+      liveSync();
+    };
 
     $("avatar-name").addEventListener("input", liveSync);
-    $("gender-select").addEventListener("change", liveSync);
+    $("gender-select").addEventListener("change", resetOutfitColors);
     $("hair-select").addEventListener("change", liveSync);
-    $("outfit-select").addEventListener("change", liveSync);
+    $("outfit-select").addEventListener("change", resetOutfitColors);
 
     $("melanin-range").addEventListener("input", () => {
       $("melanin-val").textContent = formatPct($("melanin-range").value);
@@ -953,6 +974,10 @@
       const hex = $("outfit-color").value.toUpperCase();
       $("outfit-color-hex").textContent = hex;
       highlightOutfitSwatch(hex);
+      collectConfigFromForm();
+    });
+    $("outfit-secondary-color").addEventListener("input", () => {
+      $("outfit-secondary-hex").textContent = $("outfit-secondary-color").value.toUpperCase();
       collectConfigFromForm();
     });
 
@@ -1004,6 +1029,12 @@
 
   async function init() {
     bindEvents();
+    try {
+      const response = await fetch("/api/outfit-colors");
+      if (response.ok) outfitDefaults = await response.json();
+    } catch (error) {
+      console.warn("Palette textile indisponible.", error);
+    }
     setEnvironment("studio_clair", false);
     const presetCount = await loadPresets();
     const cfg = await analyzeText(false);

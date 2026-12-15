@@ -1,0 +1,26 @@
+{
+  "name": "Preset_14_Toghu",
+  "description": "Femme de 62 ans, peau ébène et cheveux courts, en kaba toghu brodé.",
+  "gender_presentation": "feminine",
+  "age": 62,
+  "skin": {
+    "melanin": 0.86,
+    "undertone": -0.1
+  },
+  "morphology": {
+    "height_scale": 0.97,
+    "body_weight": 0.63,
+    "muscularity": 0.22,
+    "shoulder_width": 0.45,
+    "hip_width": 0.67
+  },
+  "hair": {
+    "style": "afro_short",
+    "color_hex": "#231C19"
+  },
+  "outfit": {
+    "style": "traditional_toghu",
+    "primary_color_hex": "#141518",
+    "secondary_color_hex": "#E5A924"
+  }
+}

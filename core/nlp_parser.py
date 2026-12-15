@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from core.outfits import couleurs_defaut
 from core.schema import (
     AvatarConfig,
     FacialTraitsConfig,
@@ -238,52 +239,50 @@ def _extract_outfit(norm_text: str, gender: GenderPresentation = GenderPresentat
         "",
         norm_text,
     )
-    primary_color = "#2B4C7E"
+    primary_color = None
     for word, hex_val in COLOR_KEYWORDS.items():
         if re.search(rf"\b{word}\b", cleaned_for_color):
             primary_color = hex_val
             break
 
-    if re.search(r"\b(boubou|brode|brodee|grand boubou|agbada|gandoura|bazin|dashiki|danshiki|tunique|chefferie|toghu|obom)\b", norm_text):
-        return OutfitConfig(
-            style=OutfitStyleId.TRADITIONAL_BOUBOU,
-            primary_color_hex=primary_color,
-            accessories=accessories,
-        )
-    if re.search(r"\b(pagne|wax|robe|kaba|jupe|ndop|sandja|sanja)\b", norm_text):
-        return OutfitConfig(
-            style=OutfitStyleId.TRADITIONAL_PAGNE,
-            primary_color_hex=primary_color,
-            accessories=accessories,
-        )
+    def tenue(style: OutfitStyleId) -> OutfitConfig:
+        principale, secondaire = couleurs_defaut(style, gender)
+        return OutfitConfig(style, primary_color or principale, secondaire, accessories)
+
+    for termes, style in (
+        (r"toghu|atoghu", OutfitStyleId.TRADITIONAL_TOGHU),
+        (r"obom", OutfitStyleId.TRADITIONAL_OBOM_CEREMONIE),
+        (r"ndop", OutfitStyleId.TRADITIONAL_NDOP_MODERNE),
+        (r"sandja|sanja", OutfitStyleId.TRADITIONAL_SANDJA),
+        (r"mayafi|lafaya|voile", OutfitStyleId.TRADITIONAL_PAGNE_MAYAFI),
+        (r"bamoun|tie[-‑– ]?yaa|nguon", OutfitStyleId.TRADITIONAL_BAMOUN),
+        (r"kaba|ngondo", OutfitStyleId.TRADITIONAL_PAGNE),
+    ):
+        if re.search(rf"\b(?:{termes})\b", norm_text):
+            return tenue(style)
+    if re.search(r"\b(boubou|agbada|gandoura|bazin|dashiki|danshiki)\b", norm_text):
+        return tenue(OutfitStyleId.TRADITIONAL_BOUBOU)
+    if re.search(r"\bpagne\b", norm_text):
+        return tenue(OutfitStyleId.TRADITIONAL_SANDJA if gender == GenderPresentation.MASCULINE
+                     else OutfitStyleId.TRADITIONAL_PAGNE)
+    if re.search(r"\b(robe|jupe)\b", norm_text):
+        return tenue(OutfitStyleId.TRADITIONAL_PAGNE)
+    if re.search(r"\bwax\b", norm_text):
+        return tenue(OutfitStyleId.CONTEMPORARY_WAX)
+    if re.search(r"\b(brode|brodee|tunique|chefferie)\b", norm_text):
+        return tenue(OutfitStyleId.TRADITIONAL_BOUBOU)
     if re.search(r"\b(traditionnel|traditionnelle|tradition)\b", norm_text):
         trad_style = (
             OutfitStyleId.TRADITIONAL_BOUBOU
             if gender == GenderPresentation.MASCULINE
             else OutfitStyleId.TRADITIONAL_PAGNE
         )
-        return OutfitConfig(
-            style=trad_style,
-            primary_color_hex=primary_color,
-            accessories=accessories,
-        )
+        return tenue(trad_style)
     if re.search(r"\b(urbain|urbaine|chemise|costume|cravate|blazer|tailleur|smoking|elegant|elegante|chic|bureau|streetwear|ville)\b", norm_text):
-        return OutfitConfig(
-            style=OutfitStyleId.CONTEMPORARY_URBAN,
-            primary_color_hex=primary_color,
-            accessories=accessories,
-        )
+        return tenue(OutfitStyleId.CONTEMPORARY_URBAN)
     if re.search(r"\b(sport|sportif|sportive|maillot|jogging|gym|entrainement|survetement|fitness)\b", norm_text):
-        return OutfitConfig(
-            style=OutfitStyleId.CONTEMPORARY_SPORT,
-            primary_color_hex=primary_color,
-            accessories=accessories,
-        )
-    return OutfitConfig(
-        style=OutfitStyleId.CONTEMPORARY_CASUAL,
-        primary_color_hex=primary_color,
-        accessories=accessories,
-    )
+        return tenue(OutfitStyleId.CONTEMPORARY_SPORT)
+    return tenue(OutfitStyleId.CONTEMPORARY_CASUAL)
 
 
 def parse_description(description: str, name: str = "Avatar_Mboa") -> AvatarConfig:

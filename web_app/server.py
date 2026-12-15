@@ -18,8 +18,9 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from core.exporter import safe_file_stem
 from core.nlp_parser import parse_description
+from core.outfits import TENUES_MBOA, couleurs_defaut
 from core.presets_manager import list_presets, load_preset
-from core.schema import AvatarConfig
+from core.schema import AvatarConfig, GenderPresentation
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = Path(__file__).resolve().parent
@@ -105,54 +106,62 @@ def _run_blender_generate(
     if progress_cb:
         progress_cb(35, 1)
 
-    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tmp:
-        tmp.write(json.dumps(cfg.to_dict()))
-        cfg_path = Path(tmp.name)
-
     out_glb, out_fbx = _web_export_paths(cfg, run_id)
     out_glb.parent.mkdir(parents=True, exist_ok=True)
 
-    py_snippet = (
-        "import sys, bpy; "
-        f"sys.path.insert(0, {str(ROOT_DIR)!r}); "
-        "from core.schema import AvatarConfig; "
-        "from core.generator import build_avatar; "
-        f"cfg = AvatarConfig.from_json_file({str(cfg_path)!r}); "
-        f"build_avatar(cfg, base_blend_path={str(ROOT_DIR / 'assets' / 'base' / 'base_humanoid.blend')!r}); "
-        "print('STEP:MORPH_OK', flush=True); "
-        "from core.exporter import select_avatar_objects; "
-        "select_avatar_objects(); "
-        "from core.skin import flat_skin_materials; "
-        "flat = flat_skin_materials(); flat.__enter__(); "
-        f"bpy.ops.export_scene.gltf(filepath={str(out_glb)!r}, use_selection=True, export_format='GLB', export_apply=True); "
-        "print('STEP:GLB_OK', flush=True); "
-        f"bpy.ops.export_scene.fbx(filepath={str(out_fbx)!r}, use_selection=True, add_leaf_bones=False, bake_anim=False); "
-        "print('STEP:FBX_OK', flush=True)"
-    )
+    with tempfile.TemporaryDirectory(dir=out_glb.parent) as temporaire:
+        dossier = Path(temporaire)
+        cfg_path = dossier / "avatar.json"
+        cfg_path.write_text(json.dumps(cfg.to_dict()), encoding="utf-8")
+        py_snippet = f'''\
+import sys
+from pathlib import Path
+import bpy
+sys.path.insert(0, {str(ROOT_DIR)!r})
+from core.schema import AvatarConfig
+from core.generator import build_avatar
+from core.exporter import select_avatar_objects
+from core.mpfb_background import activer_mpfb
+from core.outfit_colors import textures_exportables
+from core.skin import flat_skin_materials
 
-    try:
-        proc = subprocess.Popen(
-            [blender, "--background", "--python-expr", py_snippet],
+activer_mpfb(Path({str(dossier / "etat_blender")!r}))
+cfg = AvatarConfig.from_json_file({str(cfg_path)!r})
+build_avatar(cfg, base_blend_path={str(ROOT_DIR / "assets" / "base" / "base_humanoid.blend")!r})
+print("STEP:MORPH_OK", flush=True)
+selection = select_avatar_objects()
+options_fbx = ({{"path_mode": "COPY", "embed_textures": True}}
+               if any(o.name.startswith("Outfit_mboa_") for o in selection) else {{}})
+with flat_skin_materials(), textures_exportables(selection):
+    bpy.ops.export_scene.gltf(filepath={str(out_glb)!r}, use_selection=True,
+                             export_format="GLB", export_apply=True)
+    print("STEP:GLB_OK", flush=True)
+    bpy.ops.export_scene.fbx(filepath={str(out_fbx)!r}, use_selection=True, add_leaf_bones=False,
+                            bake_anim=False, **options_fbx)
+    print("STEP:FBX_OK", flush=True)
+'''
+        with subprocess.Popen(
+            [blender, "--background", "--factory-startup", "--offline-mode",
+             "--python-exit-code", "1", "--python-expr", py_snippet],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            text=True,
-        )
-        lines: list[str] = []
-        assert proc.stdout is not None
-        for line in proc.stdout:
-            lines.append(line)
-            if "STEP:MORPH_OK" in line and progress_cb:
-                progress_cb(65, 2)
-            elif "STEP:GLB_OK" in line and progress_cb:
-                progress_cb(88, 3)
-            elif "STEP:FBX_OK" in line and progress_cb:
-                progress_cb(96, 4)
+            encoding="utf-8",
+            errors="replace",
+        ) as proc:
+            lines: list[str] = []
+            assert proc.stdout is not None
+            for line in proc.stdout:
+                lines.append(line)
+                if "STEP:MORPH_OK" in line and progress_cb:
+                    progress_cb(65, 2)
+                elif "STEP:GLB_OK" in line and progress_cb:
+                    progress_cb(88, 3)
+                elif "STEP:FBX_OK" in line and progress_cb:
+                    progress_cb(96, 4)
 
-        rc = proc.wait(timeout=60)
-        if rc != 0:
-            raise RuntimeError("".join(lines[-20:]) or "Echec Blender")
-    finally:
-        cfg_path.unlink(missing_ok=True)
+            rc = proc.wait(timeout=60)
+            if rc != 0 or not (out_glb.is_file() and out_fbx.is_file()):
+                raise RuntimeError("".join(lines[-20:]) or "?chec Blender")
 
     return out_glb, out_fbx
 
@@ -229,6 +238,14 @@ class StudioHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/presets":
             names = [p.stem for p in list_presets()]
             self._send_json({"presets": names})
+            return
+
+        if parsed.path == "/api/outfit-colors":
+            self._send_json({
+                style.value: {genre.value: couleurs_defaut(style, genre)
+                              for genre in GenderPresentation}
+                for style in TENUES_MBOA
+            })
             return
 
         if parsed.path == "/api/preset":

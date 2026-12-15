@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
+from core.outfit_colors import textures_exportables
 from core.schema import AvatarConfig, ExportConfig
 from core.skin import flat_skin_materials
 
@@ -76,14 +77,17 @@ def export_avatar(config: AvatarConfig, export_cfg: ExportConfig) -> list[Path]:
     if bpy is None:
         raise RuntimeError("Execution requise dans Blender 4.x.")
 
-    if not select_avatar_objects():
+    selection = select_avatar_objects()
+    if not selection:
         raise RuntimeError(
             "Aucun objet d'avatar dans la scene : generez l'avatar avant d'exporter."
         )
 
     generated_files: list[Path] = []
 
-    with flat_skin_materials():
+    dossier_obj = (build_export_path(config, export_cfg, "obj").parent
+                   if "obj" in export_cfg.formats else None)
+    with flat_skin_materials(), textures_exportables(selection, dossier_obj):
         for fmt in export_cfg.formats:
             target = build_export_path(config, export_cfg, fmt)
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -103,7 +107,9 @@ def export_avatar(config: AvatarConfig, export_cfg: ExportConfig) -> list[Path]:
                     embed_textures=True,
                 )
             elif fmt == "obj":
-                bpy.ops.wm.obj_export(filepath=str(target), export_selected_objects=True)
+                bpy.ops.wm.obj_export(
+                    filepath=str(target), export_selected_objects=True, path_mode="RELATIVE",
+                )
             elif fmt == "gltf":
                 bpy.ops.export_scene.gltf(
                     filepath=str(target),

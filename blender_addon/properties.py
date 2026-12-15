@@ -1,11 +1,14 @@
 """Proprietes et curseurs de l'interface Blender pour Mboa Avatar 3D."""
 
+import json
 from pathlib import Path
 
 import bpy  # type: ignore
 
 from core.generator import apply_morphology, apply_skin_shader
+from core.outfits import LIBELLES_MBOA, couleurs_defaut
 from core.presets_manager import config_from_ui, list_all_presets
+from core.schema import GenderPresentation, OutfitStyleId
 
 
 def user_presets_dir() -> Path:
@@ -30,6 +33,14 @@ def _realtime_preview_update(self, context):
     cfg = config_from_ui(self)
     apply_skin_shader(body_obj, cfg)
     apply_morphology(body_obj, cfg)
+
+
+def _mettre_a_jour_teintes(self, context):
+    cfg = json.loads(self.config_json) if self.config_json else {}
+    genre = GenderPresentation(cfg.get("gender_presentation", "neutral"))
+    principale, secondaire = couleurs_defaut(OutfitStyleId(self.outfit_style), genre)
+    self.outfit_primary_color = principale
+    self.outfit_secondary_color = secondaire
 
 
 class MboaAvatarProperties(bpy.types.PropertyGroup):
@@ -86,11 +97,13 @@ class MboaAvatarProperties(bpy.types.PropertyGroup):
             ("contemporary_casual", "Contemporaine casual", ""),
             ("contemporary_urban", "Urbaine contemporaine", ""),
             ("contemporary_sport", "Tenue sport", ""),
-            ("traditional_boubou", "Boubou brode", ""),
-            ("traditional_pagne", "Tenue pagne", ""),
+            *((style.value, libelle, "") for style, libelle in LIBELLES_MBOA.items()),
         ],
         default="contemporary_casual",
+        update=_mettre_a_jour_teintes,
     )
+    outfit_primary_color: bpy.props.StringProperty(name="Teinte principale", default="#2B4C7E")
+    outfit_secondary_color: bpy.props.StringProperty(name="Teinte secondaire", default="#D9A441")
     export_format: bpy.props.EnumProperty(
         name="Format",
         items=[

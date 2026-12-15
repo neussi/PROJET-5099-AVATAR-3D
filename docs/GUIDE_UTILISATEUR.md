@@ -49,9 +49,34 @@ Pour mettre l'add-on a jour, refaire les etapes 4 et 5 : `Install from Disk` rem
 
 ## 4. Utiliser et sauvegarder des presets
 
-- **Charger un preset** : choisir un modele dans la liste **Presets de diversite** (12 modeles predefinis disponibles) puis cliquer sur **Charger le preset**.
+- **Charger un preset** : choisir un modèle parmi les 19 de la liste **Presets de diversite**, puis cliquer sur **Charger le preset**.
 - **Ajuster a la main** : modifier librement les curseurs (age apparent, carnation, sous-ton, taille, corpulence, musculature, rondeur du visage, largeur du nez, volume des levres), la coiffure et la tenue.
 - **Sauvegarder** : cliquer sur **Sauvegarder comme preset** pour enregistrer la configuration dans `presets/` et la reutiliser sur d'autres plans.
+
+### Choisir une tenue camerounaise
+
+Choisissez le style dans le panneau Blender, ou décrivez-le en français. Par
+exemple, « Homme en demi-boubou imprimé ndop » choisit le ndop. La présentation neutre utilise
+la coupe masculine.
+
+| Style | Coupe masculine | Coupe féminine |
+| --- | --- | --- |
+| Grand boubou (gandoura) | Gandoura et pantalon droit | Grand boubou |
+| Kaba ngondo / pagne | Pagne sandja et chemise | Kaba ngondo |
+| Sandja | Pagne sandja et chemise | Kaba ngondo |
+| Toghu | Tunique et pantalon sombre | Kaba toghu |
+| Obom (cérémonie Fang-Beti) | Tunique et pantalon sombre | Robe en obom |
+| Ndop (imprimé moderne) | Demi-boubou et pantalon sombre | Robe imprimée |
+| Pagne et mayafi (Grand-Nord) | Gandoura et pantalon droit | Pagne, haut et mayafi |
+| Wax contemporain | Chemise et pantalon sombre | Ensemble wax |
+| Boubou bamoun (tiè-yàa) | Boubou et pantalon sombre | Boubou |
+
+Les champs **Teinte principale** et **Teinte secondaire** modifient les zones prévues dans
+chaque tissu. Les motifs, la trame et les détails de couleur fixe restent visibles. Le mayafi couvre
+la tête et le générateur masque automatiquement la coiffure lorsqu’il est porté.
+
+Installez MPFB 2 avec son pack de base pour porter ces vêtements (section 1). Sans eux, le
+panneau affiche un cadre rouge « Generation impossible » qui indique l'étape manquante. [Planche des 18 variantes](references_tenues/apercu_integration.png)
 
 ---
 
