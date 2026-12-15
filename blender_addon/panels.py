@@ -1,6 +1,10 @@
 """Panneau lateral N-Panel de l'add-on Mboa Avatar 3D."""
 
+import textwrap
+
 import bpy  # type: ignore
+
+from core.generator import check_mpfb_prerequisites
 
 
 class MBOA_PT_MainPanel(bpy.types.Panel):
@@ -13,6 +17,15 @@ class MBOA_PT_MainPanel(bpy.types.Panel):
     def draw(self, context):
         layout = self.layout
         props = context.scene.mboa_avatar
+
+        problem = check_mpfb_prerequisites(bpy)
+        if problem is not None:
+            box_alert = layout.box()
+            box_alert.alert = True
+            box_alert.label(text="Generation impossible", icon="ERROR")
+            # Un label Blender ne revient pas a la ligne : on decoupe le message nous-memes.
+            for line in textwrap.wrap(problem, width=40):
+                box_alert.label(text=line)
 
         box_text = layout.box()
         box_text.label(text="1. Description & Analyse (FR)")
